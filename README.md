@@ -1,7 +1,7 @@
 # Orchestra Seat Booking System
 
 **Backend**  
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.12%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express.js](https://img.shields.io/badge/Express.js-4.x-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Sequelize](https://img.shields.io/badge/Sequelize-ORM-52B0E7?logo=sequelize&logoColor=white)](https://sequelize.org/)
@@ -40,6 +40,16 @@ This project demonstrates an end-to-end booking workflow with interactive seat s
 > [!CAUTION]
 > Production requires extra hardening: HTTPS, persistent session storage, reviewed CORS settings, secure database credentials, restricted upload handling, and environment-specific rate limits.
 
+## Booking demo
+
+The demo follows a signed-in customer from browsing performances to selecting seats, choosing ticket types, and submitting a booking. It uses a local PostgreSQL database with seeded data. The booking remains pending and no payment is collected.
+
+[Watch the 15-second booking demo (MP4)](docs/demo/booking-flow.mp4)
+
+![Interactive seat map with two seats selected](docs/demo/seat-selection.png)
+
+[Performance catalog](docs/demo/performances.png) · [Pending booking receipt](docs/demo/pending-booking.png)
+
 ## Features
 
 ### User
@@ -67,6 +77,12 @@ This project demonstrates an end-to-end booking workflow with interactive seat s
 - PostgreSQL JSONB fields for complex data structures
 - Backend, frontend, and E2E test coverage
 
+### Seat changes and payment review
+
+Admin seat changes reprice the booking using the current showtime and ticket rules. Retained seats keep their ticket types, replacement seats reuse the removed seats’ types, and additional seats use the adult ticket type. When the total changes, open **Seat and Payment Review** on the booking to see the adjustment. Mark it reconciled after verifying the collection or refund outside the app.
+
+The historical backfill keeps the earliest booked confirmed reservation on each contested seat, using the booking ID to break ties. Other claimants keep their original booking records and have an open seat review. Use **Seat or payment review needed** on the admin bookings page to find open cases. If all claimants are pending, the seat stays unavailable until an admin resolves the conflicting selections. The backfill is a forward-only migration.
+
 ## Architecture
 
 ```text
@@ -89,29 +105,22 @@ PostgreSQL Database
 
 ### Prerequisites
 
-* Node.js 18+
+* Node.js 22.12+
 * PostgreSQL 14+
 * npm or yarn
 * Docker and Docker Compose
 
 ### Local Development
 
-Clone the repository:
+Clone the repository and copy the environment template.
 
 ```bash
 git clone https://github.com/mythic3011/orchestra-seat-booking-system
 cd orchestra-seat-booking-system
-```
-
-Install backend dependencies:
-
-```bash
-cd backend
-npm install
 cp .env.example .env
 ```
 
-Edit `backend/.env`:
+Edit `.env` in the repository root.
 
 ```env
 DB_NAME=wom_booking
@@ -129,50 +138,33 @@ Generate a secure session secret:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Create the database:
+Load your local configuration, create the database, and seed it.
 
 ```bash
-createdb wom_booking
-```
-
-Create upload directories:
-
-```bash
+set -a
+. ./.env
+set +a
+createdb -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" "$DB_NAME"
 mkdir -p backend/public/uploads/profiles
 mkdir -p backend/public/uploads/performances
-```
-
-Initialise the database:
-
-```bash
-npm run db:setup
+npm --prefix backend install
+npm --prefix backend run db:setup
 ```
 
 Start the backend:
 
 ```bash
-npm run dev
+npm --prefix backend run dev
 ```
 
-Install frontend dependencies:
+Start the frontend from the repository root in a second terminal.
 
 ```bash
-cd ../frontend
-npm install
-cp .env.example .env
-```
-
-Edit `frontend/.env`:
-
-```env
-VITE_API_URL=http://localhost:3000/api
-VITE_BACKEND_URL=http://localhost:3000
-```
-
-Start the frontend:
-
-```bash
-npm run dev
+set -a
+. ./.env
+set +a
+npm --prefix frontend install
+npm --prefix frontend run dev
 ```
 
 ### Docker Setup
@@ -180,7 +172,7 @@ npm run dev
 ```bash
 git clone https://github.com/mythic3011/orchestra-seat-booking-system
 cd orchestra-seat-booking-system
-cp backend/.env.example .env
+cp .env.example .env
 docker-compose up
 ```
 
