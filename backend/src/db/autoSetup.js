@@ -12,35 +12,7 @@ import { generateBookings } from "./data/bookings.js";
 import { generateBrokenSeats, markSeatsAsUnavailable, updateVenueWithConditions } from "./data/venueConditions.js";
 import { faker } from "@faker-js/faker";
 
-const fixVenueSequence = async () => {
-  try {
-    await sequelize.query(`
-      SELECT setval(
-        pg_get_serial_sequence('venues', 'id'),
-        COALESCE((SELECT MAX(id) FROM venues), 0) + 1,
-        false
-      );
-    `);
-  } catch (error) {
-    logger.error("Error fixing venue sequence:", error);
-    throw error;
-  }
-};
-
-const fixPerformanceSequence = async () => {
-  try {
-    await sequelize.query(`
-      SELECT setval(
-        pg_get_serial_sequence('performances', 'id'),
-        COALESCE((SELECT MAX(id) FROM performances), 0) + 1,
-        false
-      );
-    `);
-  } catch (error) {
-    logger.error("Error fixing performance sequence:", error);
-    throw error;
-  }
-};
+import resetSeedSequence from "./resetSeedSequence.cjs";
 
 const createDatabaseViews = async () => {
   try {
@@ -575,8 +547,8 @@ export const seedMockData = async (options = {}) => {
     logProgress("Fixing database sequences...");
     await measureTime("Sequence fixes", async () => {
       try {
-        await fixVenueSequence();
-        await fixPerformanceSequence();
+        await resetSeedSequence(sequelize.getQueryInterface(), "venues");
+        await resetSeedSequence(sequelize.getQueryInterface(), "performances");
         logger.info("Database sequences fixed successfully");
       } catch (error) {
         logger.error("Failed to fix sequences:", error);

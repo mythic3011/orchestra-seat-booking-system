@@ -1,3 +1,5 @@
+const resetSeedSequence = require("../resetSeedSequence.cjs");
+
 module.exports = {
   async up(queryInterface, _Sequelize) {
     const now = new Date();
@@ -143,6 +145,7 @@ module.exports = {
         updatedAt: now,
       },
     ]);
+    await resetSeedSequence(queryInterface, "venues");
   },
 
   async down(queryInterface, _Sequelize) {

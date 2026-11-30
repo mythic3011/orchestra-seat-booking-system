@@ -16,7 +16,9 @@ module.exports = {
         );
 
         const performances = await queryInterface.sequelize.query(
-            'SELECT id, "venueId", date, status, "totalSeats", "availableSeats", "bookedSeats", "seatMap" FROM performances',
+            `SELECT id, title, "venueId", "venueName", date, status, "totalSeats",
+                    "availableSeats", "bookedSeats", "seatMap", "pricingSections", showtimes
+             FROM performances`,
             { type: Sequelize.QueryTypes.SELECT }
         );
 
