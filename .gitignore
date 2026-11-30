@@ -83,6 +83,9 @@ __tests__/
 .codeium/
 
 docs/
+!/docs/
+/docs/*
+!/docs/demo/
 
 # OS
 .DS_Store
@@ -121,3 +124,11 @@ pnpm-lock.yaml
 !frontend/src/utils/booking/__tests__/
 !frontend/src/utils/booking/__tests__/aisleLayout.test.js
 !frontend/src/utils/booking/__tests__/bookingStatusCopy.test.js
+
+!backend/src/services/__tests__/
+!backend/src/services/__tests__/authMiddleware.test.js
+!backend/src/middleware/__tests__/
+!backend/src/middleware/__tests__/errorHandler.test.js
+!frontend/src/utils/booking/__tests__/seatMapGeneratorEscaping.test.js
+!frontend/src/utils/reports/__tests__/
+!frontend/src/utils/reports/__tests__/csvUtils.test.js
