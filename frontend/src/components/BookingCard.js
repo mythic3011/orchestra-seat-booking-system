@@ -11,6 +11,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
 import { createBadge } from "@components/common/Badge.js";
+import { summarizeSeatTickets } from "@utils/booking/ticketSummary.js";
 import { getDisplayLabel } from "@utils/seatIdHelper.js";
 import { formatCurrency } from "@utils/utils.js";
 
@@ -225,6 +226,11 @@ export const BookingCard = {
             <i class="fas fa-eye"></i>
             <span>View Details</span>
           </button>
+          ${booking.status === "pending" ? `
+            <button class="cancel-booking-btn w-full px-4 py-2 text-sm font-semibold text-red-700 hover:underline" data-id="${booking.id}">
+              Cancel booking
+            </button>
+          ` : ""}
           <div class="grid grid-cols-3 gap-2">
             <button class="download-ticket-btn px-3 py-2.5 bg-white border-2 border-gray-200 text-gray-700 rounded-xl hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 transition-all duration-200 text-xs font-semibold flex items-center justify-center gap-1.5" data-id="${booking.id}">
               <i class="fas fa-ticket-alt"></i>
@@ -376,21 +382,9 @@ export const BookingCard = {
    * @returns {Object} Extracted booking data with seat labels and ticket info
    */
   extractBookingData(booking) {
-    // Check if using new seatTickets format
-    if (booking.seatTickets && Array.isArray(booking.seatTickets) && booking.seatTickets.length > 0) {
-      const seatLabels = booking.seatTickets.map(st => st.seatLabel || getDisplayLabel(st.seatId));
-
-      // Get unique ticket type names
-      const ticketTypes = [...new Set(booking.seatTickets.map(st => st.ticketTypeName))];
-      const ticketInfo = ticketTypes.length === 1
-        ? ticketTypes[0]
-        : `${ticketTypes.length} types`;
-
-      return {
-        seatLabels,
-        ticketInfo,
-        isNewFormat: true
-      };
+    const summary = summarizeSeatTickets(booking.seatTickets);
+    if (summary) {
+      return summary;
     }
 
     // Fallback to old seats format

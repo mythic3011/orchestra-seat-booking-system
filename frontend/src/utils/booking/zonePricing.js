@@ -11,14 +11,21 @@ const SEAT_TIER_LABELS = {
   circle: "Circle",
   gallery: "Gallery"
 };
-
+import { extractRow, extractSection } from "../seatIdHelper.js";
 export const ZonePricing = {
   getSeatZone(seatNumber, pricingSections) {
     if (!pricingSections || !Array.isArray(pricingSections)) {
       return null;
     }
 
-    const seatRow = seatNumber.charAt(0).toUpperCase();
+    const seatSection = extractSection(seatNumber);
+    const bySection = pricingSections.find((section) =>
+      section.sectionName?.trim().toLowerCase().replace(/\s+/g, "-") === seatSection
+    );
+    if (bySection) {
+      return bySection;
+    }
+    const seatRow = (extractRow(seatNumber) || seatNumber.match(/^[a-z]+/i)?.[0])?.toUpperCase();
 
     for (const section of pricingSections) {
       if (section.rows && Array.isArray(section.rows)) {
@@ -69,19 +76,9 @@ export const ZonePricing = {
       return Math.round(basePrice * (1 - discountDecimal));
     }
 
-    // Check for discount field (could be decimal like 0.5 or percentage like 50)
+    // TicketType.discount is the fraction of the base price payable.
     if (ticketType.discount !== undefined && ticketType.discount !== null) {
-      const discountValue = parseFloat(ticketType.discount);
-
-      // If discount is 1.0 or "1.00", it means full price (no discount)
-      if (discountValue === 1.0) {
-        return basePrice;
-      }
-
-      // If discount is > 1, assume it's a percentage (e.g., 50 means 50%)
-      // If discount is < 1, assume it's a decimal (e.g., 0.5 means 50%)
-      const discountDecimal = discountValue > 1 ? discountValue / 100 : discountValue;
-      return Math.round(basePrice * (1 - discountDecimal));
+      return Math.round(basePrice * Number(ticketType.discount) * 100) / 100;
     }
 
     // Check zone-specific discounts

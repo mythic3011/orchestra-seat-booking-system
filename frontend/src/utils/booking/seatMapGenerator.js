@@ -215,7 +215,7 @@ export const seatMapGenerator = {
           rx="8" fill="rgba(200, 200, 200, 0.1)" pointer-events="none" />
         <text class="zone-label" x="${layout.x + layout.width / 2}" y="${zoneY + 15
         }" 
-          fill="#1f2121" text-anchor="middle" font-size="16" font-weight="600">${section.name
+          fill="#1f2121" text-anchor="middle" font-size="16" font-weight="600">${this.escapeAttr(section.name)
         }</text>
       `;
 
@@ -247,7 +247,7 @@ export const seatMapGenerator = {
           ${aisle.label
             ? `<text data-aisle-type="horizontal-label" data-section-index="${sectionIndex}" data-aisle-index="${hIndex}" x="${layout.x + 6
             }" y="${aisleY + rowSpacing / 2 + 3
-            }" fill="#6b7280" font-size="10">${aisle.label}</text>`
+            }" fill="#6b7280" font-size="10">${this.escapeAttr(aisle.label)}</text>`
             : ""
           }
         `;
@@ -305,8 +305,8 @@ export const seatMapGenerator = {
             ? `data-customer-name="${this.escapeAttr(seatDetail.booking.customerName || "")}" data-order-id="${this.escapeAttr(seatDetail.booking.orderId || seatDetail.booking.id || "")}" data-phone="${this.escapeAttr(seatDetail.booking.phone || "")}" data-booked-at="${this.escapeAttr(seatDetail.booking.bookedAt || "")}"`
             : "";
 
-          html += `<g class="${className}" data-seat-id="${seatId}" data-full-id="${fullId}" data-section="${sectionIndex}" data-zone="${section.name
-            }" data-price="${seatDetail.price || 0}" data-status="${isBooked ? "occupied" : isSelected ? "selected" : "available"
+          html += `<g class="${className}" data-seat-id="${seatId}" data-full-id="${this.escapeAttr(fullId)}" data-section="${sectionIndex}" data-zone="${this.escapeAttr(section.name)
+            }" data-price="${this.escapeAttr(seatDetail.price || 0)}" data-status="${isBooked ? "occupied" : isSelected ? "selected" : "available"
             }" ${bookingAttrs} style="${isBooked
               ? "pointer-events: none; cursor: not-allowed;"
               : "pointer-events: all; cursor: pointer;"
@@ -466,8 +466,8 @@ export const seatMapGenerator = {
               : "";
 
             html += `
-              <g class="${className}" data-seat-id="${seatId}" data-full-id="${fullId}" data-section="${sectionIndex}" 
-                data-zone="${section.name}" data-price="${seatDetail.price || 0
+              <g class="${className}" data-seat-id="${seatId}" data-full-id="${this.escapeAttr(fullId)}" data-section="${sectionIndex}"
+                data-zone="${this.escapeAttr(section.name)}" data-price="${this.escapeAttr(seatDetail.price || 0)
               }" data-status="${isBooked ? "occupied" : isSelected ? "selected" : "available"
               }" ${bookingAttrs} data-virtualized="false" style="${isBooked
                 ? "pointer-events: none; cursor: not-allowed;"

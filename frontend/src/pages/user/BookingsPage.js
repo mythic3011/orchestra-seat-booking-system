@@ -5,7 +5,7 @@ import Swal from "sweetalert2";
 import { BookingCard } from "@components/BookingCard.js";
 import { createEmptyState } from "@components/EmptyState.js";
 import { FormComponents } from "@components/FormComponents.js";
-import { handleApiError } from "@services/apiClient.js";
+import { bookingAPI, handleApiError } from "@services/apiClient.js";
 import { bookingService } from "@services/bookingService.js";
 import { performanceService } from "@services/performanceService.js";
 import { downloadBookingCalendar } from "@utils/calendar.js";
@@ -226,7 +226,8 @@ export default {
       await this.printInvoice(bookingId);
     });
 
-    $(document).on("click", ".cancel-booking-btn", (e) => {
+    $(document).off("click.bookingCancellation", ".cancel-booking-btn");
+    $(document).on("click.bookingCancellation", ".cancel-booking-btn", (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       this.cancelBooking(bookingId);
     });
@@ -717,7 +718,7 @@ export default {
         <div class="mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
           <p class="text-sm text-yellow-800">
             <i class="fas fa-exclamation-triangle mr-1"></i>
-            This action cannot be undone. A refund will be processed according to our cancellation policy.
+            Cancelling releases the seats and cannot be undone.
           </p>
         </div>
       `,
@@ -728,26 +729,18 @@ export default {
       cancelButtonText: "No, Keep It",
     });
 
-    if (result.isConfirmed) {
+    if (!result.isConfirmed) {
+      return;
+    }
+
+    try {
+      await bookingAPI.cancel(booking.id);
       booking.status = "cancelled";
       this.filterBookings();
 
-      await Swal.fire({
-        title: "Booking Cancelled",
-        html: `
-          <div class="text-center">
-            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
-              <i class="fas fa-check text-green-600 text-xl"></i>
-            </div>
-            <p class="mb-2">Your booking has been cancelled successfully.</p>
-            <p class="text-sm text-gray-600">Refund will be processed within 5-7 business days.</p>
-          </div>
-        `,
-        icon: "success",
-        confirmButtonText: "OK",
-      });
-
       notify.success("Booking cancelled successfully");
+    } catch (error) {
+      handleApiError(error, "Failed to cancel booking");
     }
   },
 };

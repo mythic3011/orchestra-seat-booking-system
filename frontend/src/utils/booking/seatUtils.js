@@ -1,3 +1,17 @@
+import { getSectionColor, TailwindColors } from "@utils/colors.js";
+
+export function updateSeatSelectionAppearance(element, selected) {
+  const marker = element.querySelector("rect");
+  element.dataset.status = selected ? "selected" : "available";
+  if (!marker) {
+    return;
+  }
+  const originalColor = marker.dataset.originalColor || getSectionColor(Number(element.dataset.section) || 0);
+  marker.setAttribute("fill", selected ? TailwindColors.indigo[600] : originalColor);
+  marker.setAttribute("stroke", selected ? TailwindColors.yellow[600] : originalColor);
+  marker.setAttribute("stroke-width", selected ? "2" : "1");
+}
+
 export const selectRow = (seatDetails, layout, rowLetter) => {
   const selectedSeats = [];
   const rowLetterLower = rowLetter.toLowerCase();

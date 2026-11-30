@@ -8,6 +8,12 @@ import { calculationService } from "./calculations.js";
 dayjs.extend(relativeTime);
 dayjs.extend(customParseFormat);
 
+const htmlEntities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+export function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => htmlEntities[character]);
+}
+
 export function formatDate(dateString) {
   return dayjs(dateString).fromNow();
 }
