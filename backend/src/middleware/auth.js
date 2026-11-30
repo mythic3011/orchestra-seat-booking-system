@@ -1,33 +1,50 @@
-import { USER_ROLES } from "#config/constants.js";
+import { USER_ROLES, USER_STATUSES } from "#config/constants.js";
+import { User } from "#models/index.js";
 import { UnauthorizedError, ForbiddenError } from "#utils/errors.js";
 
-export const isAuthenticated = (req, res, next) => {
-  if (req.session && req.session.userId) {
-    return next();
+const activeSessionUser = Symbol("activeSessionUser");
+
+const getActiveSessionUser = async (req) => {
+  if (req[activeSessionUser]) {
+    return req[activeSessionUser];
   }
-
-  throw new UnauthorizedError("Authentication required. Please login.");
-};
-
-export const isAdmin = (req, res, next) => {
   if (!req.session || !req.session.userId) {
     throw new UnauthorizedError("Authentication required. Please login.");
   }
 
-  if (req.session.userRole !== USER_ROLES.ADMIN) {
+  const user = await User.findByPk(req.session.userId, {
+    attributes: ["id", "name", "role", "status"],
+  });
+  if (!user || user.status !== USER_STATUSES.ACTIVE) {
+    throw new UnauthorizedError("Authentication required. Please login.");
+  }
+
+  // Account role and status changes take effect on the next request, even for
+  // sessions created before the change.
+  req.session.userRole = user.role;
+  req.session.userName = user.name;
+  req[activeSessionUser] = user;
+  return user;
+};
+
+export const isAuthenticated = async (req, res, next) => {
+  await getActiveSessionUser(req);
+  return next();
+};
+
+export const isAdmin = async (req, res, next) => {
+  const user = await getActiveSessionUser(req);
+  if (user.role !== USER_ROLES.ADMIN) {
     throw new ForbiddenError("Admin access required.");
   }
 
   return next();
 };
 
-export const isOwnerOrAdmin = (resourceUserId) => (req, res, next) => {
-  if (!req.session || !req.session.userId) {
-    throw new UnauthorizedError("Authentication required. Please login.");
-  }
-
-  const currentUserId = req.session.userId;
-  const currentUserRole = req.session.userRole;
+export const isOwnerOrAdmin = (resourceUserId) => async (req, res, next) => {
+  const user = await getActiveSessionUser(req);
+  const currentUserId = user.id;
+  const currentUserRole = user.role;
 
   if (currentUserRole === USER_ROLES.ADMIN || currentUserId === resourceUserId) {
     return next();
@@ -36,13 +53,10 @@ export const isOwnerOrAdmin = (resourceUserId) => (req, res, next) => {
   throw new ForbiddenError("You do not have permission to access this resource.");
 };
 
-export const isOwnerOrAdminByParam = (req, res, next) => {
-  if (!req.session || !req.session.userId) {
-    throw new UnauthorizedError("Authentication required. Please login.");
-  }
-
-  const currentUserId = req.session.userId;
-  const currentUserRole = req.session.userRole;
+export const isOwnerOrAdminByParam = async (req, res, next) => {
+  const user = await getActiveSessionUser(req);
+  const currentUserId = user.id;
+  const currentUserRole = user.role;
   const targetUserId = req.params.id;
 
   if (currentUserRole === USER_ROLES.ADMIN || currentUserId === targetUserId) {
