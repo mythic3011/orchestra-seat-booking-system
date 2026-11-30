@@ -480,7 +480,7 @@ const PerformanceDetailsPage = {
               <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
             ` : `
               <div class="w-full h-full flex items-center justify-center">
-                <i class="fas fa-music text-7xl text-gray-700"></i>
+                <i class="fas fa-music text-7xl text-gray-700" aria-hidden="true"></i>
               </div>
             `}
             <div class="absolute top-6 right-6 flex gap-3">
@@ -489,16 +489,16 @@ const PerformanceDetailsPage = {
                 class="p-3.5 bg-red-500/95 backdrop-blur-sm text-white rounded-xl hover:bg-red-600 hover:scale-105 transition-all shadow-lg hover:shadow-xl"
                 aria-label="Delete performance"
               >
-                <i class="fas fa-trash text-lg"></i>
+                <i class="fas fa-trash text-lg" aria-hidden="true"></i>
               </button>
             </div>
           </div>
 
           <div class="lg:col-span-3 p-8 lg:p-10">
             <div class="mb-8">
-              <h1 class="text-4xl font-bold text-gray-900 mb-3 leading-tight">${this.formatValue(performance.title, "Performance Details")}</h1>
+              <h1 id="performance-info-heading" class="text-4xl font-bold text-gray-900 mb-3 leading-tight">${this.formatValue(performance.title, "Performance Details")}</h1>
               <div class="flex items-center gap-2 text-lg text-gray-600">
-                <i class="fas fa-user-music text-indigo-600"></i>
+                <i class="fas fa-user-music text-indigo-600" aria-hidden="true"></i>
                 <span class="font-medium">${this.formatValue(performance.composer, "Unknown Composer")}</span>
               </div>
             </div>
@@ -507,7 +507,7 @@ const PerformanceDetailsPage = {
               <div class="group bg-gradient-to-br from-indigo-50 to-indigo-100/50 rounded-xl p-5 border border-indigo-200 hover:shadow-md transition-all">
                 <div class="flex items-start gap-4">
                   <div class="w-12 h-12 bg-indigo-500 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-                    <i class="fas fa-wand-magic-sparkles text-white text-lg"></i>
+                    <i class="fas fa-wand-magic-sparkles text-white text-lg" aria-hidden="true"></i>
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="text-xs text-indigo-700 font-semibold uppercase tracking-wider mb-1">Conductor</div>
@@ -519,7 +519,7 @@ const PerformanceDetailsPage = {
               <div class="group bg-gradient-to-br from-green-50 to-green-100/50 rounded-xl p-5 border border-green-200 hover:shadow-md transition-all">
                 <div class="flex items-start gap-4">
                   <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-                    <i class="fas fa-guitar text-white text-lg"></i>
+                    <i class="fas fa-guitar text-white text-lg" aria-hidden="true"></i>
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="text-xs text-green-700 font-semibold uppercase tracking-wider mb-1">Genre</div>
@@ -531,7 +531,7 @@ const PerformanceDetailsPage = {
               <div class="group bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-5 border border-amber-200 hover:shadow-md transition-all">
                 <div class="flex items-start gap-4">
                   <div class="w-12 h-12 bg-amber-500 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-                    <i class="fas fa-clock text-white text-lg"></i>
+                    <i class="fas fa-clock text-white text-lg" aria-hidden="true"></i>
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="text-xs text-amber-700 font-semibold uppercase tracking-wider mb-1">Duration</div>
@@ -543,7 +543,7 @@ const PerformanceDetailsPage = {
               <div class="group bg-gradient-to-br from-rose-50 to-rose-100/50 rounded-xl p-5 border border-rose-200 hover:shadow-md transition-all">
                 <div class="flex items-start gap-4">
                   <div class="w-12 h-12 bg-rose-500 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-                    <i class="fas fa-map-marker-alt text-white text-lg"></i>
+                    <i class="fas fa-map-marker-alt text-white text-lg" aria-hidden="true"></i>
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="text-xs text-rose-700 font-semibold uppercase tracking-wider mb-1">Venue</div>
@@ -556,13 +556,13 @@ const PerformanceDetailsPage = {
             <div class="space-y-4">
               <div class="flex items-center gap-2">
                 <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                  <i class="fas fa-align-left text-gray-600"></i>
+                  <i class="fas fa-align-left text-gray-600" aria-hidden="true"></i>
                 </div>
                 <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider">About This Performance</h3>
               </div>
               <div class="relative bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/30 rounded-2xl p-8 border border-slate-200 shadow-sm">
                 <div class="absolute top-4 left-4 text-indigo-200 opacity-20">
-                  <i class="fas fa-quote-left text-4xl"></i>
+                  <i class="fas fa-quote-left text-4xl" aria-hidden="true"></i>
                 </div>
                 <div class="relative z-10">
                   <p class="text-gray-800 leading-relaxed whitespace-pre-wrap text-base font-light">
@@ -570,7 +570,7 @@ const PerformanceDetailsPage = {
                   </p>
                 </div>
                 <div class="absolute bottom-4 right-4 text-indigo-200 opacity-20">
-                  <i class="fas fa-quote-right text-4xl"></i>
+                  <i class="fas fa-quote-right text-4xl" aria-hidden="true"></i>
                 </div>
               </div>
             </div>
@@ -2463,7 +2463,7 @@ const PerformanceDetailsPage = {
   attachShowtimeHandlers() {
     const showtimeButtons = document.querySelectorAll(".showtime-item");
 
-    showtimeButtons.forEach((button, index) => {
+    showtimeButtons.forEach(button => {
       // Click handler
       button.addEventListener("click", (e) => {
         e.preventDefault();
@@ -2534,14 +2534,17 @@ const PerformanceDetailsPage = {
       if (isSelected && !existingCheck) {
         const checkIcon = document.createElement("i");
         checkIcon.className = "fas fa-check-circle text-indigo-600";
-        btn.querySelector(".flex.items-center.justify-between").appendChild(checkIcon);
+        checkIcon.setAttribute("aria-hidden", "true");
+        btn.querySelector(".flex.items-center.justify-between")?.appendChild(checkIcon);
       } else if (!isSelected && existingCheck) {
         existingCheck.remove();
       }
     });
 
-    $("#edit-mode-toolbar").removeClass("hidden lg:hidden").addClass("lg:block");
-    $("#main-content").addClass("lg:pr-80");
+    const toolbar = document.getElementById("edit-mode-toolbar");
+    toolbar?.classList.remove("hidden", "lg:hidden");
+    toolbar?.classList.add("lg:block");
+    document.getElementById("main-content")?.classList.add("lg:pr-80");
 
     this.announceToScreenReader(`Showtime ${showtimeDate} selected. Loading seat map.`);
 
@@ -2823,13 +2826,6 @@ const PerformanceDetailsPage = {
   },
 
   renderSeatMapForShowtime(showtimeId) {
-    console.log("=== renderSeatMapForShowtime DEBUG ===");
-    console.log("Showtime ID:", showtimeId);
-    console.log("Performance:", this._currentPerformance);
-    console.log("SeatMap:", this._currentPerformance?.seatMap);
-    console.log("Venue:", this._currentVenue);
-    console.log("Bookings Data:", this._bookingsData);
-
     if (!this._bookingsData) {
       const contentContainer = document.getElementById("seat-map-content");
       if (contentContainer) {
@@ -2862,14 +2858,8 @@ const PerformanceDetailsPage = {
 
     const showtimeBookings = this._bookingsData.filter(booking => {
       const bookingShowtimeId = booking.showtimeId || booking.showtime?.id;
-      const matches = String(bookingShowtimeId) === String(showtimeId);
-      if (matches) {
-        console.log("Matched booking:", booking.bookingReference, "for showtime:", showtimeId);
-      }
-      return matches;
+      return String(bookingShowtimeId) === String(showtimeId);
     });
-
-    console.log("Filtered bookings for showtime:", showtimeBookings.length);
 
     const contentContainer = document.getElementById("seat-map-content");
     if (contentContainer) {
