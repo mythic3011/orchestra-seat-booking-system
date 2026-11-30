@@ -163,14 +163,15 @@ describe("PerformanceDetailsPage - Accessibility Features", () => {
       // Setup DOM with announcement region
       document.body.innerHTML = "<div id=\"sr-announcements\" role=\"status\" aria-live=\"polite\"></div>";
 
-      const message = "Test announcement";
-      PerformanceDetailsPage.announceToScreenReader(message);
-
-      // Wait for setTimeout
-      setTimeout(() => {
-        const announcer = document.getElementById("sr-announcements");
-        expect(announcer.textContent).toBe(message);
-      }, 150);
+      vi.useFakeTimers();
+      try {
+        const message = "Test announcement";
+        PerformanceDetailsPage.announceToScreenReader(message);
+        vi.runAllTimers();
+        expect(document.getElementById("sr-announcements").textContent).toBe(message);
+      } finally {
+        vi.useRealTimers();
+      }
     });
   });
 
