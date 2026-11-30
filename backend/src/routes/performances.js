@@ -6,6 +6,7 @@ import {
   createPerformanceValidator,
   updatePerformanceValidator,
   getPerformanceValidator,
+  getBookedSeatsValidator,
   deletePerformanceValidator,
   listPerformancesValidator,
   batchUpdateSeatsValidator,
@@ -767,10 +768,8 @@ router.get(
  * /api/performances/{id}/seats:
  *   get:
  *     tags: [Performances]
- *     summary: Get seats with booking information
- *     description: |
- *       Retrieves seat details including booking information for booked seats.
- *       Sensitive information is masked based on user permissions.
+ *     summary: Get booked seat statuses
+ *     description: Retrieves booked seat statuses without customer or reservation details.
  *     parameters:
  *       - in: path
  *         name: id
@@ -790,10 +789,9 @@ router.get(
  */
 router.get(
   "/:id/seats",
-  optionalAuth,
-  getPerformanceValidator,
+  getBookedSeatsValidator,
   validate,
-  performanceController.getSeatsWithBookingInfo
+  performanceController.getBookedSeats
 );
 
 /**

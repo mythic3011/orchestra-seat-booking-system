@@ -1,11 +1,10 @@
 
 import dayjs from "dayjs";
-import pdfMake from "pdfmake/build/pdfmake";
 
 import { COMPANY_INFO } from "@config/config.js";
 import { getDisplayLabel } from "@utils/seatIdHelper.js";
 import { formatCurrency } from "@utils/utils.js";
-import "./pdfUtils.js";
+import { loadPdfMake } from "./pdfUtils.js";
 
 export const InvoiceGenerator = {
   generatePDFDefinition(booking, performance, customerInfo, showtime = null) {
@@ -550,7 +549,7 @@ export const InvoiceGenerator = {
     };
   },
 
-  downloadAsPDF(booking, performance, customerInfo, showtime = null) {
+  async downloadAsPDF(booking, performance, customerInfo, showtime = null) {
     const docDefinition = this.generatePDFDefinition(
       booking,
       performance,
@@ -558,26 +557,29 @@ export const InvoiceGenerator = {
       showtime
     );
     const invoiceNumber = `INV-${booking.id}`;
+    const pdfMake = await loadPdfMake();
     pdfMake.createPdf(docDefinition).download(`${invoiceNumber}.pdf`);
   },
 
-  printInvoice(booking, performance, customerInfo, showtime = null) {
+  async printInvoice(booking, performance, customerInfo, showtime = null) {
     const docDefinition = this.generatePDFDefinition(
       booking,
       performance,
       customerInfo,
       showtime
     );
+    const pdfMake = await loadPdfMake();
     pdfMake.createPdf(docDefinition).print();
   },
 
-  openInvoice(booking, performance, customerInfo, showtime = null) {
+  async openInvoice(booking, performance, customerInfo, showtime = null) {
     const docDefinition = this.generatePDFDefinition(
       booking,
       performance,
       customerInfo,
       showtime
     );
+    const pdfMake = await loadPdfMake();
     pdfMake.createPdf(docDefinition).open();
   },
 };

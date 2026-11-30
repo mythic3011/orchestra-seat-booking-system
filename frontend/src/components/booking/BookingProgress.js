@@ -4,7 +4,7 @@ export const BookingProgress = {
       { number: 1, label: "Select Seats", icon: "fa-chair" },
       { number: 2, label: "Choose Ticket", icon: "fa-ticket-alt" },
       { number: 3, label: "Review", icon: "fa-check-circle" },
-      { number: 4, label: "Payment", icon: "fa-credit-card" },
+      { number: 4, label: "Place Booking", icon: "fa-ticket-alt" },
     ];
 
     return `

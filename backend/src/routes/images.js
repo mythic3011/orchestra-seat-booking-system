@@ -1,9 +1,10 @@
 import express from "express";
 import { uploadSingle } from "#config/multer.js";
-import { isAuthenticated } from "#middleware/auth.js";
+import { isAdmin, isAuthenticated } from "#middleware/auth.js";
 import { asyncHandler } from "#middleware/asyncHandler.js";
 import {
   validateImage,
+  isGeneratedImageFilename,
   processProfileImage,
   processPerformanceImage,
   processVenueImage,
@@ -37,8 +38,10 @@ const IMAGE_TYPE_CONFIG = {
   },
 };
 
+const getImageType = (type) => Object.hasOwn(IMAGE_TYPE_CONFIG, type) ? IMAGE_TYPE_CONFIG[type] : null;
+
 function getStoragePath(type) {
-  const config = IMAGE_TYPE_CONFIG[type];
+  const config = getImageType(type);
   if (!config) {
     return null;
   }
@@ -50,7 +53,7 @@ router.post(
   isAuthenticated,
   (req, res, next) => {
     const { type } = req.params;
-    const config = IMAGE_TYPE_CONFIG[type];
+    const config = getImageType(type);
 
     if (!config) {
       return res.status(400).json({
@@ -59,14 +62,7 @@ router.post(
       });
     }
 
-    if (config.requiresAdmin && req.user.role !== "admin") {
-      return res.status(403).json({
-        success: false,
-        message: "Admin access required for this image type",
-      });
-    }
-
-    next();
+    return config.requiresAdmin ? isAdmin(req, res, next) : next();
   },
   uploadSingle,
   asyncHandler(async (req, res) => {
@@ -106,7 +102,7 @@ router.post(
       });
     }
 
-    const config = IMAGE_TYPE_CONFIG[type];
+    const config = getImageType(type);
     let processedBuffer;
 
     try {
@@ -159,10 +155,10 @@ router.post(
 
 router.delete(
   "/:type/:filename",
-  isAuthenticated,
+  isAdmin,
   asyncHandler(async (req, res) => {
     const { type, filename } = req.params;
-    const config = IMAGE_TYPE_CONFIG[type];
+    const config = getImageType(type);
 
     if (!config) {
       return res.status(400).json({
@@ -171,10 +167,10 @@ router.delete(
       });
     }
 
-    if (config.requiresAdmin && req.user.role !== "admin") {
-      return res.status(403).json({
+    if (!isGeneratedImageFilename(filename)) {
+      return res.status(400).json({
         success: false,
-        message: "Admin access required",
+        message: "Invalid image filename",
       });
     }
 

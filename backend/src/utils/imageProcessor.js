@@ -12,7 +12,7 @@
 
 import sharp from "sharp";
 import path from "path";
-import { v4 as uuidv4 } from "uuid";
+import { v4 as uuidv4, validate as validateUuid } from "uuid";
 import fs from "fs/promises";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -166,6 +166,9 @@ export const getImageMetadata = async (buffer) => {
     throw new Error(`Failed to read image metadata: ${error.message}`);
   }
 };
+
+export const isGeneratedImageFilename = (filename) =>
+  typeof filename === "string" && filename.endsWith(".jpg") && validateUuid(filename.slice(0, -4));
 
 /**
  * @param {Buffer} buffer - Image buffer to save

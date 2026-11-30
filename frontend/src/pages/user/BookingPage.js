@@ -23,6 +23,7 @@ import { ResponseExtractor } from "@services/responseExtractor.js";
 import { storage } from "@services/storageService.js";
 import { ticketTypeService } from "@services/ticketTypeService.js";
 import { notificationHelpers } from "@services/notificationService.js";
+import { updateSeatSelectionAppearance } from "@utils/booking/seatUtils.js";
 import { attachSeatTooltipListeners } from "@utils/booking/seatTooltip.js";
 import { ZonePricing } from "@utils/booking/zonePricing.js";
 import { calculationService } from "@utils/calculations.js";
@@ -125,166 +126,6 @@ export default {
     this._zoom = { scale: 1, tx: 0, ty: 0 };
   },
 
-  detectCardType(number) {
-    const cleaned = number.replace(/\s/g, "");
-    const patterns = {
-      visa: /^4/,
-      mastercard: /^5[1-5]/,
-      amex: /^3[47]/,
-      discover: /^6(?:011|5)/,
-      diners: /^3(?:0[0-5]|[68])/,
-      jcb: /^35/,
-    };
-
-    for (const [type, pattern] of Object.entries(patterns)) {
-      if (pattern.test(cleaned)) {
-        return type;
-      }
-    }
-    return null;
-  },
-
-  formatCardNumber(value) {
-    const cleaned = value.replace(/\D/g, "");
-    const chunks = cleaned.match(/.{1,4}/g) || [];
-    return chunks.join(" ");
-  },
-
-  validateLuhn(number) {
-    const cleaned = number.replace(/\s/g, "");
-    if (!/^\d+$/.test(cleaned)) {return false;}
-
-    let sum = 0;
-    let isEven = false;
-
-    for (let i = cleaned.length - 1; i >= 0; i--) {
-      let digit = parseInt(cleaned[i], 10);
-      if (isEven) {
-        digit *= 2;
-        if (digit > 9) {digit -= 9;}
-      }
-      sum += digit;
-      isEven = !isEven;
-    }
-
-    return sum % 10 === 0;
-  },
-
-  validateCardNumber(number) {
-    const cleaned = number.replace(/\s/g, "");
-    if (cleaned.length < 13) {
-      return { valid: false, message: "Card number too short" };
-    }
-    if (cleaned.length > 19) {
-      return { valid: false, message: "Card number too long" };
-    }
-    if (!this.validateLuhn(cleaned)) {
-      return { valid: false, message: "Invalid card number" };
-    }
-    return { valid: true, message: "" };
-  },
-
-  formatExpiryDate(value) {
-    const cleaned = value.replace(/\D/g, "");
-    if (cleaned.length >= 2) {
-      return cleaned.slice(0, 2) + " / " + cleaned.slice(2, 4);
-    }
-    return cleaned;
-  },
-
-  validateExpiryDate(value) {
-    const cleaned = value.replace(/\s/g, "").replace(/\//g, "");
-    if (cleaned.length < 4) {
-      return { valid: false, message: "Format: MM / YY" };
-    }
-
-    const month = parseInt(cleaned.slice(0, 2), 10);
-    const year = parseInt(cleaned.slice(2, 4), 10);
-
-    if (month < 1 || month > 12) {
-      return { valid: false, message: "Invalid month" };
-    }
-
-    const currentYear = new Date().getFullYear() % 100;
-    const currentMonth = new Date().getMonth() + 1;
-
-    if (year < currentYear || (year === currentYear && month < currentMonth)) {
-      return { valid: false, message: "Card expired" };
-    }
-
-    return { valid: true, message: "" };
-  },
-
-  validateCVV(value, cardType) {
-    const cleaned = value.replace(/\D/g, "");
-    const expectedLength = cardType === "amex" ? 4 : 3;
-
-    if (cleaned.length !== expectedLength) {
-      return { valid: false, message: `CVV must be ${expectedLength} digits` };
-    }
-
-    return { valid: true, message: "" };
-  },
-
-  updateCardBrandIcon(type) {
-    const iconMap = {
-      visa: { icon: "fa-cc-visa", color: "text-blue-600" },
-      mastercard: { icon: "fa-cc-mastercard", color: "text-red-600" },
-      amex: { icon: "fa-cc-amex", color: "text-blue-500" },
-      discover: { icon: "fa-cc-discover", color: "text-orange-600" },
-      diners: { icon: "fa-cc-diners-club", color: "text-blue-700" },
-      jcb: { icon: "fa-cc-jcb", color: "text-blue-600" },
-    };
-
-    const $cardBrand = $("#cardBrand");
-    const $icon = $cardBrand.find("i");
-
-    if (type && iconMap[type]) {
-      $icon.attr(
-        "class",
-        `fab ${iconMap[type].icon} text-3xl block leading-none ${iconMap[type].color}`
-      );
-      $cardBrand
-        .removeClass("hidden")
-        .addClass("flex items-center justify-center");
-    } else {
-      $cardBrand
-        .addClass("hidden")
-        .removeClass("flex items-center justify-center");
-    }
-  },
-
-  showFieldError(fieldName, message) {
-    $(`#${fieldName}`).addClass(
-      "border-red-500 focus:ring-red-500 focus:border-red-500"
-    );
-    $(`.${fieldName}-error`).find("span").text(message);
-    $(`.${fieldName}-error`).removeClass("hidden");
-  },
-
-  clearFieldError(fieldName) {
-    $(`#${fieldName}`).removeClass(
-      "border-red-500 focus:ring-red-500 focus:border-red-500"
-    );
-    $(`.${fieldName}-error`).addClass("hidden");
-  },
-
-  updatePayButtonState() {
-    const cardNumber = $("#cardNumber").val();
-    const expiryDate = $("#expiryDate").val();
-    const cvv = $("#cvv").val();
-    const cardholderName = $("#cardholderName").val();
-
-    const cardValid = this.validateCardNumber(cardNumber).valid;
-    const expiryValid = this.validateExpiryDate(expiryDate).valid;
-    const cardType = this.detectCardType(cardNumber);
-    const cvvValid = this.validateCVV(cvv, cardType).valid;
-    const nameValid = cardholderName.length >= 3;
-
-    const allValid = cardValid && expiryValid && cvvValid && nameValid;
-    $("#confirmPayment").prop("disabled", !allValid);
-  },
-
   renderProgressSteps() {
     return BookingProgress.render(this.bookingStep);
   },
@@ -292,17 +133,30 @@ export default {
   async renderBookingForm() {
     const venue = this.performanceData.venue;
     const layout = venue?.layout || { sections: [] };
-    const bookedSeats = await this.getBookedSeats();
+    let bookedSeats;
+    try {
+      bookedSeats = await this.getBookedSeats();
+    } catch (error) {
+      console.error("Error loading booked seats:", error);
+      $("#bookingContent").html(`
+        <div class="max-w-2xl mx-auto text-center py-16">
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-8">
+            <i class="fas fa-exclamation-triangle text-4xl text-amber-600 mb-4"></i>
+            <h2 class="text-xl font-bold text-gray-900 mb-2">Seat availability unavailable</h2>
+            <p class="text-gray-700 mb-5">We couldn’t verify which seats are available. No seats can be selected until availability loads.</p>
+            <button id="retryAvailability" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg">Try again</button>
+          </div>
+        </div>
+      `);
+      $(document)
+        .off("click", "#retryAvailability")
+        .on("click", "#retryAvailability", async () => {
+          await this.renderBookingForm();
+        });
+      return;
+    }
 
-    const selectedShowtime = this.selectedShowtimeId
-      ? this.performanceData.showtimes?.find(
-        (st) => st.id === this.selectedShowtimeId
-      )
-      : null;
-    const pricingSections =
-      selectedShowtime?.pricing?.sections ||
-      this.performanceData.pricingSections ||
-      [];
+    const pricingSections = this.getPricingSections();
 
     const seatDetails = bookedSeats.reduce((acc, id) => {
       acc[id] = { status: "reserved" };
@@ -433,7 +287,7 @@ export default {
       case 3:
         return this.renderReviewBooking();
       case 4:
-        return this.renderPayment();
+        return this.renderBookingSubmission();
       default:
         return "<p>Invalid step</p>";
     }
@@ -493,17 +347,15 @@ export default {
   },
 
   async getBookedSeats() {
-    try {
-      const data = await performanceService.getAvailability(
-        this.performanceData.id,
-        this.selectedShowtimeId || null
-      );
-      const availability = data?.availability || data || {};
-      return availability.occupiedSeatIds || [];
-    } catch (error) {
-      console.error("Error loading booked seats:", error);
-      return [];
+    const data = await performanceService.getAvailability(
+      this.performanceData.id,
+      this.selectedShowtimeId || null
+    );
+    const availability = data?.availability || data || {};
+    if (!Array.isArray(availability.occupiedSeatIds)) {
+      throw new Error("Availability response did not include occupied seats");
     }
+    return availability.occupiedSeatIds;
   },
 
   async renderTicketSelection() {
@@ -544,15 +396,7 @@ export default {
       `;
     }
 
-    const selectedShowtime = this.selectedShowtimeId
-      ? this.performanceData.showtimes?.find(
-        (st) => st.id === this.selectedShowtimeId
-      )
-      : null;
-    const pricingSections =
-      selectedShowtime?.pricing?.sections ||
-      this.performanceData.pricingSections ||
-      [];
+    const pricingSections = this.getPricingSections();
     const allAssigned = this.selectedSeats.every(
       (seat) => this.seatTicketTypes[seat]
     );
@@ -878,8 +722,8 @@ export default {
         size: "lg",
       })}
           ${FormComponents.button({
-        id: "continueToPayment",
-        text: "Continue to Payment",
+        id: "continueToBooking",
+        text: "Continue to Booking",
         icon: "fa-arrow-right",
         color: "indigo",
         size: "lg",
@@ -890,250 +734,29 @@ export default {
     `;
   },
 
-  renderPayment() {
-    const user = storage.getUser();
+  renderBookingSubmission() {
     const totalPrice = this.calculateTotalPrice();
 
     return `
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div class="bg-indigo-700 px-8 py-6">
-          <div class="flex items-center justify-between text-white">
-            <div>
-              <p class="text-sm font-medium opacity-90">Total Amount</p>
-              <p class="text-4xl font-bold mt-1">$${totalPrice}</p>
-              <p class="text-sm opacity-75 mt-1">${this.selectedSeats.length
-      } seat${this.selectedSeats.length > 1 ? "s" : ""} • ${this.performanceData.title
-      }</p>
-            </div>
-            <div class="text-right opacity-75">
-              <i class="fas fa-shield-alt text-5xl"></i>
-            </div>
-          </div>
+        <div class="bg-indigo-700 px-8 py-6 text-white">
+          <p class="text-sm font-medium opacity-90">Booking total</p>
+          <p class="text-4xl font-bold mt-1">HKD ${totalPrice.toLocaleString()}</p>
+          <p class="text-sm opacity-75 mt-1">${this.selectedSeats.length} seat${this.selectedSeats.length === 1 ? "" : "s"} • ${this.performanceData.title}</p>
         </div>
-
         <div class="p-8">
-          <div class="mb-8">
-            <label class="block text-sm font-medium text-gray-700 mb-3">Payment Method</label>
-            <div class="grid grid-cols-2 gap-3">
-              <button class="payment-method group relative border-2 border-gray-200 rounded-lg p-4 text-left hover:border-indigo-500 hover:shadow-md transition-all duration-200" data-method="credit-card">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 shrink-0 rounded-lg bg-gray-100 group-hover:bg-indigo-50 flex items-center justify-center transition-colors">
-                      <i class="fas fa-credit-card block text-xl leading-none text-gray-600 group-hover:text-indigo-600 transition-colors"></i>
-                    </div>
-                    <div>
-                      <p class="text-sm font-semibold text-gray-900">Card</p>
-                      <p class="text-xs text-gray-500">Visa, Mastercard</p>
-                    </div>
-                  </div>
-                  <div class="payment-check hidden w-6 h-6 items-center justify-center shrink-0">
-                    <i class="fas fa-check-circle block text-lg leading-none text-indigo-600"></i>
-                  </div>
-                </div>
-              </button>
-
-              <button class="payment-method group relative border-2 border-gray-200 rounded-lg p-4 text-left hover:border-blue-500 hover:shadow-md transition-all duration-200" data-method="alipay">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 shrink-0 rounded-lg bg-blue-50 flex items-center justify-center">
-                      <i class="fab fa-alipay block text-xl leading-none text-blue-600"></i>
-                    </div>
-                    <div>
-                      <p class="text-sm font-semibold text-gray-900">Alipay</p>
-                      <p class="text-xs text-gray-500">Mobile</p>
-                    </div>
-                  </div>
-                  <div class="payment-check hidden w-6 h-6 items-center justify-center shrink-0">
-                    <i class="fas fa-check-circle block text-lg leading-none text-blue-600"></i>
-                  </div>
-                </div>
-              </button>
-
-              <button class="payment-method group relative border-2 border-gray-200 rounded-lg p-4 text-left hover:border-green-500 hover:shadow-md transition-all duration-200" data-method="wechat">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 shrink-0 rounded-lg bg-green-50 flex items-center justify-center">
-                      <i class="fab fa-weixin block text-xl leading-none text-green-600"></i>
-                    </div>
-                    <div>
-                      <p class="text-sm font-semibold text-gray-900">WeChat</p>
-                      <p class="text-xs text-gray-500">Mobile</p>
-                    </div>
-                  </div>
-                  <div class="payment-check hidden w-6 h-6 items-center justify-center shrink-0">
-                    <i class="fas fa-check-circle block text-lg leading-none text-green-600"></i>
-                  </div>
-                </div>
-              </button>
-
-              <button class="payment-method group relative border-2 border-gray-200 rounded-lg p-4 text-left hover:border-yellow-500 hover:shadow-md transition-all duration-200" data-method="paypal">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 shrink-0 rounded-lg bg-yellow-50 flex items-center justify-center">
-                      <i class="fab fa-paypal block text-xl leading-none text-yellow-600"></i>
-                    </div>
-                    <div>
-                      <p class="text-sm font-semibold text-gray-900">PayPal</p>
-                      <p class="text-xs text-gray-500">Online</p>
-                    </div>
-                  </div>
-                  <div class="payment-check hidden w-6 h-6 items-center justify-center shrink-0">
-                    <i class="fas fa-check-circle block text-lg leading-none text-yellow-600"></i>
-                  </div>
-                </div>
-              </button>
-            </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-900">
+            <h3 class="font-semibold mb-1">No payment is collected here</h3>
+            <p>This step submits your booking request. Your booking status and any payment status will be shown after submission.</p>
           </div>
-
-          <div id="cardPaymentForm" class="hidden space-y-5 animate-fade-in">
-            <div class="relative">
-              <label for="cardNumber" class="block text-sm font-semibold text-gray-800 mb-2">
-                Card Number
-              </label>
-              <div class="relative group">
-                <input
-                  type="text"
-                  id="cardNumber"
-                  placeholder="1234 5678 9012 3456"
-                  maxlength="23"
-                  autocomplete="cc-number"
-                  class="w-full px-4 py-3.5 pr-20 border-2 border-gray-300 rounded-xl bg-white text-lg font-mono tracking-wide text-gray-900 placeholder:text-gray-400 placeholder:opacity-100 transition-all duration-150 ease-in-out outline-none hover:border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-purple-100/50 focus:shadow-sm disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed"
-                />
-                <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-end gap-2 h-10">
-                  <div id="cardBrand" class="hidden transition-all duration-200">
-                    <i class="fab text-3xl block leading-none"></i>
-                  </div>
-                  <div class="card-valid-icon hidden">
-                    <i class="fas fa-check-circle text-green-500 text-xl block leading-none"></i>
-                  </div>
-                </div>
-              </div>
-              <p class="cardNumber-error text-xs mt-2 hidden text-red-600 font-medium">
-                <i class="fas fa-exclamation-circle mr-1"></i>
-                <span></span>
-              </p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4">
-              <div class="relative">
-                <label for="expiryDate" class="block text-sm font-semibold text-gray-800 mb-2">
-                  Expiry Date
-                </label>
-                <div class="relative">
-                  <input
-                    type="text"
-                    id="expiryDate"
-                    placeholder="MM / YY"
-                    maxlength="9"
-                    autocomplete="cc-exp"
-                    class="w-full px-4 py-3.5 border-2 border-gray-300 rounded-xl bg-white text-lg font-mono text-gray-900 placeholder:text-gray-400 placeholder:opacity-100 transition-all duration-150 ease-in-out outline-none hover:border-gray-400 focus:border-indigo-600 focus:ring-4 focus:ring-purple-100/50 focus:shadow-sm disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed"
-                  />
-                  <div class="expiry-valid-icon hidden absolute right-3 top-1/2 -translate-y-1/2">
-                    <i class="fas fa-check-circle text-green-500 text-lg"></i>
-                  </div>
-                </div>
-                <p class="expiryDate-error text-xs mt-2 hidden text-red-600 font-medium">
-                  <i class="fas fa-exclamation-circle mr-1"></i>
-                  <span></span>
-                </p>
-              </div>
-
-              <div class="relative">
-                <label for="cvv" class="block text-sm font-semibold text-gray-800 mb-2">
-                  CVV / CVC
-                </label>
-                <div class="relative">
-                  <input
-                    type="text"
-                    id="cvv"
-                    placeholder="123"
-                    maxlength="4"
-                    autocomplete="cc-csc"
-                    class="w-full px-4 py-3.5 pr-16 border-2 border-gray-300 rounded-xl bg-white text-lg font-mono text-gray-900 placeholder:text-gray-400 placeholder:opacity-100 transition-all duration-150 ease-in-out outline-none hover:border-gray-400 focus:border-[#635bff] focus:ring-4 focus:ring-purple-100/50 focus:shadow-sm disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed"
-                  />
-                  <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-end gap-2 h-10">
-                    <div class="cvv-valid-icon hidden items-center justify-center">
-                      <i class="fas fa-check-circle text-green-500 text-lg leading-none"></i>
-                    </div>
-                    <div class="group/tooltip relative flex items-center justify-center">
-                      <i class="fas fa-question-circle text-gray-400 hover:text-indigo-600 text-sm cursor-help transition-colors leading-none"></i>
-                      <div class="hidden group-hover/tooltip:block absolute right-0 bottom-full mb-2 w-48 p-2 bg-gray-900 text-white text-xs rounded-lg shadow-lg z-10">
-                        3 or 4 digit security code on the back of your card
-                        <div class="absolute top-full right-4 -mt-1 border-4 border-transparent border-t-gray-900"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <p class="cvv-error text-xs mt-2 hidden text-red-600 font-medium">
-                  <i class="fas fa-exclamation-circle mr-1"></i>
-                  <span></span>
-                </p>
-              </div>
-            </div>
-
-            <div class="relative">
-              <label for="cardholderName" class="block text-sm font-semibold text-gray-800 mb-2">
-                Cardholder Name
-              </label>
-              <div class="relative">
-                <input
-                  type="text"
-                  id="cardholderName"
-                  placeholder="JOHN DOE"
-                  autocomplete="cc-name"
-                  class="w-full px-4 py-3.5 border-2 border-gray-300 rounded-xl bg-white text-lg tracking-wide text-gray-900 placeholder:text-gray-400 placeholder:opacity-100 uppercase transition-all duration-150 ease-in-out outline-none hover:border-gray-400 focus:border-[#635bff] focus:ring-4 focus:ring-purple-100/50 focus:shadow-sm disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed"
-                />
-                <div class="name-valid-icon hidden absolute right-3 top-1/2 -translate-y-1/2">
-                  <i class="fas fa-check-circle text-green-500 text-lg"></i>
-                </div>
-              </div>
-              <p class="cardholderName-error text-xs mt-2 hidden text-red-600 font-medium">
-                <i class="fas fa-exclamation-circle mr-1"></i>
-                <span></span>
-              </p>
-            </div>
-
-            <div class="bg-green-50 border-2 border-green-200 rounded-xl p-4 mt-4">
-              <div class="flex items-start gap-3">
-                <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                  <i class="fas fa-shield-alt text-green-600 text-lg"></i>
-                </div>
-                <div>
-                  <h4 class="text-sm font-semibold text-green-900 mb-1">Demo payment step</h4>
-                  <p class="text-xs text-green-700 leading-relaxed">This is an isolated demo workflow. No payment is collected and no card charge is made.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div class="mt-8 pt-6 border-t border-gray-200">
-            <div class="flex items-center justify-center gap-2 text-sm text-gray-500 mb-6">
-              <i class="fas fa-lock text-gray-400"></i>
-              <span>Secured by 256-bit SSL encryption</span>
-            </div>
-
-            <button
-              id="confirmPayment"
-              disabled
-              class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-4 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:shadow-none flex items-center justify-center gap-2"
-            >
-              <i class="fas fa-lock"></i>
+            <button id="submitBooking" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-6 rounded-lg transition-colors flex items-center justify-center gap-2">
+              <i class="fas fa-ticket-alt"></i>
               <span>${placeBookingButtonLabel(totalPrice)}</span>
             </button>
-
-            <button
-              id="backToReview"
-              class="w-full mt-3 bg-white hover:bg-gray-50 text-gray-700 font-medium py-3 px-6 rounded-lg transition-all duration-200 border border-gray-300"
-            >
-              <i class="fas fa-arrow-left mr-2"></i>
-              Back to Review
+            <button id="backToReview" class="w-full mt-3 bg-white hover:bg-gray-50 text-gray-700 font-medium py-3 px-6 rounded-lg border border-gray-300">
+              <i class="fas fa-arrow-left mr-2"></i>Back to Review
             </button>
-
-            <p class="text-xs text-center text-gray-500 mt-4">
-              By confirming your purchase, you agree to our
-              <a href="#" class="text-indigo-600 hover:text-indigo-700 underline">Terms of Service</a> and
-              <a href="#" class="text-indigo-600 hover:text-indigo-700 underline">Privacy Policy</a>
-            </p>
           </div>
         </div>
       </div>
@@ -1288,8 +911,8 @@ export default {
       });
 
     $(document)
-      .off("click", "#continueToPayment")
-      .on("click", "#continueToPayment", async function () {
+      .off("click", "#continueToBooking")
+      .on("click", "#continueToBooking", async function () {
         const user = storage.getUser();
 
         // Validate guest information if not logged in
@@ -1324,126 +947,9 @@ export default {
       });
 
     $(document)
-      .off("click", ".payment-method")
-      .on("click", ".payment-method", function () {
-        $(".payment-method").removeClass(
-          "border-indigo-600 bg-indigo-50 border-blue-600 bg-blue-50 border-green-600 bg-green-50 border-yellow-600 bg-yellow-50"
-        );
-        $(".payment-check").addClass("hidden").removeClass("flex");
-
-        const method = $(this).data("method");
-        $(this).find(".payment-check").removeClass("hidden").addClass("flex");
-
-        if (method === "credit-card") {
-          $(this).addClass("border-indigo-600 bg-indigo-50");
-          $("#cardPaymentForm")
-            .removeClass("hidden")
-            .addClass("animate-fade-in");
-          $("#confirmPayment").prop("disabled", true);
-        } else {
-          const methodColors = {
-            alipay: "border-blue-600 bg-blue-50",
-            wechat: "border-green-600 bg-green-50",
-            paypal: "border-yellow-600 bg-yellow-50",
-          };
-          if (methodColors[method]) {
-            $(this).addClass(methodColors[method]);
-          }
-          $("#cardPaymentForm").addClass("hidden");
-          $("#confirmPayment").prop("disabled", false);
-        }
-      });
-    $(document)
-      .off("input", "#cardNumber")
-      .on("input", "#cardNumber", function (e) {
-        const value = $(this).val();
-        const formatted = self.formatCardNumber(value);
-        $(this).val(formatted);
-
-        self.clearFieldError("cardNumber");
-        $(".card-valid-icon").addClass("hidden").removeClass("flex");
-
-        const cardType = self.detectCardType(formatted);
-        self.updateCardBrandIcon(cardType);
-
-        if (formatted.replace(/\s/g, "").length >= 13) {
-          const validation = self.validateCardNumber(formatted);
-          if (!validation.valid) {
-            self.showFieldError("cardNumber", validation.message);
-          } else {
-            $(".card-valid-icon").removeClass("hidden").addClass("flex");
-          }
-        }
-
-        self.updatePayButtonState();
-      });
-
-    $(document)
-      .off("input", "#expiryDate")
-      .on("input", "#expiryDate", function (e) {
-        const value = $(this).val();
-        const formatted = self.formatExpiryDate(value);
-        $(this).val(formatted);
-
-        self.clearFieldError("expiryDate");
-        $(".expiry-valid-icon").addClass("hidden").removeClass("flex");
-
-        if (formatted.replace(/\s/g, "").replace(/\//g, "").length === 4) {
-          const validation = self.validateExpiryDate(formatted);
-          if (!validation.valid) {
-            self.showFieldError("expiryDate", validation.message);
-          } else {
-            $(".expiry-valid-icon").removeClass("hidden").addClass("flex");
-          }
-        }
-
-        self.updatePayButtonState();
-      });
-
-    $(document)
-      .off("input", "#cvv")
-      .on("input", "#cvv", function (e) {
-        const value = $(this).val().replace(/\D/g, "");
-        $(this).val(value);
-
-        self.clearFieldError("cvv");
-        $(".cvv-valid-icon").addClass("hidden").removeClass("flex");
-
-        const cardType = self.detectCardType($("#cardNumber").val());
-        const expectedLength = cardType === "amex" ? 4 : 3;
-
-        if (value.length === expectedLength) {
-          const validation = self.validateCVV(value, cardType);
-          if (!validation.valid) {
-            self.showFieldError("cvv", validation.message);
-          } else {
-            $(".cvv-valid-icon").removeClass("hidden").addClass("flex");
-          }
-        }
-
-        self.updatePayButtonState();
-      });
-
-    $(document)
-      .off("input", "#cardholderName")
-      .on("input", "#cardholderName", function (e) {
-        const value = $(this).val().toUpperCase();
-        $(this).val(value);
-
-        self.clearFieldError("cardholderName");
-        $(".name-valid-icon").addClass("hidden");
-
-        if (value.length >= 3) {
-          $(".name-valid-icon").removeClass("hidden");
-        }
-
-        self.updatePayButtonState();
-      });
-
-    $(document)
-      .off("click", "#confirmPayment")
-      .on("click", "#confirmPayment", function () {
-        if (!$("#confirmPayment").prop("disabled")) {
+      .off("click", "#submitBooking")
+      .on("click", "#submitBooking", function () {
+        if (!$("#submitBooking").prop("disabled")) {
           self.confirmBooking();
         }
       });
@@ -1567,22 +1073,7 @@ export default {
       }
 
       if (!isBooked) {
-        const $rect = $(this).find("rect").first();
-        if (isSelected) {
-          $rect.attr("fill", "rgb(79, 70, 229)");
-          $rect.attr("stroke", "rgb(202, 138, 4)");
-          $rect.attr("stroke-width", "2");
-          $(this).attr("data-status", "selected");
-        } else {
-          const sectionIndex = $(this).attr("data-section");
-          const originalColor =
-            $rect.attr("data-original-color") ||
-            self.getSectionColorForIndex(sectionIndex);
-          $rect.attr("fill", originalColor);
-          $rect.attr("stroke", originalColor);
-          $rect.attr("stroke-width", "1");
-          $(this).attr("data-status", "available");
-        }
+        updateSeatSelectionAppearance(this, isSelected);
       }
     });
 
@@ -1600,18 +1091,6 @@ export default {
 
     this.updateProgressSteps();
     this.updateBookingSummary();
-  },
-
-  getSectionColorForIndex(index) {
-    const colors = [
-      "rgb(99, 102, 241)",
-      "rgb(168, 85, 247)",
-      "rgb(236, 72, 153)",
-      "rgb(251, 146, 60)",
-      "rgb(34, 197, 94)",
-      "rgb(14, 165, 233)",
-    ];
-    return colors[index % colors.length] || "rgb(99, 102, 241)";
   },
 
   updateBookingSummary() {
@@ -1663,21 +1142,6 @@ export default {
       };
     }
 
-    const rawMethod =
-      $(
-        ".payment-method.border-indigo-600, .payment-method.border-blue-600, .payment-method.border-green-600, .payment-method.border-yellow-600"
-      ).data("method") || "credit-card";
-    const paymentMethod = rawMethod === "paypal" ? "paypal" : "credit_card";
-    const paymentDetails = {};
-
-    if (paymentMethod === "credit-card") {
-      paymentDetails.cardNumber = $("#cardNumber")
-        .val()
-        ?.replace(/\s/g, "")
-        .slice(-4);
-      paymentDetails.cardholderName = $("#cardholderName").val();
-    }
-
     const totalPrice = this.calculateTotalPrice();
 
     const seatBreakdown = this.selectedSeats
@@ -1687,24 +1151,11 @@ export default {
       })
       .join("<br>");
 
-    Swal.fire({
-      title: "Processing Payment",
-      html: "Please wait while we process your payment...",
-      allowOutsideClick: false,
-      allowEscapeKey: false,
-      showConfirmButton: false,
-      didOpen: () => {
-        Swal.showLoading();
-      },
-    });
-
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
     const result = await Swal.fire({
-      title: "Confirm Booking",
+      title: "Confirm Booking Request",
       html: `
         <div class="text-left space-y-3">
-          <p class="text-gray-700">Are you ready to complete this booking?</p>
+          <p class="text-gray-700">Submit this booking request? No payment will be collected in this step.</p>
           <div class="bg-gray-100 p-4 rounded-lg space-y-2 text-sm">
             <div class="flex justify-between">
               <span class="text-gray-600">Performance:</span>
@@ -1756,11 +1207,8 @@ export default {
           seats: this.selectedSeats,
           seatTickets: seatTickets,
           amount: Number(totalPrice),
-          paymentMethod,
           customerInfo,
         };
-
-        console.log("Booking payload:", JSON.stringify(booking, null, 2));
 
         const createResp = await bookingAPI.create(booking);
         const createdBooking =
@@ -1797,7 +1245,6 @@ export default {
               <p class="text-sm text-gray-600">Booking Reference</p>
               <p class="text-xl font-mono font-bold text-gray-900">${bookingId}</p>
             </div>
-            <p class="text-sm text-gray-600">A confirmation email will be sent to <strong>${customerInfo.email}</strong></p>
             ${customerInfo.isGuest ? `
               <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
                 <p class="text-sm text-blue-800">
@@ -1908,16 +1355,15 @@ export default {
     notify.error(message);
   },
 
+  getPricingSections() {
+    const showtime = this.performanceData.showtimes?.find(
+      (entry) => entry.id === this.selectedShowtimeId
+    );
+    return showtime?.pricing?.sections || this.performanceData.pricingSections || [];
+  },
+
   renderZoneSummary() {
-    const selectedShowtime = this.selectedShowtimeId
-      ? this.performanceData.showtimes?.find(
-        (st) => st.id === this.selectedShowtimeId
-      )
-      : null;
-    const sections =
-      selectedShowtime?.pricing?.sections ||
-      this.performanceData.pricingSections ||
-      [];
+    const sections = this.getPricingSections();
     if (!sections.length) {return "";}
     const rows = ZonePricing.getZoneSummary(sections)
       .map((zone) => {

@@ -93,13 +93,9 @@ export const login = async (identifier, password) => {
     throw new UnauthorizedError("Invalid username/email or password");
   }
 
-  if (!user.isActive()) {
-    throw new UnauthorizedError("Account is not active");
-  }
-
   const isValidPassword = await user.comparePassword(password);
 
-  if (!isValidPassword) {
+  if (!isValidPassword || !user.isActive()) {
     throw new UnauthorizedError("Invalid username/email or password");
   }
 

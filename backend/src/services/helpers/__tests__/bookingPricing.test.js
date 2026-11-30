@@ -1,13 +1,19 @@
 import { applyServerAuthoritativePricing } from "../bookingPricing.js";
 import { BadRequestError } from "#utils/errors.js";
+import { validateSeatTicketStructure } from "#utils/seatIdHelper.js";
 
 const performance = { id: "perf-1" };
-const priceFn = (seatId) => ({ "A-1": 120, "A-2": 80 }[seatId]);
+const priceFn = (seatId) => ({ "orchestra-a1": 120, "orchestra-a2": 80 }[seatId]);
 
 describe("applyServerAuthoritativePricing (T4)", () => {
   it("persists server prices when the client omits price and amount", () => {
+    const seats = [
+      { seatId: "orchestra-a1", seatLabel: "A1", ticketTypeId: "adult", ticketTypeName: "Adult" },
+      { seatId: "orchestra-a2", seatLabel: "A2", ticketTypeId: "adult", ticketTypeName: "Adult" },
+    ];
+    expect(validateSeatTicketStructure(seats, { allowMissingPrice: true })).toBe(true);
     const result = applyServerAuthoritativePricing(
-      [{ seatId: "A-1", seatLabel: "A1" }, { seatId: "A-2", seatLabel: "A2" }],
+      seats,
       performance,
       undefined,
       priceFn
@@ -19,7 +25,7 @@ describe("applyServerAuthoritativePricing (T4)", () => {
 
   it("accepts a client amount that matches the server total", () => {
     const result = applyServerAuthoritativePricing(
-      [{ seatId: "A-1", price: 120 }, { seatId: "A-2", price: 80 }],
+      [{ seatId: "orchestra-a1", price: 120 }, { seatId: "orchestra-a2", price: 80 }],
       performance,
       200,
       priceFn
@@ -27,10 +33,30 @@ describe("applyServerAuthoritativePricing (T4)", () => {
     expect(result.totalAmount).toBe(200);
   });
 
+  it("accepts decimal strings from numeric price sources and stores numeric prices", () => {
+    const result = applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1", price: "120.00" }],
+      performance,
+      "120.00",
+      () => "120.00"
+    );
+    expect(result.totalAmount).toBe(120);
+    expect(result.seatTickets[0].price).toBe(120);
+  });
+
+  it("rejects non-numeric client prices and totals", () => {
+    expect(() => applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1", price: "not-a-price" }], performance, 120, priceFn
+    )).toThrow(/Invalid ticket price/);
+    expect(() => applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1" }], performance, "not-a-total", priceFn
+    )).toThrow(/Invalid booking amount/);
+  });
+
   it("rejects client ticket prices that undershoot the server price", () => {
     expect(() =>
       applyServerAuthoritativePricing(
-        [{ seatId: "A-1", price: 1 }, { seatId: "A-2", price: 1 }],
+        [{ seatId: "orchestra-a1", price: 1 }, { seatId: "orchestra-a2", price: 1 }],
         performance,
         2,
         priceFn
@@ -41,7 +67,7 @@ describe("applyServerAuthoritativePricing (T4)", () => {
   it("rejects a client amount that undershoots the server total", () => {
     expect(() =>
       applyServerAuthoritativePricing(
-        [{ seatId: "A-1" }, { seatId: "A-2" }],
+        [{ seatId: "orchestra-a1" }, { seatId: "orchestra-a2" }],
         performance,
         2,
         priceFn

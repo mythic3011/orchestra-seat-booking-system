@@ -2,6 +2,7 @@ import { jest } from "@jest/globals";
 import { ConflictError } from "#utils/errors.js";
 import {
   claimSeatOccupancies,
+  getBookingSeatIds,
   isUniqueConstraintError,
   normalizeSeatId,
   normalizeShowtimeKey,
@@ -12,6 +13,17 @@ describe("seatOccupancy (T5 harness)", () => {
     expect(normalizeShowtimeKey(null)).toBe("");
     expect(normalizeShowtimeKey("st-1")).toBe("st-1");
     expect(normalizeSeatId("A-1")).toBe("a-1");
+  });
+
+  it("reads legacy seats when seatTickets is empty and normalizes seat ids", () => {
+    expect(getBookingSeatIds({
+      seatTickets: [],
+      seats: [{ fullId: "A-1" }, { seatId: "B-2" }, "C-3"],
+    })).toEqual(["a-1", "b-2", "c-3"]);
+    expect(getBookingSeatIds({
+      seatTickets: [{ seatId: "D-4" }],
+      seats: ["E-5"],
+    })).toEqual(["e-5", "d-4"]);
   });
 
   it("detects Postgres unique violations", () => {

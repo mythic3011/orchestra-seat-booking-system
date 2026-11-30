@@ -51,6 +51,10 @@ export const createBookingValidator = [
 export const updateBookingValidator = [
   param("id").isInt({ min: 1 }).withMessage("Invalid booking ID"),
 
+  body("seats").optional().isArray({ min: 1 }).withMessage("Select at least one seat"),
+  body("seats.*").isString().trim().isLength({ min: 1, max: 255 }).withMessage("Invalid seat ID"),
+  body("userId").optional().isUUID().withMessage("Invalid customer ID"),
+
   body("status")
     .optional()
     .isIn(["pending", "confirmed", "cancelled", "completed"])
@@ -70,6 +74,11 @@ export const updateBookingValidator = [
 
 export const getBookingValidator = [
   param("id").isInt({ min: 1 }).withMessage("Invalid booking ID"),
+];
+
+export const reconcileBookingAdjustmentValidator = [
+  ...getBookingValidator,
+  param("adjustmentId").isInt({ min: 1 }).withMessage("Invalid payment adjustment ID"),
 ];
 
 export const deleteBookingValidator = [

@@ -10,6 +10,7 @@ import {
   cancelBookingValidator,
   confirmBookingValidator,
   listBookingsValidator,
+  reconcileBookingAdjustmentValidator,
 } from "#middleware/validators/bookingValidators.js";
 
 const router = express.Router();
@@ -27,6 +28,17 @@ const router = express.Router();
  *         description: Booking statistics
  */
 router.get("/stats", isAuthenticated, isAdmin, bookingController.getBookingStats);
+router.get(
+  "/:id/workflows", isAuthenticated, isAdmin, getBookingValidator, validate, bookingController.getBookingWorkflows
+);
+router.post(
+  "/:id/payment-adjustments/:adjustmentId/reconcile",
+  isAuthenticated,
+  isAdmin,
+  reconcileBookingAdjustmentValidator,
+  validate,
+  bookingController.reconcileBookingAdjustment
+);
 
 /**
  * @openapi

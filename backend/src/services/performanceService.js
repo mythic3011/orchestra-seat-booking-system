@@ -12,9 +12,10 @@
 
 import { Op } from "sequelize";
 import { Performance, Venue, Booking, SeatOccupancy } from "#models/index.js";
-import { normalizeShowtimeKey } from "./helpers/seatOccupancy.js";
+import { normalizeShowtimeKey, OCCUPYING_BOOKING_STATUSES } from "./helpers/seatOccupancy.js";
 import {
   collectOccupiedSeatIdsFromBookings,
+  excludedSeatReviews,
   mergeOccupiedSeatIds,
 } from "./helpers/occupiedSeats.js";
 import { buildSeatMapFromVenueLayout } from "#utils/seatMapBuilder.js";
@@ -30,9 +31,10 @@ const CACHE_TTL = 30000;
  * @param {string} performanceId
  * @returns {Promise<Object|null>}
  */
-export const updatePerformanceStatusByAvailability = async (performanceId) => {
+export const updatePerformanceStatusByAvailability = async (performanceId, { transaction } = {}) => {
   try {
     const performance = await Performance.findByPk(performanceId, {
+      transaction,
       include: [{
         model: Venue,
         as: "venue",
@@ -52,32 +54,17 @@ export const updatePerformanceStatusByAvailability = async (performanceId) => {
     const bookings = await Booking.findAll({
       where: {
         performanceId: performance.id,
-        status: { [Op.in]: ["confirmed", "pending"] },
+        status: { [Op.in]: OCCUPYING_BOOKING_STATUSES },
       },
-      attributes: ["showtimeId", "seatTickets"],
+      attributes: ["seats", "seatTickets"],
+      include: [excludedSeatReviews],
+      transaction,
     });
 
-    let totalBookedSeats = 0;
-    const showtimeBookings = {};
-
-    for (const booking of bookings) {
-      const showtimeId = booking.showtimeId;
-      const seats = booking.seatTickets || [];
-      
-      if (showtimeId) {
-        if (!showtimeBookings[showtimeId]) {
-          showtimeBookings[showtimeId] = new Set();
-        }
-        seats.forEach(seat => {
-          const seatId = seat.seatId || seat.id;
-          if (seatId) {
-            showtimeBookings[showtimeId].add(seatId);
-          }
-        });
-      }
-      
-      totalBookedSeats += seats.length;
-    }
+    const totalBookedSeats = bookings.reduce(
+      (total, booking) => total + collectOccupiedSeatIdsFromBookings([booking], performance.seatMap).length,
+      0
+    );
 
     const blockedSeatsSet = new Set();
     if (performance.seatMap?.blockedSeats) {
@@ -108,7 +95,7 @@ export const updatePerformanceStatusByAvailability = async (performanceId) => {
         status: newStatus,
         availableSeats,
         bookedSeats: totalBookedSeats,
-      });
+      }, { transaction });
 
       logger.info(`Performance status auto-updated`, {
         performanceId: performance.id,
@@ -124,7 +111,7 @@ export const updatePerformanceStatusByAvailability = async (performanceId) => {
       await performance.update({
         availableSeats,
         bookedSeats: totalBookedSeats,
-      });
+      }, { transaction });
     }
 
     return performance;
@@ -174,9 +161,10 @@ export const getAllPerformances = async (filters = {}) => {
         const bookings = await Booking.findAll({
           where: {
             performanceId: performance.id,
-            status: { [Op.in]: ["confirmed", "pending"] },
+            status: { [Op.in]: OCCUPYING_BOOKING_STATUSES },
           },
           attributes: ["showtimeId", "seats", "seatTickets"],
+          include: [excludedSeatReviews],
         });
 
         const showtimeBookings = {};
@@ -190,15 +178,8 @@ export const getAllPerformances = async (filters = {}) => {
             showtimeBookings[showtimeId] = new Set();
           }
 
-          const seats = booking.seatTickets && booking.seatTickets.length > 0
-            ? booking.seatTickets
-            : booking.seats || [];
-
-          for (const seat of seats) {
-            const seatId = typeof seat === "string" ? seat : (seat.seatId || seat.id);
-            if (seatId) {
-              showtimeBookings[showtimeId].add(seatId);
-            }
+          for (const seatId of collectOccupiedSeatIdsFromBookings([booking], performance.seatMap)) {
+            showtimeBookings[showtimeId].add(seatId);
           }
         }
 
@@ -576,15 +557,16 @@ export const deletePerformance = async (id) => {
  * @returns {Promise<Object>}
  * @throws {Error}
  */
-export const getPerformanceAvailability = async (id, showtimeId = null) => {
+export const getPerformanceAvailability = async (id, showtimeId = null, { transaction, excludeBookingId } = {}) => {
   const cacheKey = `${id}-${showtimeId || "all"}`;
-  const cached = availabilityCache.get(cacheKey);
+  const useCache = !transaction && excludeBookingId === undefined;
+  const cached = useCache ? availabilityCache.get(cacheKey) : null;
 
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
     return cached.data;
   }
 
-  const performance = await Performance.findByPk(id);
+  const performance = await Performance.findByPk(id, { transaction });
 
   if (!performance) {
     throw new Error("Performance not found");
@@ -592,8 +574,11 @@ export const getPerformanceAvailability = async (id, showtimeId = null) => {
 
   const bookingsWhere = {
     performanceId: id,
-    status: { [Op.in]: ["confirmed", "pending"] },
+    status: { [Op.in]: OCCUPYING_BOOKING_STATUSES },
   };
+  if (excludeBookingId !== undefined) {
+    bookingsWhere.id = { [Op.ne]: excludeBookingId };
+  }
 
   if (showtimeId) {
     bookingsWhere.showtimeId = showtimeId;
@@ -602,20 +587,26 @@ export const getPerformanceAvailability = async (id, showtimeId = null) => {
   const bookings = await Booking.findAll({
     where: bookingsWhere,
     attributes: ["seats", "seatTickets"],
+    include: [excludedSeatReviews],
+    transaction,
   });
 
   const occupancyWhere = { performanceId: id };
+  if (excludeBookingId !== undefined) {
+    occupancyWhere.bookingId = { [Op.ne]: excludeBookingId };
+  }
   if (showtimeId) {
     occupancyWhere.showtimeKey = normalizeShowtimeKey(showtimeId);
   }
   const occupancyRows = await SeatOccupancy.findAll({
     where: occupancyWhere,
     attributes: ["seatId"],
+    transaction,
   });
 
   const occupiedSeatIds = mergeOccupiedSeatIds(
     occupancyRows.map((row) => row.seatId),
-    collectOccupiedSeatIdsFromBookings(bookings)
+    collectOccupiedSeatIdsFromBookings(bookings, performance.seatMap)
   );
   const bookedSeatIds = new Set(occupiedSeatIds);
 
@@ -648,12 +639,23 @@ export const getPerformanceAvailability = async (id, showtimeId = null) => {
     occupiedSeatIds,
   };
 
-  availabilityCache.set(cacheKey, {
-    data: result,
-    timestamp: Date.now(),
-  });
+  if (useCache) {
+    availabilityCache.set(cacheKey, {
+      data: result,
+      timestamp: Date.now(),
+    });
+  }
 
   return result;
+};
+
+export const invalidatePerformanceAvailability = (performanceId) => {
+  const cacheKeyPattern = `${performanceId}-`;
+  for (const key of availabilityCache.keys()) {
+    if (key.startsWith(cacheKeyPattern)) {
+      availabilityCache.delete(key);
+    }
+  }
 };
 
 /**
@@ -661,13 +663,7 @@ export const getPerformanceAvailability = async (id, showtimeId = null) => {
  * @returns {Promise<Object>}
  */
 export const updatePerformanceAvailability = async (performanceId) => {
-  const cacheKeyPattern = `${performanceId}-`;
-  for (const key of availabilityCache.keys()) {
-    if (key.startsWith(cacheKeyPattern)) {
-      availabilityCache.delete(key);
-    }
-  }
-
+  invalidatePerformanceAvailability(performanceId);
   const availability = await getPerformanceAvailability(performanceId);
 
   await Performance.update(
@@ -683,88 +679,9 @@ export const updatePerformanceAvailability = async (performanceId) => {
   return availability;
 };
 
-/**
- * @param {string} performanceId
- * @param {string|null} [showtimeId=null]
- * @param {string} [userRole='user']
- * @returns {Promise<Object>}
- * @throws {Error}
- */
-export const getSeatsWithBookingInfo = async (performanceId, showtimeId = null, userRole = "user") => {
-  const performance = await Performance.findByPk(performanceId);
-
-  if (!performance) {
-    throw new Error("Performance not found");
-  }
-
-  const bookingsWhere = {
-    performanceId,
-    status: { [Op.in]: ["confirmed", "pending"] },
-  };
-
-  if (showtimeId) {
-    bookingsWhere.showtimeId = showtimeId;
-  }
-
-  const bookings = await Booking.findAll({
-    where: bookingsWhere,
-    attributes: ["id", "seats", "seatTickets", "customerInfo", "createdAt", "userId"],
-  });
-
-  const seatDetailsMap = {};
-
-  for (const booking of bookings) {
-    const seats = booking.seatTickets || booking.seats || [];
-
-    for (const seat of seats) {
-      const seatId = typeof seat === "string" ? seat : seat.seatId;
-
-      if (seatId) {
-        const bookingInfo = {
-          id: booking.id,
-          orderId: booking.id,
-          bookedAt: booking.createdAt,
-        };
-
-        if (userRole === "admin") {
-          bookingInfo.customerName = booking.customerInfo?.name || "";
-          bookingInfo.phone = booking.customerInfo?.phone || "";
-        } else {
-          bookingInfo.customerName = maskName(booking.customerInfo?.name || "");
-          bookingInfo.phone = maskPhone(booking.customerInfo?.phone || "");
-        }
-
-        seatDetailsMap[seatId] = {
-          status: "booked",
-          booking: bookingInfo,
-        };
-      }
-    }
-  }
-
-  return seatDetailsMap;
-};
-
-/**
- * @param {string} name
- * @returns {string}
- */
-const maskName = (name) => {
-  if (!name || name.length <= 2) {
-    return "***";
-  }
-  return `${name.charAt(0)}${"*".repeat(name.length - 2)}${name.charAt(name.length - 1)}`;
-};
-
-/**
- * @param {string} phone
- * @returns {string}
- */
-const maskPhone = (phone) => {
-  if (!phone || phone.length <= 4) {
-    return "****";
-  }
-  return `${phone.substring(0, 2)}****${phone.substring(phone.length - 2)}`;
+export const getBookedSeats = async (performanceId, showtimeId) => {
+  const { occupiedSeatIds } = await getPerformanceAvailability(performanceId, showtimeId);
+  return Object.fromEntries(occupiedSeatIds.map((id) => [id, { status: "booked" }]));
 };
 
 /**
@@ -819,7 +736,7 @@ export const rebuildSeatMap = async (id) => {
  * @returns {number}
  * @throws {Error}
  */
-export const calculateSeatPrice = (seatId, performance) => {
+export const calculateSeatPrice = (seatId, performance, showtime = null) => {
   const { priceTiers = [], pricingZones = [], seatMap, pricingSections = [] } = performance;
 
   const normalizedSeatId = seatId.toLowerCase();
@@ -827,6 +744,13 @@ export const calculateSeatPrice = (seatId, performance) => {
   const seat = seatMap?.indexMap?.[normalizedSeatId];
   if (!seat) {
     throw new Error(`Seat ${seatId} not found in seat map`);
+  }
+
+  const seatSection = (sections) =>
+    sections?.find((section) => section.sectionName === seat.sectionName);
+  const showtimePrice = seatSection(showtime?.pricing?.sections)?.basePrice;
+  if (showtimePrice != null) {
+    return showtimePrice;
   }
 
   for (const tier of priceTiers) {
@@ -864,11 +788,11 @@ export const calculateSeatPrice = (seatId, performance) => {
     }
   }
 
-  if (seat.tier && pricingSections.length > 0) {
-    const pricingSection = pricingSections.find(ps => ps.tier === seat.tier);
-    if (pricingSection && pricingSection.price) {
-      return pricingSection.price;
-    }
+  const section = seatSection(pricingSections) ??
+    pricingSections.find((item) => item.tier && item.tier === seat.tier);
+  const sectionPrice = section?.basePrice ?? section?.price;
+  if (sectionPrice != null) {
+    return sectionPrice;
   }
 
   return 500;
@@ -902,23 +826,23 @@ export const uploadPerformanceImage = async (file) => {
  * @returns {Promise<boolean>}
  */
 export const deletePerformanceImage = async (imageUrl) => {
-  try {
-    const { deleteImage } = await import("#utils/imageProcessor.js");
-    const path = await import("path");
-    const { fileURLToPath } = await import("url");
-    const { dirname } = path;
+  const uploadPrefix = "/uploads/performances/";
+  if (typeof imageUrl !== "string" || !imageUrl.startsWith(uploadPrefix)) {
+    return false;
+  }
 
-    if (!imageUrl || !imageUrl.startsWith("/uploads/")) {
+  const filename = imageUrl.slice(uploadPrefix.length);
+  try {
+    const { deleteImage, isGeneratedImageFilename } = await import("#utils/imageProcessor.js");
+    if (!isGeneratedImageFilename(filename)) {
       return false;
     }
-
-    const __filename = fileURLToPath(import.meta.url);
-    const __dirname = dirname(__filename);
-    const filepath = path.join(__dirname, "../../public", imageUrl);
-
-    return await deleteImage(filepath);
-  } catch (error) {
-    console.error(`Failed to delete image ${imageUrl}:`, error.message);
+    const { join } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const directory = fileURLToPath(new URL("../../public/uploads/performances/", import.meta.url));
+    return await deleteImage(join(directory, filename));
+  } catch {
+    logger.error("Failed to delete performance image");
     return false;
   }
 };

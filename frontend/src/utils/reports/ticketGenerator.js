@@ -1,12 +1,11 @@
 
 import dayjs from "dayjs";
-import pdfMake from "pdfmake/build/pdfmake";
 import QRCode from "qrcode";
 
 import { COMPANY_INFO } from "@config/config.js";
 import { parseFullId, getDisplayLabel } from "@utils/seatIdHelper.js";
 import { formatCurrency } from "@utils/utils.js";
-import "./pdfUtils.js";
+import { loadPdfMake } from "./pdfUtils.js";
 
 export const TicketGenerator = {
   generateVerificationCode(booking, performance) {
@@ -642,6 +641,7 @@ export const TicketGenerator = {
       customerInfo,
       showtime
     );
+    const pdfMake = await loadPdfMake();
     pdfMake.createPdf(docDefinition).download(`WOM-E-Ticket-${booking.id}.pdf`);
   },
 
@@ -652,6 +652,7 @@ export const TicketGenerator = {
       customerInfo,
       showtime
     );
+    const pdfMake = await loadPdfMake();
     pdfMake.createPdf(docDefinition).print();
   },
 
@@ -662,6 +663,7 @@ export const TicketGenerator = {
       customerInfo,
       showtime
     );
+    const pdfMake = await loadPdfMake();
     pdfMake.createPdf(docDefinition).open();
   },
 };

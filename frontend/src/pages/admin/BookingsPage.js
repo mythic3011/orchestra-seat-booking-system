@@ -4,12 +4,14 @@ import Swal from "sweetalert2";
 import { createEmptyState } from "@components/EmptyState.js";
 import { FormComponents } from "@components/FormComponents.js";
 import { SeatMap } from "@components/SeatMap.js";
-import { createTable, initTableFeatures } from "@components/Table.js";
-import { getTierBadge } from "@config/tierConfig.js";
+import { createTable } from "@components/Table.js";
 import { ticketTypeService, bookingService, performanceService, userAPI, handleApiError, bookingAPI } from "@services/index.js";
+import { updateSeatSelectionAppearance } from "@utils/booking/seatUtils.js";
 import { attachSeatTooltipListeners } from "@utils/booking/seatTooltip.js";
 import { SwalColors } from "@utils/colors.js";
-import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
+import { ResponseExtractor } from "@services/responseExtractor.js";
+import { summarizeSeatTickets } from "@utils/booking/ticketSummary.js";
+import { escapeCsvCell } from "@utils/reports/csvUtils.js";
 import { getDisplayLabel, parseFullId } from "@utils/seatIdHelper.js";
 import {
   getStatusBadge,
@@ -17,7 +19,7 @@ import {
   STATUS_CONFIGS,
 } from "@utils/status.js";
 import { notify } from "@utils/ui/notification.js";
-import { formatCurrency } from "@utils/utils.js";
+import { escapeHtml, formatCurrency } from "@utils/utils.js";
 
 const SEAT_GRID_CONFIG = {
   rows: ["A", "B", "C", "D", "E", "F", "G", "H"],
@@ -129,6 +131,9 @@ export default {
           ${this.renderPerformanceFilter()}
           ${this.renderSortFilter()}
         </div>
+        <label class="mt-4 inline-flex items-center gap-2 text-sm text-gray-700">
+          <input id="openReviewFilter" type="checkbox"> Seat or payment review needed
+        </label>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           ${this.renderDateRangeFilter()}
@@ -182,7 +187,7 @@ export default {
         <select id="performanceFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
           <option value="all">All Performances</option>
           ${this.performances
-        .map((p) => `<option value="${p.id}">${p.title}</option>`)
+        .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)}</option>`)
         .join("")}
         </select>
       </div>
@@ -241,17 +246,17 @@ export default {
 
   async loadBookings() {
     try {
-      $("#bookingsTableContainer").html(
+      $("#bookingsTable").html(
         "<div class=\"text-center py-12\"><i class=\"fas fa-spinner fa-spin text-4xl text-indigo-600\"></i><p class=\"mt-4 text-gray-600\">Loading bookings...</p></div>"
       );
 
-      const [allBookings, allPerformances, usersResponse] = await Promise.all([
-        bookingService.getAll(),
+      const [bookingsResponse, allPerformances, usersResponse] = await Promise.all([
+        bookingAPI.getAll(),
         performanceService.getAll(),
         userAPI.getAll(),
       ]);
 
-      this.bookings = allBookings;
+      this.bookings = ResponseExtractor.extract(bookingsResponse, "bookings");
       this.performances = allPerformances;
       this.users = usersResponse.data?.users || [];
       this.filteredBookings = [...this.bookings];
@@ -259,14 +264,11 @@ export default {
       this.renderBookingsTable();
       this.updateStatsBar();
     } catch (error) {
-      console.error("Failed to load bookings:", error);
-      $("#bookingsTableContainer").html(
-        createEmptyState(
-          "Failed to load bookings",
-          "Unable to fetch booking data from server",
-          "fa-exclamation-circle"
-        )
-      );
+      $("#bookingsTable").html(createEmptyState({
+        title: "Failed to load bookings",
+        message: "Unable to fetch booking data from server",
+        icon: "fa-exclamation-circle",
+      }));
       handleApiError(error, "Failed to load bookings");
     }
   },
@@ -277,6 +279,7 @@ export default {
       "#statusFilter",
       "#performanceFilter",
       "#sortFilter",
+      "#openReviewFilter",
       "#dateFrom",
       "#dateTo",
       "#amountFrom",
@@ -299,12 +302,14 @@ export default {
       ".cancel-booking-btn": this.cancelBooking,
       ".confirm-booking-btn": this.confirmBooking,
       ".edit-booking-btn": this.editBooking,
+      ".booking-workflows-btn": this.showBookingWorkflows,
       ".refund-booking-btn": this.refundBooking,
       ".email-booking-btn": this.emailBooking,
     };
 
+    $(document).off("click.adminBookingActions");
     Object.entries(actionHandlers).forEach(([selector, handler]) => {
-      $(document).on("click", selector, (e) => {
+      $(document).on("click.adminBookingActions", selector, (e) => {
         const bookingId = $(e.currentTarget).data("id");
         handler.call(this, bookingId);
       });
@@ -316,6 +321,7 @@ export default {
     $("#statusFilter").val("all");
     $("#performanceFilter").val("all");
     $("#sortFilter").val("date-desc");
+    $("#openReviewFilter").prop("checked", false);
     $("#dateFrom").val("");
     $("#dateTo").val("");
     $("#amountFrom").val("");
@@ -339,6 +345,7 @@ export default {
       statusFilter: $("#statusFilter").val(),
       performanceFilter: $("#performanceFilter").val(),
       sortBy: $("#sortFilter").val(),
+      reviewOnly: $("#openReviewFilter").is(":checked"),
       dateFrom: $("#dateFrom").val(),
       dateTo: $("#dateTo").val(),
       amountFrom: parseFloat($("#amountFrom").val()) || 0,
@@ -348,6 +355,7 @@ export default {
 
   matchesAllFilters(booking, filters) {
     return (
+      (!filters.reviewOnly || booking.hasOpenSeatReview || booking.hasOpenPaymentAdjustment) &&
       this.matchesSearch(booking, filters.searchTerm) &&
       this.matchesStatus(booking, filters.statusFilter) &&
       this.matchesPerformance(booking, filters.performanceFilter) &&
@@ -467,8 +475,7 @@ export default {
         key: "id",
         nowrap: true,
         render: (booking) =>
-          `<span class="font-mono text-sm font-semibold text-indigo-700">${booking.bookingReference || booking.id
-          }</span>`,
+          `<span class="font-mono text-sm font-semibold text-indigo-700">${escapeHtml(booking.bookingReference || booking.id)}</span>`,
       },
       {
         label: "Performance",
@@ -511,32 +518,32 @@ export default {
     const performance = this.getPerformanceById(booking.performanceId);
     const performanceData = this.getPerformanceData(booking, performance);
     return `
-      <div class="text-sm font-medium text-gray-900">${performanceData.title}</div>
-      <div class="text-xs text-gray-500">${performanceData.venue}</div>
+      <div class="text-sm font-medium text-gray-900">${escapeHtml(performanceData.title)}</div>
+      <div class="text-xs text-gray-500">${escapeHtml(performanceData.venue)}</div>
     `;
   },
 
   renderCustomerCell(booking) {
     const customer = this.getCustomerData(booking);
     return `
-      <div class="text-sm font-medium text-gray-900">${customer.name}</div>
-      <div class="text-xs text-gray-500">${customer.email}</div>
+      <div class="text-sm font-medium text-gray-900">${escapeHtml(customer.name)}</div>
+      <div class="text-xs text-gray-500">${escapeHtml(customer.email)}</div>
     `;
   },
 
   renderSeatsCell(booking) {
-    const { seatLabels, isNewFormat } = this.extractBookingSeats(booking);
-    const seatPreview = seatLabels.length > 3 
-      ? `${seatLabels.slice(0, 3).join(", ")}...` 
+    const { seatLabels } = this.extractBookingSeats(booking);
+    const seatPreview = seatLabels.length > 3
+      ? `${seatLabels.slice(0, 3).join(", ")}...`
       : seatLabels.join(", ");
-    
+
     return `
       <div class="flex flex-col gap-1">
         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 w-fit">
           <i class="fas fa-chair mr-1"></i>
           ${seatLabels.length} seat${seatLabels.length > 1 ? "s" : ""}
         </span>
-        ${seatLabels.length > 0 ? `<div class="text-xs text-gray-500 font-mono" title="${seatLabels.join(", ")}">${seatPreview}</div>` : ""}
+        ${seatLabels.length > 0 ? `<div class="text-xs text-gray-500 font-mono" title="${escapeHtml(seatLabels.join(", "))}">${escapeHtml(seatPreview)}</div>` : ""}
       </div>
     `;
   },
@@ -544,7 +551,7 @@ export default {
   renderAmountCell(booking) {
     const { ticketInfo } = this.extractBookingSeats(booking);
     const ticketTypeInfo = ticketInfo
-      ? `<div class="text-xs text-gray-500">${ticketInfo}</div>`
+      ? `<div class="text-xs text-gray-500">${escapeHtml(ticketInfo)}</div>`
       : "";
     return `
       <span class="text-sm font-bold text-gray-900">${formatCurrency(
@@ -579,6 +586,10 @@ export default {
         "view-booking-btn"
       )
     );
+
+    actions.push(this.createActionButton(
+      "fa-list-check", "Seat and Payment Review", "indigo", booking.id, "booking-workflows-btn"
+    ));
 
     if (booking.status === "pending") {
       actions.push(
@@ -645,7 +656,7 @@ export default {
       icon,
       tooltip,
       color,
-      dataAttributes: { id: bookingId },
+      dataAttributes: { id: escapeHtml(bookingId) },
     }).replace("<button", `<button class="${className}"`);
   },
 
@@ -756,9 +767,9 @@ export default {
     return `
       <tr class="border-b border-gray-200 hover:bg-gray-50">
         <td class="py-2 px-3 text-sm">${seatData.index}</td>
-        <td class="py-2 px-3 text-sm font-mono font-semibold text-indigo-700">${seatData.seatNumber}</td>
-        <td class="py-2 px-3 text-sm">${seatData.section}</td>
-        <td class="py-2 px-3 text-sm">${seatData.ticketType}</td>
+        <td class="py-2 px-3 text-sm font-mono font-semibold text-indigo-700">${escapeHtml(seatData.seatNumber)}</td>
+        <td class="py-2 px-3 text-sm">${escapeHtml(seatData.section)}</td>
+        <td class="py-2 px-3 text-sm">${escapeHtml(seatData.ticketType)}</td>
         <td class="py-2 px-3 text-sm text-right font-semibold">${seatData.price}</td>
       </tr>
     `;
@@ -766,10 +777,10 @@ export default {
 
   viewBooking(bookingId) {
     if (!this.bookings || !Array.isArray(this.bookings)) {
-      console.error('Bookings array is not initialized');
+      notify.error("Bookings are unavailable");
       return;
     }
-    
+
     const booking = this.bookings.find((b) => b.id === bookingId);
     if (!booking) {return;}
 
@@ -819,8 +830,7 @@ export default {
           <i class="fas fa-info-circle text-gray-600 mr-2"></i>Booking Information
         </h3>
         <div class="space-y-2 text-sm">
-          <p><span class="font-medium">Booking Reference:</span> <span class="font-mono font-semibold text-indigo-700">${booking.bookingReference || booking.id
-      }</span></p>
+          <p><span class="font-medium">Booking Reference:</span> <span class="font-mono font-semibold text-indigo-700">${escapeHtml(booking.bookingReference || booking.id)}</span></p>
           <p><span class="font-medium">Booking Date:</span> ${dayjs(
         booking.bookingDate || booking.date
       ).format("MMMM D, YYYY h:mm A")}</p>
@@ -849,8 +859,8 @@ export default {
           <i class="fas fa-music text-indigo-600 mr-2"></i>Performance
         </h3>
         <div class="space-y-2 text-sm">
-          <p class="font-semibold text-indigo-900 text-base">${performanceData.title}</p>
-          <p><span class="font-medium">Venue:</span> ${venueName}</p>
+          <p class="font-semibold text-indigo-900 text-base">${escapeHtml(performanceData.title)}</p>
+          <p><span class="font-medium">Venue:</span> ${escapeHtml(venueName)}</p>
           <p><span class="font-medium">Date:</span> ${dateDisplay}</p>
         </div>
       </div>
@@ -859,7 +869,7 @@ export default {
 
   renderCustomerInfoSection(customer) {
     const phoneDisplay = customer.phone
-      ? `<p><span class="font-medium">Phone:</span> ${customer.phone}</p>`
+      ? `<p><span class="font-medium">Phone:</span> ${escapeHtml(customer.phone)}</p>`
       : "";
 
     return `
@@ -868,8 +878,8 @@ export default {
           <i class="fas fa-user text-purple-600 mr-2"></i>Customer
         </h3>
         <div class="space-y-2 text-sm">
-          <p><span class="font-medium">Name:</span> ${customer.name}</p>
-          <p><span class="font-medium">Email:</span> ${customer.email}</p>
+          <p><span class="font-medium">Name:</span> ${escapeHtml(customer.name)}</p>
+          <p><span class="font-medium">Email:</span> ${escapeHtml(customer.email)}</p>
           ${phoneDisplay}
         </div>
       </div>
@@ -930,7 +940,7 @@ export default {
 
     const result = await Swal.fire({
       title: "Cancel Booking?",
-      html: `Are you sure you want to cancel booking <strong>${bookingId}</strong>?<br><br><span class="text-sm text-gray-600">This action cannot be undone.</span>`,
+      html: `Are you sure you want to cancel booking <strong>${escapeHtml(bookingId)}</strong>?<br><br><span class="text-sm text-gray-600">This action cannot be undone.</span>`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: SwalColors.danger,
@@ -945,12 +955,12 @@ export default {
         const bookingIndex = this.bookings.findIndex((b) => b.id === bookingId);
         if (bookingIndex !== -1) {
           this.bookings[bookingIndex].status = "cancelled";
+          this.bookings[bookingIndex].hasOpenSeatReview = false;
         }
 
         this.filterBookings();
         notify.success("Booking cancelled successfully");
       } catch (error) {
-        console.error("Error cancelling booking:", error);
         handleApiError(error, "Failed to cancel booking");
       }
     }
@@ -962,7 +972,7 @@ export default {
 
     const result = await Swal.fire({
       title: "Confirm Booking?",
-      html: `Confirm booking <strong>${bookingId}</strong>?<br><br><span class="text-sm text-gray-600">This will change the status to confirmed.</span>`,
+      html: `Confirm booking <strong>${escapeHtml(bookingId)}</strong>?<br><br><span class="text-sm text-gray-600">This will change the status to confirmed.</span>`,
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: SwalColors.success,
@@ -982,7 +992,6 @@ export default {
         this.filterBookings();
         notify.success("Booking confirmed successfully");
       } catch (error) {
-        console.error("Error confirming booking:", error);
         handleApiError(error, "Failed to confirm booking");
       }
     }
@@ -992,7 +1001,6 @@ export default {
     const booking = this.bookings.find((b) => b.id === bookingId);
     if (!booking) {return;}
 
-    const performance = this.getPerformanceById(booking.performanceId);
     const customer = this.getCustomerData(booking);
 
     const { value: formValues } = await Swal.fire({
@@ -1016,19 +1024,25 @@ export default {
         confirmButton: "rounded-xl px-6 py-3 font-bold shadow-lg hover:shadow-xl transition-all",
         cancelButton: "rounded-xl px-6 py-3 font-semibold",
       },
-      didOpen: () => this.setupEditBookingHandlers(performance),
+      didOpen: () => this.setupEditBookingHandlers(booking),
       preConfirm: () => this.validateEditBookingForm(),
     });
 
     if (formValues) {
       try {
-        const updatedBooking = await bookingAPI.update(bookingId, formValues);
+        const response = await bookingAPI.update(bookingId, formValues);
+        const updatedBooking = ResponseExtractor.extractSingle(response, "booking");
 
         const bookingIndex = this.bookings.findIndex((b) => b.id === bookingId);
         if (bookingIndex !== -1) {
           this.bookings[bookingIndex] = {
             ...this.bookings[bookingIndex],
             ...updatedBooking,
+            ...(formValues.seats && { hasOpenSeatReview: false }),
+            ...(formValues.status === "cancelled" && { hasOpenSeatReview: false }),
+            ...(Number(this.bookings[bookingIndex].totalAmount) !== Number(updatedBooking.totalAmount) && {
+              hasOpenPaymentAdjustment: true,
+            }),
           };
         }
 
@@ -1039,11 +1053,11 @@ export default {
           title: "Booking Updated!",
           html: `
             <div class="text-center">
-              <p class="text-gray-600 mb-2">Booking <strong class="text-indigo-600">#${bookingId}</strong> has been updated successfully.</p>
+              <p class="text-gray-600 mb-2">Booking <strong class="text-indigo-600">#${escapeHtml(bookingId)}</strong> has been updated successfully.</p>
               <div class="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
                 <p class="text-sm text-green-800">
                   <i class="fas fa-check-circle mr-1"></i>
-                  All changes have been saved and applied.
+                  Any price difference is recorded under Seat and Payment Review.
                 </p>
               </div>
             </div>
@@ -1058,14 +1072,12 @@ export default {
 
         notify.success("Booking updated successfully");
       } catch (error) {
-        console.error("Error updating booking:", error);
         handleApiError(error, "Failed to update booking");
       }
     }
   },
 
   generateEditBookingFormHTML(booking, customerEmail) {
-    const ticketTypes = ticketTypeService.getAll() || [];
     // Prefer seatTickets for better seat information
     const seats = (booking.seatTickets && Array.isArray(booking.seatTickets) && booking.seatTickets.length > 0)
       ? booking.seatTickets
@@ -1081,7 +1093,7 @@ export default {
           <input
             id="edit-booking-id"
             type="text"
-            value="${booking.bookingReference || booking.id}"
+            value="${escapeHtml(booking.bookingReference || booking.id)}"
             disabled
             class="w-full px-4 py-3 bg-white border-2 border-indigo-100 rounded-xl font-mono font-bold text-indigo-700 text-lg cursor-not-allowed"
           >
@@ -1102,11 +1114,9 @@ export default {
             <i class="fas fa-dollar-sign mr-1.5 text-green-600"></i>Amount (HKD)
           </label>
           <input
-            id="edit-amount"
             type="number"
-            value="${booking.amount}"
-            min="0"
-            step="1"
+            value="${escapeHtml(booking.amount)}"
+            readonly
             class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 font-semibold text-lg transition-all"
             placeholder="0.00"
           >
@@ -1115,14 +1125,11 @@ export default {
         <!-- Status -->
         ${this.renderEditStatusSelect(booking.status)}
         
-        <!-- Hidden ticket type field -->
-        <input type="hidden" id="edit-ticket-type" value="${typeof booking.ticketType === "object" ? booking.ticketType?.name || "" : booking.ticketType || ""}" />
-
         <!-- Info Box -->
         <div class="bg-blue-50 rounded-xl p-4 border-l-4 border-blue-500">
           <p class="text-sm text-blue-900 flex items-start gap-2">
             <i class="fas fa-info-circle mt-0.5 flex-shrink-0"></i>
-            <span>Changes will be saved immediately. Make sure all information is correct before saving.</span>
+            <span>Seat changes are repriced when saved. Any payment difference is handled separately.</span>
           </p>
         </div>
       </div>
@@ -1134,16 +1141,17 @@ export default {
       ? "bg-gray-50 text-gray-500 cursor-not-allowed"
       : "focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500";
     const attrsStr = Object.entries(attrs)
-      .map(([k, v]) => `${k}="${v}"`)
+      .filter(([key]) => /^[a-z][a-z0-9-]*$/i.test(key))
+      .map(([k, v]) => `${escapeHtml(k)}="${escapeHtml(v)}"`)
       .join(" ");
 
     return `
       <div>
-        <label class="block text-sm font-bold text-gray-700 mb-2">${label}</label>
+        <label class="block text-sm font-bold text-gray-700 mb-2">${escapeHtml(label)}</label>
         <input
-          id="${id}"
-          type="${type}"
-          value="${value}"
+          id="${escapeHtml(id)}"
+          type="${escapeHtml(type)}"
+          value="${escapeHtml(value)}"
           ${disabled ? "disabled" : ""}
           ${attrsStr}
           class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl transition-all ${disabledClass}"
@@ -1163,11 +1171,10 @@ export default {
         </label>
         <input 
           type="text" 
-          value="${performanceTitle}"
+          value="${escapeHtml(performanceTitle)}"
           disabled
           class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 font-semibold text-gray-700 cursor-not-allowed"
         />
-        <input type="hidden" id="edit-performance" value="${selectedId}" />
         <p class="text-xs text-gray-500 mt-1">
           <i class="fas fa-lock mr-1"></i>Performance cannot be changed
         </p>
@@ -1181,7 +1188,7 @@ export default {
     const selectedId = selectedUser?.id || "";
 
     const datalistOptions = this.users
-      .map(u => `<option value="${u.name} (${u.email})" data-id="${u.id}"></option>`)
+      .map(u => `<option value="${escapeHtml(u.name)} (${escapeHtml(u.email)})" data-id="${escapeHtml(u.id)}"></option>`)
       .join("");
 
     return `
@@ -1193,14 +1200,14 @@ export default {
           id="edit-customer-search" 
           type="text" 
           list="customer-list"
-          value="${selectedValue}"
+          value="${escapeHtml(selectedValue)}"
           placeholder="Type to search customer..."
           class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 font-semibold transition-all"
         />
         <datalist id="customer-list">
           ${datalistOptions}
         </datalist>
-        <input type="hidden" id="edit-customer" value="${selectedId}" />
+        <input type="hidden" id="edit-customer" value="${escapeHtml(selectedId)}" />
         <p class="text-xs text-gray-500 mt-1">
           <i class="fas fa-search mr-1"></i>Start typing to filter customers
         </p>
@@ -1209,7 +1216,9 @@ export default {
   },
 
   renderEditSeatsField(seats) {
-    const labels = this.extractSeatNumbers(seats);
+    const seatIds = seats.map((seat) =>
+      typeof seat === "string" ? seat : seat.fullId || seat.seatId
+    ).filter(Boolean);
     return `
       <div>
         <label class="block text-sm font-bold text-gray-700 mb-2">
@@ -1219,7 +1228,7 @@ export default {
           <input 
             id="edit-seats" 
             type="text" 
-            value="${labels.join(", ")}" 
+            value="${escapeHtml(seatIds.join(", "))}"
             class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 font-mono font-semibold text-gray-700 cursor-not-allowed" 
             placeholder="No seats selected" 
             readonly
@@ -1234,45 +1243,16 @@ export default {
         </div>
         <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
           <i class="fas fa-info-circle"></i>
-          Click "Select Seats" to open the interactive seat map
+          Select seats to edit the reservation
         </p>
-      </div>
-    `;
-  },
-
-  renderEditTicketTypeSelect(selectedType, ticketTypes) {
-    const selectedName =
-      typeof selectedType === "object" ? selectedType?.name : selectedType;
-
-    const displayName = selectedName && selectedName !== "undefined" ? selectedName : "No ticket type";
-
-    return `
-      <div>
-        <label class="block text-sm font-bold text-gray-700 mb-2">
-          <i class="fas fa-ticket-alt mr-1.5 text-orange-600"></i>Ticket Type
-        </label>
-        <input 
-          type="text" 
-          value="${displayName}"
-          disabled
-          class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 font-semibold text-gray-700 cursor-not-allowed"
-        />
-        <input type="hidden" id="edit-ticket-type" value="${selectedName || ""}" />
-        <p class="text-xs text-gray-500 mt-1">
-          <i class="fas fa-lock mr-1"></i>Ticket type cannot be changed
-        </p>
+        <p id="edit-seat-error" class="text-sm text-red-700 mt-2" role="status"></p>
+        <div id="edit-seat-map" hidden class="overflow-auto max-h-[55vh] mt-3"></div>
       </div>
     `;
   },
 
   renderEditStatusSelect(selectedStatus) {
-    const statuses = ["pending", "confirmed", "cancelled"];
-    const statusIcons = {
-      pending: "fa-clock",
-      confirmed: "fa-check-circle",
-      cancelled: "fa-times-circle"
-    };
-    const options = statuses
+    const options = Object.keys(STATUS_CONFIGS.booking)
       .map(
         (status) =>
           `<option value="${status}" ${status === selectedStatus ? "selected" : ""
@@ -1292,68 +1272,144 @@ export default {
     `;
   },
 
-  setupEditBookingHandlers(performance) {
-    // Handle customer search input
-    $("#edit-customer-search").on("input change", (e) => {
-      const searchValue = $(e.target).val();
-      const matchedUser = this.users.find(u =>
-        `${u.name} (${u.email})` === searchValue
-      );
-      if (matchedUser) {
-        $("#edit-customer").val(matchedUser.id);
-      }
+  setupEditBookingHandlers(booking) {
+    const search = document.getElementById("edit-customer-search");
+    const customer = document.getElementById("edit-customer");
+    search.addEventListener("input", () => {
+      const matched = this.users.find((user) => `${user.name} (${user.email})` === search.value);
+      customer.value = matched?.id || "";
     });
 
-    $("#select-seats-btn").on("click", async () => {
-      const $seatsInput = $("#edit-seats");
-      const currentSeats = $seatsInput
-        .val()
-        .split(",")
-        .map((s) => s.trim())
-        .filter((s) => s);
-      const selectedPerformance =
-        this.getPerformanceById($("#edit-performance").val()) || performance;
-
-      const result = await this.showSeatSelectionModal(
-        currentSeats,
-        selectedPerformance
-      );
-      if (result) {
-        $seatsInput.val(result.join(", ")).trigger("change");
+    const button = document.getElementById("select-seats-btn");
+    const container = document.getElementById("edit-seat-map");
+    const input = document.getElementById("edit-seats");
+    const message = document.getElementById("edit-seat-error");
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      message.textContent = "";
+      try {
+        const [performance, result] = await Promise.all([
+          performanceService.getById(booking.performanceId),
+          performanceService.getAvailability(booking.performanceId, booking.showtimeId),
+        ]);
+        const availability = result?.availability;
+        const layout = performance?.venue?.layout || performance?.layout;
+        if (!layout || !Array.isArray(availability?.occupiedSeatIds)) {
+          throw new Error("Seat map availability could not be verified");
+        }
+        if (!container.isConnected) {
+          return;
+        }
+        const previous = this.readEditSeats();
+        const canonicalIds = new Set(Object.keys(performance.seatMap?.indexMap || {}));
+        const selected = new Set(previous.map((id) => {
+          const normalized = id.toLowerCase();
+          if (canonicalIds.has(normalized)) {
+            return normalized;
+          }
+          const matches = [...canonicalIds].filter((key) => key.endsWith(`-${normalized}`));
+          return matches.length === 1 ? matches[0] : normalized;
+        }));
+        const blocked = performance.seatMap?.blockedSeats?.[booking.showtimeId] || [];
+        const reviews = await bookingAPI.getWorkflows(booking.id);
+        const excluded = new Set(reviews.data.seatReviews
+          .filter((review) => !review.resolvedAt && review.excludedFromOccupancy)
+          .map((review) => review.seatId));
+        if (!container.isConnected) {
+          return;
+        }
+        const unavailable = new Set(availability.occupiedSeatIds.filter((id) => !selected.has(id) || excluded.has(id)));
+        for (const id of blocked) {
+          unavailable.add(id.toLowerCase());
+        }
+        for (const id of excluded) {
+          selected.delete(id);
+        }
+        for (const id of unavailable) {
+          selected.delete(id);
+        }
+        const seatDetails = Object.fromEntries([...unavailable].map((id) => [id, { status: "reserved" }]));
+        container.hidden = false;
+        container.innerHTML = SeatMap.generateFromLayout(layout, seatDetails, [...selected], true);
+        attachSeatTooltipListeners("#edit-seat-map svg");
+        container.addEventListener("click", (event) => {
+          const element = event.target.closest("g.interactive-seat[data-full-id]");
+          const id = element?.dataset.fullId;
+          if (!id || unavailable.has(id)) {
+            return;
+          }
+          if (!selected.delete(id)) {
+            selected.add(id);
+          }
+          updateSeatSelectionAppearance(element, selected.has(id));
+          input.value = [...selected].join(", ");
+          input.dataset.changed = "true";
+        });
+      } catch {
+        message.textContent = "Seat availability could not be loaded. Try again.";
+        button.disabled = false;
       }
     });
+  },
+
+  readEditSeats() {
+    return document.getElementById("edit-seats").value.split(",").map((seat) => seat.trim()).filter(Boolean);
   },
 
   validateEditBookingForm() {
-    const seats = document
-      .getElementById("edit-seats")
-      .value.split(",")
-      .map((s) => s.trim())
-      .filter((s) => s);
-    const amount = parseFloat(document.getElementById("edit-amount").value);
-
-    if (!seats.length) {
-      Swal.showValidationMessage("Please enter at least one seat");
+    const field = document.getElementById("edit-seats");
+    const seats = this.readEditSeats();
+    if (field.dataset.changed === "true" && !seats.length) {
+      Swal.showValidationMessage("Please select at least one seat");
       return false;
     }
-
-    if (isNaN(amount) || amount < 0) {
-      Swal.showValidationMessage("Please enter a valid amount");
+    const customer = document.getElementById("edit-customer");
+    const search = document.getElementById("edit-customer-search");
+    if (!customer.value && search.value !== search.defaultValue) {
+      Swal.showValidationMessage("Select a customer from the list");
       return false;
     }
-
     return {
-      performanceId: document.getElementById("edit-performance").value,
-      userId: document.getElementById("edit-customer").value,
-      seats,
-      amount,
-      ticketType: document.getElementById("edit-ticket-type").value,
       status: document.getElementById("edit-status").value,
+      ...(customer.value && { userId: customer.value }),
+      ...(field.dataset.changed === "true" && { seats }),
     };
   },
 
-  updateBookingData(booking, formValues) {
-    Object.assign(booking, formValues);
+  async showBookingWorkflows(bookingId) {
+    try {
+      const response = await bookingAPI.getWorkflows(bookingId);
+      const { paymentAdjustments, seatReviews } = response.data;
+      const options = Object.fromEntries(paymentAdjustments
+        .filter((entry) => !entry.resolvedAt)
+        .map((entry) => [entry.id, `#${entry.id} · ${formatCurrency(entry.previousTotal)} → ${formatCurrency(entry.newTotal)}`]));
+      const summary = document.createElement("p");
+      summary.textContent = seatReviews.length
+        ? seatReviews.map((entry) => `${entry.seatId} · ${entry.resolvedAt ? "resolved" : "needs review"}${entry.winnerBookingId ? ` (retained by booking #${entry.winnerBookingId})` : ""}`).join("\n")
+        : "No historical seat conflicts.";
+      summary.className = "whitespace-pre-line text-left";
+      const pending = Object.keys(options).length > 0;
+      const result = await Swal.fire({
+        title: "Seat and Payment Review",
+        html: summary,
+        footer: pending ? "Reconcile only after verifying the adjustment outside this app." : "No outstanding payment adjustments.",
+        ...(pending && { input: "select", inputOptions: options, inputPlaceholder: "Select an adjustment" }),
+        showCancelButton: pending,
+        confirmButtonText: pending ? "Mark reconciled" : "Close",
+        inputValidator: (value) => pending && !value ? "Select an adjustment" : undefined,
+      });
+      if (pending && result.isConfirmed) {
+        await bookingAPI.reconcileAdjustment(bookingId, result.value);
+        const booking = this.bookings.find((entry) => entry.id === bookingId);
+        if (booking) {
+          booking.hasOpenPaymentAdjustment = Object.keys(options).length > 1;
+          this.filterBookings();
+        }
+        notify.success("Payment adjustment reconciled");
+      }
+    } catch (error) {
+      handleApiError(error, "Failed to update booking review");
+    }
   },
 
   async refundBooking(bookingId) {
@@ -1381,8 +1437,7 @@ export default {
     return `
       <div class="text-left space-y-4">
         <div class="bg-gray-50 rounded-lg p-4 mb-4">
-          <p class="text-sm"><span class="font-medium">Booking Reference:</span> ${booking.bookingReference || booking.id
-      }</p>
+          <p class="text-sm"><span class="font-medium">Booking Reference:</span> ${escapeHtml(booking.bookingReference || booking.id)}</p>
           <p class="text-sm"><span class="font-medium">Original Amount:</span> ${formatCurrency(
         booking.amount
       )}</p>
@@ -1486,128 +1541,11 @@ export default {
     )}</p>
           <p class="text-sm"><span class="font-medium">Type:</span> ${refundData.type === "full" ? "Full Refund" : "Partial Refund"
       }</p>
-          <p class="text-sm"><span class="font-medium">Reason:</span> ${refundData.reason
+          <p class="text-sm"><span class="font-medium">Reason:</span> ${escapeHtml(refundData.reason)
       }</p>
         </div>
       </div>
     `;
-  },
-
-  async showSeatSelectionModal(currentSeats = [], performance) {
-    const selectedSeats = [...currentSeats];
-    let detailedPerformance = performance;
-    try {
-      if (!detailedPerformance?.venue?.layout) {
-        detailedPerformance = await performanceService.getById(performance.id);
-      }
-    } catch (e) { }
-
-    const bookedSeatEntries = this.bookings
-      .filter(
-        (b) =>
-          String(b.performanceId) === String(detailedPerformance?.id) &&
-          b.status !== "cancelled"
-      )
-      .flatMap((b) => (Array.isArray(b.seats) ? b.seats : []));
-    const seatDetails = {};
-    bookedSeatEntries.forEach((s) => {
-      const key =
-        typeof s === "string"
-          ? s
-          : s.fullId || s.seatId || s.id || getDisplayLabel(s.seat || "");
-      if (key) {seatDetails[key] = { status: "reserved" };}
-    });
-
-    const layout = detailedPerformance?.venue?.layout ||
-      detailedPerformance?.layout || { sections: [] };
-    const seatMapHTML = SeatMap.generateFromLayout(
-      layout,
-      seatDetails,
-      selectedSeats,
-      true
-    );
-
-    const result = await Swal.fire({
-      title: "<i class=\"fas fa-chair text-indigo-600\"></i> Select Seats",
-      html: `
-        <div class="text-left">
-          ${this.renderSeatSelectionHeader(detailedPerformance)}
-          <div class="mb-4 p-3 bg-indigo-50 rounded-lg">
-            <p class="text-sm font-medium text-indigo-900">
-              Selected Seats (<span id="selected-count">${selectedSeats.length
-        }</span>):
-              <span id="selected-seats-display" class="font-normal">${selectedSeats.join(", ") || "None"
-        }</span>
-            </p>
-          </div>
-          <div class="bg-white border border-gray-200 rounded-lg p-4 max-h-[70vh] overflow-y-auto">
-            <div id="seatMap" class="min-h-[400px]">${seatMapHTML}</div>
-          </div>
-        </div>
-      `,
-      width: "900px",
-      showCancelButton: true,
-      confirmButtonText: `Confirm Selection (${selectedSeats.length})`,
-      cancelButtonText: "Cancel",
-      confirmButtonColor: SwalColors.primary,
-      didOpen: () => {
-        if (this._pz && this._pz.dispose) {
-          try {
-            this._pz.dispose();
-          } catch (e) { }
-        }
-        setTimeout(() => {
-          this._pz = initSeatMapPanzoom();
-          attachSeatTooltipListeners("#seatMap svg");
-          const refresh = () => {
-            $("#selected-count").text(selectedSeats.length);
-            $("#selected-seats-display").text(
-              selectedSeats.join(", ") || "None"
-            );
-            Swal.getConfirmButton().textContent = `Confirm Selection (${selectedSeats.length})`;
-          };
-          $(document)
-            .off("click.adminSeatSelect", "#seatMap svg g.interactive-seat")
-            .on(
-              "click.adminSeatSelect",
-              "#seatMap svg g.interactive-seat",
-              function () {
-                const fullId = $(this).attr("data-full-id");
-                const seatId = $(this).attr("data-seat-id");
-                const id = fullId || seatId;
-                const status = $(this).attr("data-status");
-                if (status === "occupied") {return;}
-                const idx = selectedSeats.indexOf(id);
-                const $rect = $(this).find("rect").first();
-                if (idx > -1) {
-                  selectedSeats.splice(idx, 1);
-                  $(this).attr("data-status", "available");
-                  const original =
-                    $rect.attr("data-original-color") || $rect.attr("fill");
-                  $rect.attr("fill", original);
-                  $rect.attr("stroke", original).attr("stroke-width", "1");
-                } else {
-                  selectedSeats.push(id);
-                  $(this).attr("data-status", "selected");
-                  $rect.attr("fill", "rgb(79, 70, 229)");
-                  $rect
-                    .attr("stroke", "rgb(202, 138, 4)")
-                    .attr("stroke-width", "2");
-                }
-                refresh();
-              }
-            );
-        }, 50);
-      },
-      willClose: () => {
-        $(document).off(".adminSeatSelect");
-        try {
-          if (this._pz && this._pz.dispose) {this._pz.dispose();}
-        } catch (e) { }
-      },
-    });
-
-    return result.isConfirmed ? selectedSeats : null;
   },
 
   getBookedSeatsForPerformance(performanceId, excludeSeats = []) {
@@ -1656,9 +1594,8 @@ export default {
     const venueName = performance?.venueName || performance?.venue?.name || performance?.venue || "N/A";
     return `
       <div class="bg-gray-50 rounded-lg p-4 mb-4">
-        <p class="text-sm mb-2"><span class="font-medium">Performance:</span> ${performance?.title || "Unknown"
-      }</p>
-        <p class="text-sm"><span class="font-medium">Venue:</span> ${venueName}</p>
+        <p class="text-sm mb-2"><span class="font-medium">Performance:</span> ${escapeHtml(performance?.title || "Unknown")}</p>
+        <p class="text-sm"><span class="font-medium">Venue:</span> ${escapeHtml(venueName)}</p>
       </div>
     `;
   },
@@ -1695,7 +1632,7 @@ export default {
         <p class="text-sm font-medium text-indigo-900">
           Selected Seats (<span id="selected-count">${selectedSeats.length
       }</span>):
-          <span id="selected-seats-display" class="font-normal">${selectedSeats.join(", ") || "None"
+          <span id="selected-seats-display" class="font-normal">${escapeHtml(selectedSeats.join(", ") || "None")
       }</span>
         </p>
       </div>
@@ -1924,9 +1861,9 @@ export default {
     return `
       <div class="text-left space-y-4">
         <div class="bg-gray-50 rounded-lg p-4 mb-4">
-          <p class="text-sm"><span class="font-medium">To:</span> ${customer.email}</p>
-          <p class="text-sm"><span class="font-medium">Customer:</span> ${customer.name}</p>
-          <p class="text-sm"><span class="font-medium">Booking:</span> ${booking.bookingReference || booking.id}</p>
+          <p class="text-sm"><span class="font-medium">To:</span> ${escapeHtml(customer.email)}</p>
+          <p class="text-sm"><span class="font-medium">Customer:</span> ${escapeHtml(customer.name)}</p>
+          <p class="text-sm"><span class="font-medium">Booking:</span> ${escapeHtml(booking.bookingReference || booking.id)}</p>
         </div>
 
         <div>
@@ -2002,12 +1939,10 @@ export default {
           <div class="bg-green-50 rounded-lg p-4">
             <p class="text-sm text-green-800 mb-2"><i class="fas fa-check-circle mr-2"></i>Email sent successfully</p>
             <hr class="my-2 border-green-200">
-            <p class="text-sm"><span class="font-medium">To:</span> ${customer.email
+            <p class="text-sm"><span class="font-medium">To:</span> ${escapeHtml(customer.email)}</p>
+            <p class="text-sm"><span class="font-medium">Template:</span> ${escapeHtml(templateTitles[emailData.template])
         }</p>
-            <p class="text-sm"><span class="font-medium">Template:</span> ${templateTitles[emailData.template]
-        }</p>
-            <p class="text-sm"><span class="font-medium">Booking Reference:</span> ${booking.bookingReference || booking.id
-        }</p>
+            <p class="text-sm"><span class="font-medium">Booking Reference:</span> ${escapeHtml(booking.bookingReference || booking.id)}</p>
           </div>
         </div>
       `,
@@ -2059,7 +1994,7 @@ export default {
     });
 
     return [headers, ...rows]
-      .map((row) => row.map((cell) => `"${cell}"`).join(","))
+      .map((row) => row.map(escapeCsvCell).join(","))
       .join("\n");
   },
 
@@ -2068,21 +2003,9 @@ export default {
    * Returns seat labels, ticket info, and format indicator
    */
   extractBookingSeats(booking) {
-    // Check if using new seatTickets format
-    if (booking.seatTickets && Array.isArray(booking.seatTickets) && booking.seatTickets.length > 0) {
-      const seatLabels = booking.seatTickets.map(st => st.seatLabel || getDisplayLabel(st.seatId));
-
-      // Get unique ticket type names
-      const ticketTypes = [...new Set(booking.seatTickets.map(st => st.ticketTypeName))];
-      const ticketInfo = ticketTypes.length === 1
-        ? ticketTypes[0]
-        : `${ticketTypes.length} types`;
-
-      return {
-        seatLabels,
-        ticketInfo,
-        isNewFormat: true
-      };
+    const summary = summarizeSeatTickets(booking.seatTickets);
+    if (summary) {
+      return summary;
     }
 
     // Fallback to old seats format

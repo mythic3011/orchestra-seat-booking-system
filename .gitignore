@@ -83,6 +83,9 @@ __tests__/
 .codeium/
 
 docs/
+!/docs/
+/docs/*
+!/docs/demo/
 
 # OS
 .DS_Store
@@ -102,6 +105,17 @@ $RECYCLE.BIN/
 *.msp
 *.lnk
 *.example.md
+
+# Booking review regression tests
+!backend/src/services/__tests__/
+!backend/src/services/__tests__/authMiddleware.test.js
+!backend/src/middleware/__tests__/
+!backend/src/middleware/__tests__/errorHandler.test.js
+!backend/src/controllers/__tests__/
+!backend/src/controllers/__tests__/authController.test.js
+!frontend/src/utils/booking/__tests__/seatMapGeneratorEscaping.test.js
+!frontend/src/utils/reports/__tests__/
+!frontend/src/utils/reports/__tests__/csvUtils.test.js
 
 # Lock files
 package-lock.json

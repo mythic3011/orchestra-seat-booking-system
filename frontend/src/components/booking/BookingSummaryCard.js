@@ -72,8 +72,8 @@ export const BookingSummaryCard = {
             <div class="flex items-start gap-2">
               <i class="fas fa-shield-alt text-indigo-600 mt-0.5"></i>
               <div class="text-xs text-indigo-900">
-                <p class="font-semibold mb-1">Secure Booking</p>
-                <p>Your booking is protected and seats are reserved during checkout</p>
+                <p class="font-semibold mb-1">Seat availability</p>
+                <p>Seats are reserved once your booking is received.</p>
               </div>
             </div>
           </div>

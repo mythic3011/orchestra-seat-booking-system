@@ -38,10 +38,10 @@ export const errorHandler = (err, req, res, _next) => {
     name: err.name,
   });
 
-  if (err instanceof AppError) {
+  if (err instanceof AppError && err.statusCode < 500) {
     return res.status(err.statusCode).json({
       success: false,
-      message: sanitizeErrorMessage(err.message),
+      message: sanitizedMessage,
       ...(err.code ? { code: err.code } : {}),
       ...(err.errors ? { errors: err.errors } : {}),
     });
@@ -75,15 +75,12 @@ export const errorHandler = (err, req, res, _next) => {
     });
   }
 
-  const statusCode = err.statusCode || 500;
-  const message = sanitizeErrorMessage(err.message || "Internal server error");
-
+  const statusCode = Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode <= 599
+    ? err.statusCode
+    : 500;
   res.status(statusCode).json({
     success: false,
-    message,
-    ...(err.code ? { code: err.code } : {}),
-    ...(err.errors ? { errors: err.errors } : {}),
-    ...(process.env.NODE_ENV === "development" && { stack: sanitizedStack }),
+    message: statusCode < 500 ? "Invalid request" : "Internal server error",
   });
 };
 

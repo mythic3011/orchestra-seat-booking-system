@@ -6,6 +6,7 @@
  * @dependency #services/authService.js
  */
 
+import { USER_STATUSES } from "#config/constants.js";
 import * as authService from "#services/authService.js";
 
 /**
@@ -22,40 +23,25 @@ const serializeUserData = (user) => ({
   profileImage: user.profileImage || null,
 });
 
-/**
- * @param {Object} req
- * @param {Object} user
- * @returns {void}
- */
-const setUserSession = (req, user) => {
+const startUserSession = async (req, user) => {
+  await new Promise((resolve, reject) => {
+    req.session.regenerate((error) => error ? reject(error) : resolve());
+  });
+
   req.session.userId = user.id;
   req.session.userRole = user.role;
   req.session.userName = user.name;
-};
 
-/**
- * @param {Object} req
- * @param {Object} res
- * @param {Function} next
- * @param {number} statusCode
- * @param {string} message
- * @param {Object} user
- * @returns {void}
- */
-const saveSessionAndRespond = (req, res, next, statusCode, message, user) => {
-  req.session.save((err) => {
-    if (err) {
-      return next(err);
-    }
-    res.status(statusCode).json({
-      success: true,
-      message,
-      data: {
-        user: serializeUserData(user),
-      },
-    });
+  await new Promise((resolve, reject) => {
+    req.session.save((error) => error ? reject(error) : resolve());
   });
 };
+
+const respondWithUser = (res, status, message, user) => res.status(status).json({
+  success: true,
+  message,
+  data: { user: serializeUserData(user) },
+});
 
 /**
  * @param {Object} req
@@ -66,10 +52,9 @@ const saveSessionAndRespond = (req, res, next, statusCode, message, user) => {
 export const register = async (req, res, next) => {
   try {
     const user = await authService.register(req.body);
-    setUserSession(req, user);
-
     const userWithImage = await authService.getUserWithImage(user.id);
-    saveSessionAndRespond(req, res, next, 201, "User registered successfully", userWithImage);
+    await startUserSession(req, user);
+    return respondWithUser(res, 201, "User registered successfully", userWithImage);
   } catch (error) {
     next(error);
   }
@@ -94,10 +79,9 @@ export const login = async (req, res, next) => {
     }
 
     const user = await authService.login(identifier, password);
-    setUserSession(req, user);
-
     const userWithImage = await authService.getUserWithImage(user.id);
-    saveSessionAndRespond(req, res, next, 200, "Login successful", userWithImage);
+    await startUserSession(req, user);
+    return respondWithUser(res, 200, "Login successful", userWithImage);
   } catch (error) {
     if (error.message.includes("Invalid") || error.message.includes("not active")) {
       return res.status(401).json({
@@ -171,7 +155,7 @@ export const checkSession = async (req, res, next) => {
     if (req.session && req.session.userId) {
       const user = await authService.getUserWithImage(req.session.userId);
 
-      if (!user) {
+      if (!user || user.status !== USER_STATUSES.ACTIVE) {
         return res.json({
           success: true,
           authenticated: false,

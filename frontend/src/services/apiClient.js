@@ -434,6 +434,14 @@ export const bookingAPI = {
     return apiClient.put(`/bookings/${id}`, bookingData);
   },
 
+  async getWorkflows(id) {
+    return apiClient.get(`/bookings/${id}/workflows`);
+  },
+
+  async reconcileAdjustment(id, adjustmentId) {
+    return apiClient.post(`/bookings/${id}/payment-adjustments/${adjustmentId}/reconcile`);
+  },
+
   /**
    * @description Cancels a booking
    * @param {number|string} id - Booking ID

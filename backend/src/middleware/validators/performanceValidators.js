@@ -319,6 +319,12 @@ export const getPerformanceValidator = [
   param("id").isInt({ min: 1 }).withMessage("Invalid performance ID"),
 ];
 
+export const getBookedSeatsValidator = [
+  ...getPerformanceValidator,
+  query("showtimeId").optional().isString().bail().trim().isLength({ min: 1, max: 255 })
+    .withMessage("Invalid showtime ID"),
+];
+
 export const deletePerformanceValidator = [
   param("id").isInt({ min: 1 }).withMessage("Invalid performance ID"),
 ];

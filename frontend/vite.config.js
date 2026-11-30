@@ -52,7 +52,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ["dayjs", "notyf", "sweetalert2", "page", "jquery", "lodash"],
-          pdf: ["pdfmake", "jspdf"],
+          pdf: ["pdfmake"],
           crypto: ["crypto-js", "lz-string", "bcryptjs"],
           utils: [
             "animejs",

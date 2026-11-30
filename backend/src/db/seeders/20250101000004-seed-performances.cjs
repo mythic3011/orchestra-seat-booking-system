@@ -1,5 +1,6 @@
 // Import required modules for seat map generation
 const { buildSeatMapFromVenueLayout } = require('../../utils/seatMapBuilder.js');
+const resetSeedSequence = require("../resetSeedSequence.cjs");
 
 module.exports = {
   async up(queryInterface, _Sequelize) {
@@ -230,6 +231,7 @@ module.exports = {
         updatedAt: now,
       },
     ]);
+    await resetSeedSequence(queryInterface, "performances");
   },
 
   async down(queryInterface, _Sequelize) {

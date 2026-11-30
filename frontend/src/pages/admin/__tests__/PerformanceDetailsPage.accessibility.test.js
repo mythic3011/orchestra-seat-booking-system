@@ -94,6 +94,21 @@ describe("PerformanceDetailsPage - Accessibility Features", () => {
       expect(performanceInfo).toContain("id=\"performance-info-heading\"");
     });
 
+    it("renders punctuation in performance text and image attributes", () => {
+      const title = 'Bach & "Friends" <Live>';
+      const imageUrl = "https://example.com/image.jpg?v=1&size=large";
+      const container = document.getElementById("app");
+
+      container.innerHTML = PerformanceDetailsPage.renderPerformanceInfo(
+        { ...mockPerformance, title, imageUrl },
+        mockVenue
+      );
+
+      expect(container.querySelector("h1").textContent).toBe(title);
+      expect(container.querySelector("img").getAttribute("alt")).toBe(title);
+      expect(container.querySelector("img").getAttribute("src")).toBe(imageUrl);
+    });
+
     it("should add aria-hidden to decorative icons", () => {
       const performanceInfo = PerformanceDetailsPage.renderPerformanceInfo(mockPerformance, mockVenue);
 

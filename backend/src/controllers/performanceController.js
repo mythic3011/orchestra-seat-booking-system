@@ -271,17 +271,11 @@ export const getPerformanceSeatMap = async (req, res, next) => {
  * @param {Function} next
  * @returns {Promise<void>}
  */
-export const getSeatsWithBookingInfo = async (req, res, next) => {
+export const getBookedSeats = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { showtimeId } = req.query;
-    const userRole = req.user?.role || "user";
-
-    const seatDetails = await performanceService.getSeatsWithBookingInfo(
-      id,
-      showtimeId,
-      userRole
-    );
+    const seatDetails = await performanceService.getBookedSeats(id, showtimeId);
 
     res.json({
       success: true,
