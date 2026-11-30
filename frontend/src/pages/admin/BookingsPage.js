@@ -264,13 +264,11 @@ export default {
       this.renderBookingsTable();
       this.updateStatsBar();
     } catch (error) {
-      $("#bookingsTable").html(
-        createEmptyState(
-          "Failed to load bookings",
-          "Unable to fetch booking data from server",
-          "fa-exclamation-circle"
-        )
-      );
+      $("#bookingsTable").html(createEmptyState({
+        title: "Failed to load bookings",
+        message: "Unable to fetch booking data from server",
+        icon: "fa-exclamation-circle",
+      }));
       handleApiError(error, "Failed to load bookings");
     }
   },
