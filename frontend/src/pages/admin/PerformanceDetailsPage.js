@@ -9,6 +9,7 @@ import { ROUTES } from "@config/routes.js";
 import { getPerformanceImageUrl, getImageFallbackSvg } from "@utils/imageUtils.js";
 import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
 import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
+import { escapeHtml } from "@utils/utils.js";
 
 const PerformanceDetailsPage = {
   title: "Performance Details | Admin",
@@ -446,12 +447,12 @@ const PerformanceDetailsPage = {
 
   formatValue(value, defaultValue = "–") {
     if (value === null || value === undefined || value === "" || value === "N/A") {
-      return defaultValue;
+      return escapeHtml(defaultValue);
     }
     if (typeof value === "number" && isNaN(value)) {
-      return defaultValue;
+      return escapeHtml(defaultValue);
     }
-    return value;
+    return escapeHtml(value);
   },
 
   formatNumber(value, defaultValue = "–") {
@@ -472,7 +473,7 @@ const PerformanceDetailsPage = {
           <div class="lg:col-span-2 relative h-80 lg:h-auto min-h-[500px] bg-gradient-to-br from-gray-900 to-gray-800">
             ${imageUrl ? `
               <img 
-                src="${imageUrl}" 
+                src="${escapeHtml(imageUrl)}"
                 alt="${this.formatValue(performance.title, "Performance")}" 
                 class="w-full h-full object-cover opacity-95"
                 onerror="this.onerror=null; this.src='${getImageFallbackSvg()}';"
@@ -1516,7 +1517,7 @@ const PerformanceDetailsPage = {
           <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">Select Row</label>
             <select id="row-selector" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-              ${rowOptions.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join("")}
+              ${rowOptions.map(opt => `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`).join("")}
             </select>
           </div>
           <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
@@ -1576,7 +1577,7 @@ const PerformanceDetailsPage = {
           <div>
             <label class="block text-sm font-semibold text-gray-700 mb-2">Select Section</label>
             <select id="section-selector" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-              ${sectionOptions.map(opt => `<option value="${opt.value}">${opt.label}</option>`).join("")}
+              ${sectionOptions.map(opt => `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`).join("")}
             </select>
           </div>
           <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
@@ -2330,19 +2331,19 @@ const PerformanceDetailsPage = {
         <div class="text-left space-y-3">
           <p class="text-gray-700">Are you sure you want to delete this performance?</p>
           <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-3">
-            <p class="font-semibold text-gray-900 mb-1">${performance.title}</p>
-            <p class="text-sm text-gray-600">${performance.composer}</p>
+            <p class="font-semibold text-gray-900 mb-1">${escapeHtml(performance.title)}</p>
+            <p class="text-sm text-gray-600">${escapeHtml(performance.composer)}</p>
           </div>
           ${bookingCount > 0 ? `
             <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
               <p class="text-yellow-800 font-semibold mb-2">
-                <i class="fas fa-ticket-alt mr-2"></i>Performance has ${bookingCount} booking${bookingCount > 1 ? 's' : ''}
+                <i class="fas fa-ticket-alt mr-2"></i>Performance has ${bookingCount} booking${bookingCount > 1 ? "s" : ""}
               </p>
               <p class="text-sm text-yellow-700">
                 All bookings for this performance will be permanently deleted.
               </p>
             </div>
-          ` : ''}
+          ` : ""}
           <div class="bg-red-50 border border-red-200 rounded-lg p-4">
             <p class="text-red-800 font-semibold mb-2">
               <i class="fas fa-exclamation-triangle mr-2"></i>Warning
@@ -2350,7 +2351,7 @@ const PerformanceDetailsPage = {
             <ul class="text-sm text-red-700 space-y-1">
               <li>• This action cannot be undone</li>
               <li>• Performance will be permanently deleted</li>
-              ${bookingCount > 0 ? `<li>• ${bookingCount} booking${bookingCount > 1 ? 's' : ''} will be permanently deleted</li>` : ''}
+              ${bookingCount > 0 ? `<li>• ${bookingCount} booking${bookingCount > 1 ? "s" : ""} will be permanently deleted</li>` : ""}
             </ul>
           </div>
         </div>
@@ -2696,7 +2697,7 @@ const PerformanceDetailsPage = {
     this._bookingsLoading = true;
     this._bookingsError = null;
 
-    this._abortController = new AbortController();
+    this._abortController = new window.AbortController();
 
     const contentContainer = document.getElementById("seat-map-content");
     if (contentContainer) {
@@ -3614,18 +3615,18 @@ const PerformanceDetailsPage = {
     const Swal = (await import("sweetalert2")).default;
 
     await Swal.fire({
-      title: `Booking Details - Seat ${seatId.toUpperCase()}`,
+      titleText: `Booking Details - Seat ${seatId.toUpperCase()}`,
       html: `
         <div class="text-left space-y-4">
           <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
             <div class="grid grid-cols-2 gap-3 text-sm">
               <div>
                 <div class="text-xs text-gray-500 font-semibold uppercase mb-1">Booking Reference</div>
-                <div class="font-bold text-gray-900">${booking.bookingReference || "N/A"}</div>
+                <div class="font-bold text-gray-900">${escapeHtml(booking.bookingReference || "N/A")}</div>
               </div>
               <div>
                 <div class="text-xs text-gray-500 font-semibold uppercase mb-1">Status</div>
-                <div class="font-bold text-gray-900 capitalize">${booking.status || "N/A"}</div>
+                <div class="font-bold text-gray-900 capitalize">${escapeHtml(booking.status || "N/A")}</div>
               </div>
             </div>
           </div>
@@ -3635,11 +3636,11 @@ const PerformanceDetailsPage = {
             <div class="space-y-2 text-sm">
               <div class="flex items-center gap-2">
                 <i class="fas fa-user text-gray-400"></i>
-                <span class="text-gray-900">${booking.customerName || booking.user?.name || "N/A"}</span>
+                <span class="text-gray-900">${escapeHtml(booking.customerName || booking.user?.name || "N/A")}</span>
               </div>
               <div class="flex items-center gap-2">
                 <i class="fas fa-envelope text-gray-400"></i>
-                <span class="text-gray-900">${booking.customerEmail || booking.user?.email || "N/A"}</span>
+                <span class="text-gray-900">${escapeHtml(booking.customerEmail || booking.user?.email || "N/A")}</span>
               </div>
             </div>
           </div>
@@ -3649,11 +3650,11 @@ const PerformanceDetailsPage = {
             <div class="space-y-2 text-sm">
               <div class="flex justify-between">
                 <span class="text-gray-600">Ticket Type:</span>
-                <span class="font-semibold text-gray-900">${seatTicket?.ticketType || "Standard"}</span>
+                <span class="font-semibold text-gray-900">${escapeHtml(seatTicket?.ticketType || "Standard")}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-gray-600">Price:</span>
-                <span class="font-bold text-green-700">HKD ${seatTicket?.price || 0}</span>
+                <span class="font-bold text-green-700">HKD ${escapeHtml(seatTicket?.price || 0)}</span>
               </div>
             </div>
           </div>
