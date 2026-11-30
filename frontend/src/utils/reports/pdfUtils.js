@@ -1,18 +1,15 @@
-import pdfMake from "pdfmake/build/pdfmake";
+let pdfMakePromise;
 
-export const initPdfMake = async () => {
-    try {
-        const pdfFonts = await import("pdfmake/build/vfs_fonts");
-        if (pdfFonts.pdfMake?.vfs) {
-            pdfMake.vfs = pdfFonts.pdfMake.vfs;
-        } else if (pdfFonts.default?.pdfMake?.vfs) {
-            pdfMake.vfs = pdfFonts.default.pdfMake.vfs;
-        } else if (pdfFonts.default?.vfs) {
-            pdfMake.vfs = pdfFonts.default.vfs;
-        }
-    } catch (error) {
-        console.error("Failed to load pdfMake fonts:", error);
-    }
-};
-
-initPdfMake();
+export function loadPdfMake() {
+  pdfMakePromise ??= Promise.all([
+    import("pdfmake/build/pdfmake"),
+    import("pdfmake/build/vfs_fonts"),
+  ]).then(([{ default: pdfMake }, { default: fonts }]) => {
+    pdfMake.addVirtualFileSystem(fonts);
+    return pdfMake;
+  }).catch((error) => {
+    pdfMakePromise = undefined;
+    throw error;
+  });
+  return pdfMakePromise;
+}
