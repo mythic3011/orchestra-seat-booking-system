@@ -826,23 +826,23 @@ export const uploadPerformanceImage = async (file) => {
  * @returns {Promise<boolean>}
  */
 export const deletePerformanceImage = async (imageUrl) => {
-  try {
-    const { deleteImage } = await import("#utils/imageProcessor.js");
-    const path = await import("path");
-    const { fileURLToPath } = await import("url");
-    const { dirname } = path;
+  const uploadPrefix = "/uploads/performances/";
+  if (typeof imageUrl !== "string" || !imageUrl.startsWith(uploadPrefix)) {
+    return false;
+  }
 
-    if (!imageUrl || !imageUrl.startsWith("/uploads/")) {
+  const filename = imageUrl.slice(uploadPrefix.length);
+  try {
+    const { deleteImage, isGeneratedImageFilename } = await import("#utils/imageProcessor.js");
+    if (!isGeneratedImageFilename(filename)) {
       return false;
     }
-
-    const __filename = fileURLToPath(import.meta.url);
-    const __dirname = dirname(__filename);
-    const filepath = path.join(__dirname, "../../public", imageUrl);
-
-    return await deleteImage(filepath);
-  } catch (error) {
-    console.error(`Failed to delete image ${imageUrl}:`, error.message);
+    const { join } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const directory = fileURLToPath(new URL("../../public/uploads/performances/", import.meta.url));
+    return await deleteImage(join(directory, filename));
+  } catch {
+    logger.error("Failed to delete performance image");
     return false;
   }
 };
