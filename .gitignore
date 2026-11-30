@@ -111,6 +111,7 @@ pnpm-lock.yaml
 # Booking and authorization regression tests
 !backend/src/services/helpers/__tests__/
 !backend/src/services/helpers/__tests__/bookingPricing.test.js
+!backend/src/services/helpers/__tests__/seatOccupancy.test.js
 !backend/src/services/helpers/__tests__/privilegeFields.test.js
 !backend/src/services/__tests__/
 !backend/src/services/__tests__/p0-role-strip.test.js
