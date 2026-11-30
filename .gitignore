@@ -108,11 +108,13 @@ package-lock.json
 yarn.lock
 pnpm-lock.yaml
 
-
-# P0-2/P0-3 regression tests must be tracked (repo historically gitignored *.test.js)
+# Booking and authorization regression tests
 !backend/src/services/helpers/__tests__/
 !backend/src/services/helpers/__tests__/bookingPricing.test.js
 !backend/src/services/helpers/__tests__/seatOccupancy.test.js
+!backend/src/services/helpers/__tests__/privilegeFields.test.js
+!backend/src/services/__tests__/
+!backend/src/services/__tests__/p0-role-strip.test.js
 
 # UI-1–UI-4 regression tests must be tracked (repo historically gitignored *.test.js)
 !backend/src/services/helpers/__tests__/occupiedSeats.test.js
