@@ -1,55 +1,20 @@
-/**
- * Collect occupying seat IDs from booking rows (seats ∪ seatTickets).
- * Occupying statuses are pending and confirmed, matching P0-3.
- */
+import { getBookingSeatIds, normalizeSeatId } from "./seatOccupancy.js";
+import { resolveSeatId } from "#utils/seatMapBuilder.js";
 
-export const OCCUPYING_BOOKING_STATUSES = ["pending", "confirmed"];
-
-export const normalizeOccupiedSeatId = (value) => {
-  if (value === undefined || value === null || value === "") {
-    return null;
-  }
-  return String(value).toLowerCase();
+export const excludedSeatReviews = {
+  association: "seatReviews",
+  attributes: ["seatId"],
+  where: { excludedFromOccupancy: true, resolvedAt: null },
+  required: false,
 };
 
-export const seatIdFromValue = (seat) => {
-  if (seat === undefined || seat === null || seat === "") {
-    return null;
-  }
-  if (typeof seat === "string") {
-    return normalizeOccupiedSeatId(seat);
-  }
-  return normalizeOccupiedSeatId(seat.fullId || seat.seatId || seat.id);
-};
+export const mergeOccupiedSeatIds = (...lists) =>
+  [...new Set(lists.flat().filter(Boolean).map(normalizeSeatId))];
 
-export const collectOccupiedSeatIdsFromBookings = (bookings = []) => {
-  const ids = new Set();
-  for (const booking of bookings) {
-    for (const seat of booking.seats || []) {
-      const id = seatIdFromValue(seat);
-      if (id) {
-        ids.add(id);
-      }
-    }
-    for (const ticket of booking.seatTickets || []) {
-      const id = seatIdFromValue(ticket);
-      if (id) {
-        ids.add(id);
-      }
-    }
-  }
-  return [...ids];
-};
-
-export const mergeOccupiedSeatIds = (...lists) => {
-  const ids = new Set();
-  for (const list of lists) {
-    for (const value of list || []) {
-      const id = normalizeOccupiedSeatId(value);
-      if (id) {
-        ids.add(id);
-      }
-    }
-  }
-  return [...ids];
-};
+export const collectOccupiedSeatIdsFromBookings = (bookings = [], seatMap) =>
+  [...new Set(bookings.flatMap((booking) => {
+    const excluded = new Set(booking.seatReviews?.map((review) => review.seatId));
+    return getBookingSeatIds(booking)
+      .map((id) => resolveSeatId(seatMap, id)?.fullId || id)
+      .filter((id) => !excluded.has(id));
+  }))];

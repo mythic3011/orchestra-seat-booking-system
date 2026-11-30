@@ -9,8 +9,17 @@
  */
 
 import * as bookingService from "#services/bookingService.js";
+import { USER_ROLES } from "#config/constants.js";
 import { asyncHandler } from "#middleware/asyncHandler.js";
 import { successResponse } from "#utils/response.js";
+import { BadRequestError, ForbiddenError } from "#utils/errors.js";
+
+const getBookingActor = ({ userId, userRole }) => ({
+  userId,
+  isAdmin: userRole === USER_ROLES.ADMIN,
+});
+
+const ADMIN_BOOKING_UPDATE_FIELDS = new Set(["notes", "status", "paymentStatus", "userId", "seats"]);
 
 /**
  * @param {Object} req
@@ -35,8 +44,7 @@ export const getAllBookings = asyncHandler(async (req, res) => {
     dateTo: req.query.dateTo,
   };
 
-  const isAdmin = req.session.userRole === "admin";
-  const userId = isAdmin ? null : req.session.userId;
+  const { isAdmin, userId } = getBookingActor(req.session);
 
   const bookings = await bookingService.getAllBookings(filters, userId, isAdmin);
 
@@ -51,8 +59,7 @@ export const getAllBookings = asyncHandler(async (req, res) => {
  */
 export const getBookingById = async (req, res, next) => {
   try {
-    const isAdmin = req.session.userRole === "admin";
-    const userId = isAdmin ? null : req.session.userId;
+    const { isAdmin, userId } = getBookingActor(req.session);
 
     const booking = await bookingService.getBookingById(req.params.id, userId, isAdmin);
 
@@ -79,12 +86,18 @@ export const getBookingById = async (req, res, next) => {
  */
 export const updateBooking = async (req, res, next) => {
   try {
-    const isAdmin = req.session.userRole === "admin";
-    const userId = isAdmin ? null : req.session.userId;
+    const { isAdmin, userId } = getBookingActor(req.session);
+    const updates = req.body;
+    if (!isAdmin && Object.keys(updates).some((field) => field !== "notes")) {
+      throw new ForbiddenError("Only admin can change booking details other than notes");
+    }
+    if (Object.keys(updates).some((field) => !ADMIN_BOOKING_UPDATE_FIELDS.has(field))) {
+      throw new BadRequestError("Booking updates contain unsupported fields");
+    }
 
     const booking = await bookingService.updateBooking(
       req.params.id,
-      req.body,
+      updates,
       userId,
       isAdmin
     );
@@ -101,18 +114,21 @@ export const updateBooking = async (req, res, next) => {
         message: error.message,
       });
     }
-    if (
-      error.message.includes("Cannot update") ||
-      error.message.includes("Only admin")
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-      });
-    }
     next(error);
   }
 };
+
+export const getBookingWorkflows = asyncHandler(async (req, res) => {
+  const workflows = await bookingService.getBookingWorkflows(req.params.id);
+  return successResponse(res, workflows);
+});
+
+export const reconcileBookingAdjustment = asyncHandler(async (req, res) => {
+  const adjustment = await bookingService.reconcileBookingAdjustment(
+    req.params.id, req.params.adjustmentId, req.session.userId
+  );
+  return successResponse(res, { adjustment });
+});
 
 /**
  * @param {Object} req
@@ -122,8 +138,7 @@ export const updateBooking = async (req, res, next) => {
  */
 export const cancelBooking = async (req, res, next) => {
   try {
-    const isAdmin = req.session.userRole === "admin";
-    const userId = isAdmin ? null : req.session.userId;
+    const { isAdmin, userId } = getBookingActor(req.session);
 
     const booking = await bookingService.cancelBooking(req.params.id, userId, isAdmin);
 

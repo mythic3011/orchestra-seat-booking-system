@@ -5,7 +5,14 @@ export const OCCUPYING_BOOKING_STATUSES = ["pending", "confirmed"];
 export const normalizeShowtimeKey = (showtimeId) =>
   showtimeId === undefined || showtimeId === null ? "" : String(showtimeId);
 
-export const normalizeSeatId = (seatId) => String(seatId).toLowerCase();
+export const normalizeSeatId = (seatId) => String(seatId).trim().toLowerCase();
+
+export const getBookingSeatIds = ({ seats, seatTickets }) => [
+  ...(Array.isArray(seats) ? seats : []),
+  ...(Array.isArray(seatTickets) ? seatTickets : []),
+].map((seat) => typeof seat === "string" ? seat : seat?.fullId || seat?.seatId || seat?.id)
+  .filter(Boolean)
+  .map(normalizeSeatId);
 
 export const isUniqueConstraintError = (error) =>
   error?.name === "SequelizeUniqueConstraintError" ||

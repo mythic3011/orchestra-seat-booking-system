@@ -3,6 +3,7 @@ import { BadRequestError } from "#utils/errors.js";
 const PRICE_TOLERANCE = 0.01;
 
 const hasClientValue = (value) => value !== undefined && value !== null && value !== "";
+const toCents = (value) => Math.round(Number(value) * 100);
 
 /**
  * Replace client ticket prices with server `calculateSeatPrice` results.
@@ -24,34 +25,57 @@ export const applyServerAuthoritativePricing = (
   const priced = [];
 
   for (const seatTicket of seatTickets) {
-    let serverPrice;
+    let quote;
     try {
-      serverPrice = Number(priceFn(seatTicket.seatId, performance));
-    } catch {
+      quote = priceFn(seatTicket.seatId, performance, seatTicket);
+    } catch (error) {
+      if (error instanceof BadRequestError) {
+        throw error;
+      }
       throw new BadRequestError(`Unable to price seat ${seatTicket.seatId}`);
     }
+    let serverPrice = Number(quote?.price ?? quote);
+    const basePrice = Number(quote?.basePrice ?? serverPrice);
 
     if (!Number.isFinite(serverPrice) || serverPrice <= 0) {
       throw new BadRequestError(`Unable to price seat ${seatTicket.seatId}`);
     }
+    const serverPriceCents = toCents(serverPrice);
+    if (serverPriceCents <= 0) {
+      throw new BadRequestError(`Unable to price seat ${seatTicket.seatId}`);
+    }
+    serverPrice = serverPriceCents / 100;
 
-    if (hasClientValue(seatTicket.price) && Math.abs(Number(seatTicket.price) - serverPrice) > PRICE_TOLERANCE) {
-      throw new BadRequestError("Ticket price does not match server price");
+    if (hasClientValue(seatTicket.price)) {
+      const clientPrice = Number(seatTicket.price);
+      if (!Number.isFinite(clientPrice) || clientPrice <= 0) {
+        throw new BadRequestError("Invalid ticket price");
+      }
+      if (Math.abs(clientPrice - serverPrice) > PRICE_TOLERANCE) {
+        throw new BadRequestError("Ticket price does not match server price");
+      }
     }
 
     priced.push({
       ...seatTicket,
       price: serverPrice,
-      basePrice: serverPrice,
+      basePrice: toCents(basePrice) / 100,
+      ticketTypeName: quote?.ticketTypeName ?? seatTicket.ticketTypeName,
     });
   }
 
-  const totalAmount = parseFloat(priced.reduce((sum, ticket) => sum + ticket.price, 0).toFixed(2));
+  const totalAmount = priced.reduce((sum, ticket) => sum + toCents(ticket.price), 0) / 100;
 
-  if (hasClientValue(clientAmount) && Math.abs(totalAmount - Number(clientAmount)) > PRICE_TOLERANCE) {
-    throw new BadRequestError(
-      `Total amount mismatch: calculated ${totalAmount} from seatTickets, but received ${clientAmount}`
-    );
+  if (hasClientValue(clientAmount)) {
+    const numericAmount = Number(clientAmount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      throw new BadRequestError("Invalid booking amount");
+    }
+    if (Math.abs(totalAmount - numericAmount) > PRICE_TOLERANCE) {
+      throw new BadRequestError(
+        `Total amount mismatch: calculated ${totalAmount} from seatTickets, but received ${clientAmount}`
+      );
+    }
   }
 
   return { seatTickets: priced, totalAmount };

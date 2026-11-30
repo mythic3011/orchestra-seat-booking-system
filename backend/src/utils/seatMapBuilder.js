@@ -192,7 +192,7 @@ export function resolveSeatId(seatMap, inputId) {
     return null;
   }
   const normalized = inputId.toLowerCase().trim();
-  if (seatMap.indexMap[normalized]) {
+  if (Object.hasOwn(seatMap.indexMap, normalized)) {
     return seatMap.indexMap[normalized];
   }
   const matches = Object.keys(seatMap.indexMap).filter((k) =>

@@ -134,10 +134,9 @@ export function reconstructSeatId(components) {
  * @param {Array} seatTickets - Array of seat ticket objects
  * @returns {boolean} True if valid, false otherwise
  */
-export function validateSeatTicketStructure(seatTickets) {
+export function validateSeatTicketStructure(seatTickets, { allowMissingPrice = false } = {}) {
     // Must be an array
     if (!Array.isArray(seatTickets)) {
-        console.error('[validateSeatTicketStructure] Not an array:', typeof seatTickets);
         return false;
     }
 
@@ -150,57 +149,54 @@ export function validateSeatTicketStructure(seatTickets) {
     for (let i = 0; i < seatTickets.length; i++) {
         const seatTicket = seatTickets[i];
 
+        if (!seatTicket || typeof seatTicket !== 'object' || Array.isArray(seatTicket)) {
+            return false;
+        }
+
         // Required fields
         if (!seatTicket.seatId || typeof seatTicket.seatId !== 'string') {
-            console.error(`[validateSeatTicketStructure] Invalid seatId at index ${i}:`, seatTicket.seatId, typeof seatTicket.seatId);
             return false;
         }
 
         if (!seatTicket.seatLabel || typeof seatTicket.seatLabel !== 'string') {
-            console.error(`[validateSeatTicketStructure] Invalid seatLabel at index ${i}:`, seatTicket.seatLabel, typeof seatTicket.seatLabel);
             return false;
         }
 
         if (!seatTicket.ticketTypeId || typeof seatTicket.ticketTypeId !== 'string') {
-            console.error(`[validateSeatTicketStructure] Invalid ticketTypeId at index ${i}:`, seatTicket.ticketTypeId, typeof seatTicket.ticketTypeId);
             return false;
         }
 
         if (!seatTicket.ticketTypeName || typeof seatTicket.ticketTypeName !== 'string') {
-            console.error(`[validateSeatTicketStructure] Invalid ticketTypeName at index ${i}:`, seatTicket.ticketTypeName, typeof seatTicket.ticketTypeName);
             return false;
         }
 
-        if (typeof seatTicket.price !== 'number' || seatTicket.price <= 0) {
-            console.error(`[validateSeatTicketStructure] Invalid price at index ${i}:`, seatTicket.price, typeof seatTicket.price);
+        const hasPrice = seatTicket.price !== undefined && seatTicket.price !== null;
+        const numericPrice = Number(seatTicket.price);
+        if ((!hasPrice && !allowMissingPrice) || (hasPrice && (!Number.isFinite(numericPrice) || numericPrice <= 0))) {
             return false;
         }
 
         // Validate seat ID format
         const parsed = parseSeatId(seatTicket.seatId);
         if (!parsed) {
-            console.error(`[validateSeatTicketStructure] Invalid seatId format at index ${i}:`, seatTicket.seatId);
             return false;
         }
 
         // Optional fields validation (if present, must be correct type)
         if (seatTicket.basePrice !== undefined) {
-            if (typeof seatTicket.basePrice !== 'number' || seatTicket.basePrice <= 0) {
-                console.error(`[validateSeatTicketStructure] Invalid basePrice at index ${i}:`, seatTicket.basePrice, typeof seatTicket.basePrice);
+            if (!Number.isFinite(Number(seatTicket.basePrice)) || Number(seatTicket.basePrice) <= 0) {
                 return false;
             }
         }
 
         if (seatTicket.section !== undefined) {
             if (typeof seatTicket.section !== 'string') {
-                console.error(`[validateSeatTicketStructure] Invalid section at index ${i}:`, seatTicket.section, typeof seatTicket.section);
                 return false;
             }
         }
 
         if (seatTicket.row !== undefined) {
             if (typeof seatTicket.row !== 'string') {
-                console.error(`[validateSeatTicketStructure] Invalid row at index ${i}:`, seatTicket.row, typeof seatTicket.row);
                 return false;
             }
         }
