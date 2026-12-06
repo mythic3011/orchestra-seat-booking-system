@@ -48,6 +48,14 @@ function quoteICalParameter(value) {
     return `"${String(value).replace(/\^/g, "^^").replace(/\r\n|\r|\n/g, "^n").replace(/"/g, "^'")}"`;
 }
 
+function calendarDate(value, field) {
+    const date = new Date(value);
+    if (value === null || value === undefined || value === "" || !Number.isFinite(date.getTime())) {
+        throw new TypeError(`Calendar ${field} must be a valid date`);
+    }
+    return date;
+}
+
 /**
  * Generate iCalendar file content
  * @param {Object} event - Event details
@@ -79,10 +87,13 @@ export function generateICalendar(event) {
     };
 
     // Calculate end date using config default duration if not provided
-    const start = new Date(startDate);
-    const end = endDate
-        ? new Date(endDate)
+    const start = calendarDate(startDate, "startDate");
+    const end = endDate !== undefined && endDate !== null
+        ? calendarDate(endDate, "endDate")
         : new Date(start.getTime() + CALENDAR_CONFIG.defaultDuration * 60 * 60 * 1000);
+    if (!Number.isFinite(end.getTime()) || end <= start) {
+        throw new TypeError("Calendar endDate must be later than startDate");
+    }
 
     // Build event lines
     const lines = [
@@ -138,7 +149,7 @@ export function generateICalendar(event) {
     if (alarm) {
         lines.push(
             "BEGIN:VALARM",
-            `TRIGGER:${CALENDAR_CONFIG.getAlarmTrigger()}`,
+            `TRIGGER:${CALENDAR_CONFIG.getAlarmTrigger(alarmMinutes)}`,
             `ACTION:${CALENDAR_CONFIG.alarm.action}`,
             `DESCRIPTION:Reminder: ${escapeICalText(title)}`,
             "END:VALARM"

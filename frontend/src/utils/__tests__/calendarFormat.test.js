@@ -2,6 +2,7 @@
 import { Buffer } from "node:buffer";
 import { expect, test } from "vitest";
 import { generateICalendar } from "../calendar.js";
+import { CALENDAR_CONFIG } from "@config/config.js";
 
 const base = { title: "Concert", startDate: "2027-01-01T12:00:00Z" };
 const unfold = (content) => content.replace(/\r\n[ \t]/g, "");
@@ -43,4 +44,31 @@ test("the final content line ends in CRLF", () => {
 test("ASCII content unfolds to its original text", () => {
   const title = "A long concert title ".repeat(20);
   expect(unfold(generateICalendar({ ...base, title }))).toContain(`SUMMARY:${title}\r\n`);
+});
+
+test.each([0, 15, 60])("an explicit %s-minute reminder is used by the calendar and configuration owner", (alarmMinutes) => {
+  expect(generateICalendar({ ...base, alarmMinutes })).toContain(`TRIGGER:-PT${alarmMinutes}M\r\n`);
+  expect(CALENDAR_CONFIG.getAlarmTrigger(alarmMinutes)).toBe(`-PT${alarmMinutes}M`);
+});
+
+test.each([-1, 1.5, Infinity, NaN, "15", null, Number.MAX_SAFE_INTEGER + 1])("invalid reminder input %s fails explicitly", (alarmMinutes) => {
+  expect(() => generateICalendar({ ...base, alarmMinutes })).toThrow(/reminder/i);
+});
+
+test("disabled reminders do not emit alarms or evaluate unused reminder settings", () => {
+  expect(generateICalendar({ ...base, alarm: false, alarmMinutes: -1 })).not.toContain("VALARM");
+});
+
+test.each([base.startDate, "2026-01-01T12:00:00Z"])("end date %s must be later than start", (endDate) => {
+  expect(() => generateICalendar({ ...base, endDate })).toThrow(/endDate/);
+});
+
+test.each([null, "", undefined, "invalid"])("missing or invalid start date %s is rejected", (startDate) => {
+  expect(() => generateICalendar({ ...base, startDate })).toThrow();
+});
+
+test("default event duration stays under the configuration owner's control", () => {
+  const content = generateICalendar(base);
+  expect(content).toContain("DTSTART:20270101T120000Z\r\n");
+  expect(content).toContain("DTEND:20270101T140000Z\r\n");
 });
