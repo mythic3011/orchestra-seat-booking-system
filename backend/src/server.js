@@ -1,5 +1,7 @@
 import env from "./config/env.js";
 import app from "./app.js";
+import logger from "./config/logger.js";
+import { pruneSecurityState } from "./config/securityStore.js";
 import sequelize, { testConnection, syncDatabase } from "./config/database.js";
 import { autoSetupDatabase } from "./db/autoSetup.js";
 import EnvironmentValidator from "./config/EnvironmentValidator.js";
@@ -35,6 +37,16 @@ const startServer = async () => {
   try {
     await initializeDatabase({ env, testConnection, syncDatabase, autoSetupDatabase });
 
+    if (NODE_ENV === "production") {
+      await sequelize.query(`
+        SELECT 1 FROM app_sessions, app_rate_limits, admin_mfa, security_audit_events LIMIT 0
+      `);
+    }
+
+    const securityCleanup = NODE_ENV === "production" ? setInterval(() => {
+      pruneSecurityState().catch(() => logger.error("Could not prune expired security state"));
+    }, 60_000).unref() : null;
+
     const server = app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
       console.log(`Environment: ${NODE_ENV}`);
@@ -46,6 +58,7 @@ const startServer = async () => {
     const gracefulShutdown = async (signal) => {
       console.log(`${signal} received. Closing server gracefully...`);
 
+      clearInterval(securityCleanup);
       server.close(async () => {
         console.log("HTTP server closed");
 

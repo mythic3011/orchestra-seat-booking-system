@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 151 tests passed across 28 suites.
+- Latest isolated staged-source backend: 157 tests passed across 29 suites.
 - Latest isolated staged-source frontend: 68 tests passed across 15 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -87,7 +87,7 @@ rtk npm run build
 - The PostgreSQL inventory check passed against both the workspace and isolated staged-source exports, using ephemeral containers pinned to `postgres@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d`. It covers persisted summaries, independent showtimes, concurrent duplicate booking, booking/blocking races, legacy claims, broken seats, cancellation, safe rebuilds, showtime protection, venue propagation rollback, and three concurrent creation/layout rounds. All test containers were stopped and removed afterward.
 - One disposable-container attempt reached the temporary bootstrap server before PostgreSQL restarted its final listener. The harness was corrected to wait for TCP readiness; the subsequent full database check passed.
 - A separate isolated PostgreSQL seed run with `MOCK_DATA_MODE=minimal` passed after fixing the missing inserted-user IDs: 20 users, 8 venues, 12 performances, 7 ticket types, 84 bookings, and 40 broken venue seats. Every stored performance total/booked/available count matched a fresh runtime availability calculation.
-- These database checks create model tables with `sync`; they do not qualify the migration chain. The standalone destructive seed CLI, migrations, browser E2E, and deployment acceptance remain unverified.
+- The inventory and seed checks create model tables with `sync`. A later security-store check qualifies the full delivered migration chain on a fresh PostgreSQL database. Upgrade/rollback with representative existing data, the standalone destructive seed CLI, browser E2E, and deployment acceptance remain unverified.
 
 To repeat the destructive database check, supply connection variables for a
 **new disposable database** whose name starts with `orchestra_inventory_test_`:
@@ -158,3 +158,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - The profile form passes its current-password input. The controller already derives actor ID/role from the session; its regression test confirms body data cannot substitute an actor.
 - Seven backend and two frontend focused regressions pass. The isolated source passes 151 backend tests, 68 frontend tests, and the frontend build. A separate disposable PostgreSQL run proves rejected missing/wrong proof, a normal profile edit, successful login with the changed password, rejection of the old password, administrator self protection, and an authorized reset.
 - The change was separately re-read against the controller, route ownership guard, model hooks, and client call sites. Arbitrary account-field assignment, concurrent administrator membership changes, session revocation after password reset, and the pending deletion lifecycle remain separate review items. No full account-security closure is claimed.
+
+## Shared security-state foundation
+
+- Production sessions now use PostgreSQL rather than per-process memory. Session IDs are SHA-256 digests in storage. Destroyed-session tombstones prevent late set/touch calls from restoring a logged-out session during its lifetime. Existing memory sessions end when switching to the shared store.
+- Production rate limits share atomic counters; limiter subjects are HMAC digests under the shared session secret. Development keeps its existing bypass and nonproduction tests use the library's in-memory store.
+- A migration owns the session, rate-limit, MFA, and audit tables. Production startup checks those tables before listening. Expired session/rate rows are pruned in indexed batches of at most 5,000 each; the cleanup timer stops during shutdown.
+- Six unit cases verify database-error propagation and key privacy. The isolated delivered backend passes 157 tests in 29 suites. Focused lint passes.
+- The fresh-database PostgreSQL check runs the complete delivered migrations (rather than `sync`) and verifies cross-instance session reads, revocation before late writes/touches, unknown-session tombstones, expiry, 20 atomic shared counter increments, decrement/reset, and pruning. The disposable container is removed afterward.
+- Run migrations before production startup: `cd backend && rtk npm run db:migrate`. Every replica needs the same session secret. Missing tables stop startup. Full application/proxy/browser acceptance and the pending MFA feature remain separate gates.

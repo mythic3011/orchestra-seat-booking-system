@@ -1,6 +1,7 @@
 import session from "express-session";
 import createMemoryStore from "memorystore";
 import env from "./env.js";
+import { PostgresSessionStore, SESSION_LIFETIME } from "./securityStore.js";
 
 if (!env.SESSION_SECRET) {
   throw new Error(
@@ -18,13 +19,13 @@ export const sessionConfig = {
   secret: env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
-  store: new MemoryStore({
-    checkPeriod: 86400000,
-  }),
+  store: env.NODE_ENV === "production"
+    ? new PostgresSessionStore()
+    : new MemoryStore({ checkPeriod: SESSION_LIFETIME }),
   cookie: {
     secure: env.NODE_ENV === "production",
     httpOnly: true,
-    maxAge: 24 * 60 * 60 * 1000,
+    maxAge: SESSION_LIFETIME,
     sameSite: env.NODE_ENV === "production" ? "strict" : "lax",
   },
   name: "wom.sid",
