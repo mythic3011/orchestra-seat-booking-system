@@ -167,3 +167,16 @@ verification. The observed counts above describe the run, not preset compliance.
 - Six unit cases verify database-error propagation and key privacy. The isolated delivered backend passes 157 tests in 29 suites. Focused lint passes.
 - The fresh-database PostgreSQL check runs the complete delivered migrations (rather than `sync`) and verifies cross-instance session reads, revocation before late writes/touches, unknown-session tombstones, expiry, 20 atomic shared counter increments, decrement/reset, and pruning. The disposable container is removed afterward.
 - Run migrations before production startup: `cd backend && rtk npm run db:migrate`. Every replica needs the same session secret. Missing tables stop startup. Full application/proxy/browser acceptance and the pending MFA feature remain separate gates.
+
+## Optional authentication follow-up
+
+- Public routes using optional authentication now refresh an existing session's account role and status. Missing/inactive accounts lose their cached identity and privilege fields while retaining access to the public route. Anonymous requests do not query accounts.
+- Database failures propagate rather than being treated as an anonymous request. Request-local account caching is shared with stacked authorization middleware.
+- Four regressions cover stale identity removal, administrator demotion, anonymous requests, and database failures. Three fail against the previous implementation. The isolated delivered backend passes 161 tests in 29 suites; focused lint passes.
+
+## Pending MFA qualification
+
+- The uncommitted MFA feature passed fresh-migration PostgreSQL checks in staged and required modes: enrollment, challenge expiry, encrypted secrets, hashed recovery codes, concurrent TOTP/recovery reuse rejection, reset invalidation, required reenrollment, and inactive-account rejection.
+- Real HTTP routes with session cookies also passed pending-challenge authorization denial, no-store responses, malformed-code rejection, session-cookie rotation after verification, deferred last-login recording, and denial after reset. This harness uses a test HTTP server and memory session storage; production PostgreSQL session storage is separately qualified above.
+- Reproduce with `backend/scripts/check-admin-mfa.mjs` only against a disposable database whose name starts with `orchestra_inventory_test_`, with `NODE_ENV=test` and `ORCHESTRA_TEST_DATABASE_RESET` equal to that database name. The harness runs migrations into an empty database and requires session and MFA secrets supplied through the environment.
+- These checks do not deliver the MFA changes or qualify production proxy/browser behavior, operator deployment, existing-data upgrades, or audit retention. Related files remain unstaged for further review. The account-deletion lifecycle decision is still pending independently.

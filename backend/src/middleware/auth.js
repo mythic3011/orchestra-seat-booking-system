@@ -66,6 +66,21 @@ export const isOwnerOrAdminByParam = async (req, res, next) => {
   throw new ForbiddenError("You do not have permission to access this resource.");
 };
 
-export const optionalAuth = (req, res, next) => {
-  next();
+export const optionalAuth = async (req, res, next) => {
+  if (!req.session?.userId) {
+    return next();
+  }
+  try {
+    await getActiveSessionUser(req);
+  } catch (error) {
+    if (!(error instanceof UnauthorizedError)) {
+      throw error;
+    }
+    // Public handlers must not reuse privileges from a stale account session.
+    delete req.session.userId;
+    delete req.session.userRole;
+    delete req.session.userName;
+    delete req.session.mfaVersion;
+  }
+  return next();
 };

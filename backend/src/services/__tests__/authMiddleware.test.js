@@ -6,7 +6,7 @@ await jest.unstable_mockModule("#models/index.js", () => ({
   User: { findByPk: mockFindByPk },
 }));
 
-const { isAuthenticated, isAdmin, isOwnerOrAdminByParam } = await import("../../middleware/auth.js");
+const { isAuthenticated, isAdmin, isOwnerOrAdminByParam, optionalAuth } = await import("../../middleware/auth.js");
 const { USER_ROLES, USER_STATUSES } = await import("#config/constants.js");
 const { UnauthorizedError, ForbiddenError } = await import("#utils/errors.js");
 
@@ -63,6 +63,37 @@ describe("session authorization", () => {
     });
 
     await expect(isAuthenticated(req, {}, jest.fn())).rejects.toBeInstanceOf(UnauthorizedError);
+  });
+
+  it("allows public requests with a stale session", async () => {
+    mockFindByPk.mockResolvedValue(null);
+    const next = jest.fn();
+    const req = { session: { userId: "removed-user", userRole: "admin", userName: "Removed", mfaVersion: "old" } };
+    await optionalAuth(req, {}, next);
+    expect(req.session).toEqual({});
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it("refreshes public-request privileges after an administrator is demoted", async () => {
+    const req = { session: { userId: "user-1", userRole: USER_ROLES.ADMIN } };
+    mockFindByPk.mockResolvedValue({ id: "user-1", role: USER_ROLES.USER, status: USER_STATUSES.ACTIVE, name: "Ada" });
+    await optionalAuth(req, {}, jest.fn());
+    expect(req.session.userRole).toBe(USER_ROLES.USER);
+  });
+
+  it("does not query accounts for anonymous public requests", async () => {
+    const next = jest.fn();
+    await optionalAuth({}, {}, next);
+    expect(mockFindByPk).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it("propagates database failures during optional authentication", async () => {
+    const failure = new Error("Database unavailable");
+    mockFindByPk.mockRejectedValue(failure);
+    const next = jest.fn();
+    await expect(optionalAuth({ session: { userId: "user-1" } }, {}, next)).rejects.toBe(failure);
+    expect(next).not.toHaveBeenCalled();
   });
 
   it("checks ownership against the current account identity and role", async () => {
