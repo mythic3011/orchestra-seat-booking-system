@@ -1,5 +1,5 @@
 {
-  "head": "ffa4c07a4dbe3be52fe9ab89df3903f237eba2ab",
+  "head": "e479ea4468eeaafbcd555f7601b513944cd544d7",
   "sourceState": "working tree",
   "files": [
     {
@@ -1331,6 +1331,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "backend/src/utils/__tests__/seatMapCache.test.js",
+      "sha256": "d5fbb8d428fec1ebe1afefa65839504ec6b36eaa341f2849ec60586e0f0e906e",
+      "lines": 34,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "backend/src/utils/__tests__/seatMapConditions.test.js",
       "sha256": "4e0b8bc81aaf218e6b248fb94cab56926770428275209d4f51e2ccd47fdd10bc",
       "lines": 14,
@@ -1460,7 +1468,7 @@
     },
     {
       "path": "backend/src/utils/seatMapBuilder.js",
-      "sha256": "333beaa9d412f736a4d0314483852c4702571aac3308ac5965be30daec248f93",
+      "sha256": "847ba6f20a5cc51849df147f9b378e355028a9d975e4cf646107a5a55eedc4af",
       "lines": 251,
       "functionCount": 17,
       "maxBranchScore": 10,
@@ -3252,9 +3260,9 @@
     },
     {
       "path": "frontend/src/utils/booking/__tests__/heatMap.test.js",
-      "sha256": "f3ddba3c5a2c8bf1b3a9cbcefd4bc63603026aff33f678c6406880652d1633e5",
-      "lines": 18,
-      "functionCount": 2,
+      "sha256": "bedd85ca57e0037aa78c5435171b86790460f861230d94aea1c6684906e829ca",
+      "lines": 44,
+      "functionCount": 9,
       "maxBranchScore": 3,
       "maxLoopDepth": 0
     },
@@ -3284,10 +3292,10 @@
     },
     {
       "path": "frontend/src/utils/booking/heatMap.js",
-      "sha256": "4288774b9a69f40725a0619fa17aa7a34607600a93ecdb11358f05cb2a55d0be",
-      "lines": 417,
-      "functionCount": 28,
-      "maxBranchScore": 6,
+      "sha256": "31cd73dec498735cafc04f61fed6063b463968cfa77c309ab4234b35bfd8fdf7",
+      "lines": 368,
+      "functionCount": 23,
+      "maxBranchScore": 7,
       "maxLoopDepth": 2
     },
     {
