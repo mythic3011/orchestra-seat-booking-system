@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 187 tests passed across 34 suites.
+- Latest isolated staged-source backend: 219 tests passed across 37 suites.
 - Latest isolated staged-source frontend: 75 tests passed across 16 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -233,3 +233,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - All three mutation regressions fail against the baseline and pass with the scoped fix. The isolated backend passes 187 tests in 34 suites; focused lint passes. The full disposable PostgreSQL inventory/race/seat-move harness also passes against that isolated source.
 - Cloning adds O(S) copy work and memory for S seats. Existing pending prefix-position and suffix-ID caches remain unstaged; their mutation/invalidation and identity semantics require separate review. This commit changes cache ownership, not those algorithms.
 - Refreshed the structural snapshot after these changes: 477/477 files parse, 5,652 functions, 97 duplicate-body groups, and 41 control-flow candidates. The snapshot still includes pending working-tree source and establishes structural coverage only.
+
+## Request origin and proxy trust
+
+- CORS, the write guard, and Express proxy trust now consume one immutable configuration. Production requires explicit HTTPS browser origins. Origin configuration rejects wildcards, credentials, paths, queries, fragments, and control characters. `TRUST_PROXY` accepts comma-separated exact IPv4/IPv6 addresses; absent configuration trusts no proxy. Broad booleans, hop counts, names, CIDRs, and scoped IPv6 addresses fail startup.
+- Every API write requires a configured Origin, or a matching Referer when Origin is absent. Production writes also require HTTPS, as determined through the configured proxy peers. A hostile Origin cannot be overridden by Referer. Safe GET/HEAD/OPTIONS requests retain their existing behavior. Rate limiting and the origin guard run before request-body parsing and session creation.
+- Deployment: set `CORS_ORIGIN` to the actual HTTPS frontend origin(s), and `TRUST_PROXY` to the actual ingress peer IP(s) only when a reverse proxy is used. The trusted ingress must overwrite forwarded headers and direct untrusted access to that peer must be prevented. Do not substitute a client address or an arbitrary hop count. Requests from nonbrowser write clients must explicitly supply an approved Origin over HTTPS.
+- Thirty-two regressions cover configuration validation, unsafe methods, Origin/Referer precedence, untrusted forwarding, intermediate proxy boundaries, and secure session cookies. Three import the actual application with isolated route/store fixtures; all three fail against the previous app wiring. The isolated delivered backend passes 219 tests in 37 suites; focused lint passes.
+- These are HTTP integration checks with controlled proxy headers and a memory session fixture. PostgreSQL sessions are qualified separately above. Live ingress/TLS, browser acceptance, and operator deployment remain open; no production acceptance is claimed. GitHub has no open pull requests at this check.
