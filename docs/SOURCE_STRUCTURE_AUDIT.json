@@ -1,5 +1,5 @@
 {
-  "head": "ffa53e5327242a87a052aed5cd3d4975e2d02836",
+  "head": "1f3e391f3128c70fd244c036141fc7aa6f922e6c",
   "sourceState": "working tree",
   "files": [
     {
@@ -1908,10 +1908,10 @@
     },
     {
       "path": "frontend/src/components/BookingCard.js",
-      "sha256": "c2989904c3a34d0558f5652c8362415878342c67dad9622153295c065848c1ae",
-      "lines": 440,
+      "sha256": "51a2a7fc2a622cb91dbb97bd0e046a2e2dcc5610176263d631bf5b1ac6eb348e",
+      "lines": 437,
       "functionCount": 11,
-      "maxBranchScore": 23,
+      "maxBranchScore": 25,
       "maxLoopDepth": 0
     },
     {
@@ -2276,7 +2276,7 @@
     },
     {
       "path": "frontend/src/components/booking/BookingSummaryCard.js",
-      "sha256": "57e33c404e744bd242bffeb784258bb0afd3d65c4a5df77bd3b03a5021d0bf39",
+      "sha256": "fa22970cd37049ad3df28e70b7ce69e3c519625f4337011c0b8ff3d8a9c1b100",
       "lines": 86,
       "functionCount": 2,
       "maxBranchScore": 6,
@@ -3259,10 +3259,18 @@
       "maxLoopDepth": 1
     },
     {
+      "path": "frontend/src/utils/__tests__/bookingCards.test.js",
+      "sha256": "867683d7ba389aec817d8e5b40a1a40e878d84a4b7660012c7cfcba0f7a087e9",
+      "lines": 66,
+      "functionCount": 6,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "frontend/src/utils/__tests__/bookingRendering.test.js",
-      "sha256": "af084ef317b82460fa95f2a36e786f14162cd5c6ef17c0151ccb89230b7afd4a",
-      "lines": 27,
-      "functionCount": 2,
+      "sha256": "e61b3a53150f6216414ee5f950387f1a977776f42d664890e10c8eca54345a2b",
+      "lines": 72,
+      "functionCount": 5,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -3271,6 +3279,14 @@
       "sha256": "694bd95f4d4a39d347a42f6bdd66b0213efc0730e3b5d5f2b8b8c3b6b8155124",
       "lines": 28,
       "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/seatDetailsPricing.test.js",
+      "sha256": "09dce9f44cb8ef92ccffc221bfb436ce994a85915884fa25ee27bbdd4a16382f",
+      "lines": 52,
+      "functionCount": 8,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -3708,8 +3724,8 @@
     },
     {
       "path": "frontend/src/utils/seatStatusCalculator.js",
-      "sha256": "80d003ddaae449eb99c46981d89a20f302c09dd48577dc6d0947815bbb505bfc",
-      "lines": 318,
+      "sha256": "169682c6cdb353684577f6270d7159bf99de207e18a9cd7084c9af5534046240",
+      "lines": 331,
       "functionCount": 15,
       "maxBranchScore": 25,
       "maxLoopDepth": 2
@@ -3828,8 +3844,8 @@
     },
     {
       "path": "frontend/src/utils/ui/seatMapTooltip.js",
-      "sha256": "a4d2ab198bd54ced6fc2dfb1ae4d70827afa8288dc2de0f91a34ab95559b99ed",
-      "lines": 252,
+      "sha256": "44243eeef9954257e1358b069329d223940467f2691832d03f7c8df6e05d8c37",
+      "lines": 253,
       "functionCount": 14,
       "maxBranchScore": 22,
       "maxLoopDepth": 0
@@ -4964,18 +4980,6 @@
     ],
     [
       {
-        "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
-        "name": "<anonymous>",
-        "line": 301
-      },
-      {
-        "path": "frontend/src/utils/seatStatusCalculator.js",
-        "name": "<anonymous>",
-        "line": 294
-      }
-    ],
-    [
-      {
         "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
         "name": "<anonymous>",
         "line": 497
@@ -5203,6 +5207,16 @@
       "bodyHash": "2586ae2d44cc5e32239110e02b72418b2cd42035f721d76243fc687d4c3ae33f"
     },
     {
+      "path": "frontend/src/components/BookingCard.js",
+      "name": "renderGrid",
+      "line": 90,
+      "lines": 167,
+      "branches": 25,
+      "nodes": 422,
+      "maxLoopDepth": 0,
+      "bodyHash": "0997d368c3260bfb0d6ab8530959761e38bd5d4f6ff68a4eb6c67087ea4dc5f3"
+    },
+    {
       "path": "frontend/src/services/storageService.js",
       "name": "set",
       "line": 204,
@@ -5263,16 +5277,6 @@
       "bodyHash": "917ab0d1768460a6bc65835f6d43fca8bfcadadc2eb37cb93f80c38437f1f5eb"
     },
     {
-      "path": "frontend/src/components/BookingCard.js",
-      "name": "renderGrid",
-      "line": 91,
-      "lines": 167,
-      "branches": 23,
-      "nodes": 401,
-      "maxLoopDepth": 0,
-      "bodyHash": "f9dddc755583704cd5b3d258a9ee11e5333d91ebc958d8e79b33a17884cc94ac"
-    },
-    {
       "path": "backend/src/db/data/bookings.js",
       "name": "selectSeatsForBooking",
       "line": 226,
@@ -5325,7 +5329,7 @@
     {
       "path": "frontend/src/utils/ui/seatMapTooltip.js",
       "name": "<anonymous>",
-      "line": 60,
+      "line": 61,
       "lines": 42,
       "branches": 22,
       "nodes": 224,
