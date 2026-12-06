@@ -1,3 +1,4 @@
+import { buildSeatStatusMap, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
 import page from "page";
 import { bookingService } from "@services/bookingService.js";
 import { performanceAPI } from "@services/index.js";
@@ -275,10 +276,9 @@ export const showtimeBookingMethods = {
       if (!showtime) {return;}
 
       const totalSeats = showtime.totalSeats ?? this._currentPerformance?.capacityPerShowtime ?? this.calculateTotalSeatsFromSeatMap() ?? 0;
-      const bookedSeats = this.calculateBookedSeatsForShowtime(showtimeId);
-      const blockedSeats = this.calculateBlockedSeatsForShowtime(showtimeId);
-      const availableSeats = Math.max(0, totalSeats - bookedSeats - blockedSeats);
-      const occupancyPercentage = totalSeats > 0 ? Math.round(((bookedSeats + blockedSeats) / totalSeats) * 100) : 0;
+      const { bookedSeats, availableSeats, occupancyPercentage } = calculateBookingStatistics(
+        buildSeatStatusMap(this._bookingsData, this._currentPerformance?.seatMap, showtimeId), totalSeats,
+      );
 
       const statsContainer = item.querySelector(".grid.grid-cols-2");
       if (statsContainer) {
@@ -312,6 +312,8 @@ export const showtimeBookingMethods = {
     }
 
     const seatMap = performance.seatMap;
+    if (Number.isSafeInteger(seatMap.total) && seatMap.total >= 0) {return seatMap.total;}
+    if (seatMap.indexMap) {return Object.keys(seatMap.indexMap).length;}
 
     if (seatMap.sections && Array.isArray(seatMap.sections)) {
       let total = 0;
@@ -328,41 +330,9 @@ export const showtimeBookingMethods = {
     return rows * seatsPerRow;
   },
 
-  calculateBookedSeatsForShowtime(showtimeId) {
-    if (!this._bookingsData || !Array.isArray(this._bookingsData)) {
-      return 0;
-    }
 
-    const showtimeBookings = this._bookingsData.filter(booking => {
-      const bookingShowtimeId = booking.showtimeId || booking.showtime?.id;
-      return String(bookingShowtimeId) === String(showtimeId);
-    });
 
-    let bookedCount = 0;
-    showtimeBookings.forEach(booking => {
-      if (booking.seatTickets && Array.isArray(booking.seatTickets)) {
-        bookedCount += booking.seatTickets.length;
-      }
-    });
 
-    return bookedCount;
-  },
-
-  calculateBlockedSeatsForShowtime(showtimeId) {
-    const performance = this._currentPerformance;
-    if (!performance?.seatMap?.blockedSeats || !showtimeId) {
-      return 0;
-    }
-
-    const blockedSeatsMap = performance.seatMap.blockedSeats;
-    const blockedSeatsForShowtime = blockedSeatsMap[showtimeId];
-
-    if (!blockedSeatsForShowtime || !Array.isArray(blockedSeatsForShowtime)) {
-      return 0;
-    }
-
-    return blockedSeatsForShowtime.length;
-  },
 
   async loadBookingData(retryCount = 0, maxRetries = 3) {
     if (this._bookingsLoading) {

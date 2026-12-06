@@ -14,6 +14,7 @@ import dayjs from "dayjs";
 
 import { bookingAPI, handleApiError } from "./apiClient.js";
 import { ResponseExtractor } from "./responseExtractor.js";
+import { bookingMatchesShowtime } from "@utils/bookingInventory.js";
 
 /**
  * @description Booking service for managing booking data
@@ -427,10 +428,6 @@ export const bookingService = {
    */
   async fetchBookingsByShowtime(performanceId, showtimeId, options = {}) {
     const bookings = await this.fetchBookingsByPerformance(performanceId, options);
-    return bookings.filter((booking) => {
-      const assignedShowtime = booking.showtimeId ?? booking.showtime?.id;
-      return assignedShowtime === undefined || assignedShowtime === null || assignedShowtime === "" ||
-        String(assignedShowtime) === String(showtimeId);
-    });
+    return bookings.filter((booking) => bookingMatchesShowtime(booking, showtimeId));
   },
 };

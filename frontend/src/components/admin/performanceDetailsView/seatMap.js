@@ -1,5 +1,5 @@
 import { SeatMap } from "../../SeatMap.js";
-import { buildSeatStatusMap, getSeatColor } from "@utils/seatStatusCalculator.js";
+import { buildSeatStatusMap, getSeatColor, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
 import { generateFullId } from "@utils/seatIdHelper.js";
 
 export const detailsSeatMapMethods = {
@@ -20,7 +20,7 @@ export const detailsSeatMapMethods = {
     const seatMap = performance.seatMap;
 
     // Build seat status map from bookings
-    this._seatStatusMap = buildSeatStatusMap(bookings, seatMap);
+    this._seatStatusMap = buildSeatStatusMap(bookings, seatMap, showtimeId);
     this._selectedShowtimeId = showtimeId;
 
     // Check if using sections layout or simple layout
@@ -69,7 +69,7 @@ export const detailsSeatMapMethods = {
         const seatId = `${rowLetter}${seatNumber}`; // e.g., "A1", "A2", "B1"
 
         // Check if this seat has a booking
-        const seatStatus = this._seatStatusMap.get(seatId);
+        const seatStatus = this._seatStatusMap.get(seatId.toLowerCase());
 
         if (seatStatus) {
           seatDetails[seatId] = {
@@ -100,13 +100,8 @@ export const detailsSeatMapMethods = {
     const legend = this.renderSeatMapLegend();
 
     // Calculate statistics
-    const bookedCount = Array.from(this._seatStatusMap.values()).filter(
-      s => s.status === "booked" || s.status === "reserved"
-    ).length;
-    const availableCount = totalSeats - bookedCount;
-    const occupancyPercentage = totalSeats > 0
-      ? Math.round((bookedCount / totalSeats) * 100)
-      : 0;
+    const { bookedSeats: bookedCount, availableSeats: availableCount, occupancyPercentage } =
+      calculateBookingStatistics(this._seatStatusMap, totalSeats);
 
     return `
       <div class="seat-map-viewer">
@@ -168,7 +163,7 @@ export const detailsSeatMapMethods = {
             const fullId = generateFullId(sectionName, rowLabel, seatNumber);
 
             // Check both formats for booking status
-            const seatStatus = this._seatStatusMap.get(fullId) || this._seatStatusMap.get(seatId);
+            const seatStatus = this._seatStatusMap.get(fullId) || this._seatStatusMap.get(seatId.toLowerCase());
 
             if (seatStatus) {
               seatDetails[fullId] = {
@@ -201,13 +196,8 @@ export const detailsSeatMapMethods = {
     });
 
     // Calculate statistics
-    const bookedCount = Array.from(this._seatStatusMap.values()).filter(
-      s => s.status === "booked" || s.status === "reserved"
-    ).length;
-    const availableCount = totalSeats - bookedCount;
-    const occupancyPercentage = totalSeats > 0
-      ? Math.round((bookedCount / totalSeats) * 100)
-      : 0;
+    const { bookedSeats: bookedCount, availableSeats: availableCount, occupancyPercentage } =
+      calculateBookingStatistics(this._seatStatusMap, totalSeats);
 
     // Create legend
     const legend = this.renderSeatMapLegend();

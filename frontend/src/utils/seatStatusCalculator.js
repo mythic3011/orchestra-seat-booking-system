@@ -6,6 +6,7 @@
  */
 
 import { getSeatStatusColor } from "./colors.js";
+import { bookingMatchesShowtime } from "./bookingInventory.js";
 
 /**
  * Build seat status map from bookings and blocked seats
@@ -18,95 +19,52 @@ import { getSeatStatusColor } from "./colors.js";
  */
 export function buildSeatStatusMap(bookings, seatMap, showtimeId = null) {
   const statusMap = new Map();
+  const normalizeSeatId = (id) => typeof id === "string" ? id.trim().toLowerCase() : "";
 
-  // Return empty map if no valid inputs
-  if (!bookings || !Array.isArray(bookings)) {
-    return statusMap;
-  }
-
-  // Pre-allocate map size hint for better performance with large datasets
-  // Estimate: average 2-4 seats per booking
-  const estimatedSize = bookings.length * 3;
-
-  // Filter out cancelled bookings upfront to avoid processing them
-  const activeBookings = bookings.filter(booking => booking.status !== "cancelled");
-
-  // Process each booking
-  for (let i = 0; i < activeBookings.length; i++) {
-    const booking = activeBookings[i];
-    const seatTickets = booking.seatTickets;
-
-    // Skip if no seat tickets
-    if (!seatTickets || !Array.isArray(seatTickets) || seatTickets.length === 0) {
-      continue;
-    }
-
-    // Determine status once per booking (not per seat)
-    let status = "booked";
-    if (booking.status === "pending") {
-      status = "reserved";
-    } else if (booking.status === "confirmed" || booking.status === "completed") {
-      status = "booked";
-    }
-
-    // Pre-create booking info object once per booking (not per seat)
+  for (const booking of Array.isArray(bookings) ? bookings : []) {
+    if (!booking || !["pending", "confirmed"].includes(booking.status) ||
+        !bookingMatchesShowtime(booking, showtimeId)) {continue;}
+    const status = booking.status === "pending" ? "reserved" : "booked";
     const bookingInfo = {
+      id: booking.id,
       bookingReference: booking.bookingReference,
       userName: booking.userName,
       userEmail: booking.userEmail,
       status: booking.status,
       bookingDate: booking.bookingDate || booking.createdAt,
     };
-
-    // Process seat tickets with optimized loop
-    for (let j = 0; j < seatTickets.length; j++) {
-      const seatTicket = seatTickets[j];
-      const seatId = seatTicket.seatId;
-
-      // Skip invalid seat IDs
-      if (!seatId) {
-        continue;
-      }
-
-      // Store seat status with booking and ticket information
-      // Use object literal for better V8 optimization
+    // New ticket data replaces the legacy representation of the same seat.
+    const entries = [
+      ...(Array.isArray(booking.seats) ? booking.seats : []),
+      ...(Array.isArray(booking.seatTickets) ? booking.seatTickets : []),
+    ];
+    for (const entry of entries) {
+      const seatId = normalizeSeatId(typeof entry === "string" ? entry : entry?.fullId || entry?.seatId || entry?.id);
+      if (!seatId) {continue;}
       statusMap.set(seatId, {
         status,
         booking: bookingInfo,
-        seatTicket: {
-          seatId: seatTicket.seatId,
-          seatLabel: seatTicket.seatLabel,
-          ticketTypeId: seatTicket.ticketTypeId,
-          ticketTypeName: seatTicket.ticketTypeName,
-          price: seatTicket.price,
-          basePrice: seatTicket.basePrice,
-          section: seatTicket.section,
-          row: seatTicket.row,
-        },
+        seatTicket: typeof entry === "object" ? { ...entry, seatId } : { seatId },
       });
     }
   }
 
-  // Add blocked seats from seatMap
-  if (seatMap && seatMap.blockedSeats && showtimeId) {
-    const blockedSeatsForShowtime = seatMap.blockedSeats[showtimeId];
-
-    if (blockedSeatsForShowtime && Array.isArray(blockedSeatsForShowtime)) {
-      for (let i = 0; i < blockedSeatsForShowtime.length; i++) {
-        const seatId = blockedSeatsForShowtime[i];
-
-        // Only mark as blocked if not already booked/reserved
-        if (!statusMap.has(seatId)) {
-          statusMap.set(seatId, {
-            status: "blocked",
-            booking: null,
-            seatTicket: null,
-          });
-        }
-      }
+  const markBlocked = (id) => {
+    const seatId = normalizeSeatId(id);
+    if (seatId && !statusMap.has(seatId)) {
+      statusMap.set(seatId, { status: "blocked", booking: null, seatTicket: null });
     }
+  };
+  for (const [id, seat] of Object.entries(seatMap?.indexMap || {})) {
+    if (seat.unavailable) {markBlocked(id);}
   }
-
+  const blocked = seatMap?.blockedSeats || {};
+  const groups = showtimeId === null || showtimeId === undefined
+    ? Object.values(blocked)
+    : [blocked[""], blocked[String(showtimeId)]];
+  for (const seats of groups) {
+    for (const id of Array.isArray(seats) ? seats : []) {markBlocked(id);}
+  }
   return statusMap;
 }
 
@@ -232,7 +190,7 @@ export function getSeatStatus(statusMap, seatId) {
     return null;
   }
 
-  return statusMap.get(seatId) || null;
+  return statusMap.get(String(seatId).trim().toLowerCase()) || null;
 }
 
 /**

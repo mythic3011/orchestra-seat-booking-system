@@ -1,3 +1,4 @@
+import { buildSeatStatusMap, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
 import dayjs from "dayjs";
 import { getPerformanceImageUrl, getImageFallbackSvg } from "@utils/imageUtils.js";
 import { escapeHtml } from "@utils/utils.js";
@@ -520,16 +521,19 @@ export const renderChromeMethods = {
 
         <div id="showtimes-list" role="list" class="grid grid-cols-1 gap-3" aria-label="Available showtimes">
           ${showtimes.map((st, index) => {
-            const showtimeId = st.id || st.showtimeId || `showtime-${index}`;
+            const showtimeId = st.id ?? st.showtimeId ?? `showtime-${index}`;
             const date = dayjs(st.dateTime || st.datetime).format("MMM D, YYYY");
             const time = dayjs(st.dateTime || st.datetime).format("h:mm A");
             const dayOfWeek = dayjs(st.dateTime || st.datetime).format("dddd");
 
             const totalSeats = st.totalSeats ?? this._currentPerformance?.capacityPerShowtime ?? this.calculateTotalSeatsFromSeatMap() ?? 0;
-            const bookedSeats = this._bookingsLoaded ? this.calculateBookedSeatsForShowtime(showtimeId) : null;
-            const blockedSeats = this.calculateBlockedSeatsForShowtime(showtimeId);
-            const availableSeats = bookedSeats !== null ? Math.max(0, totalSeats - bookedSeats - blockedSeats) : st.availableSeats ?? totalSeats;
-            const occupancyPercentage = bookedSeats !== null && totalSeats > 0 ? Math.round(((bookedSeats + blockedSeats) / totalSeats) * 100) : 0;
+            const stats = this._bookingsLoaded ? calculateBookingStatistics(
+              buildSeatStatusMap(this._bookingsData, this._currentPerformance?.seatMap, showtimeId), totalSeats,
+            ) : null;
+            const bookedSeats = stats?.bookedSeats ?? st.bookedSeats ?? 0;
+            const availableSeats = stats?.availableSeats ?? st.availableSeats ?? totalSeats;
+            const occupancyPercentage = stats?.occupancyPercentage ?? (totalSeats > 0
+              ? Math.round(((totalSeats - availableSeats) / totalSeats) * 100) : 0);
 
             const isSelected = this._selectedShowtimeId === showtimeId;
             const selectedClass = isSelected
@@ -582,7 +586,7 @@ export const renderChromeMethods = {
                     <i class="fas fa-chair text-gray-500"></i>
                     <div>
                       <div class="text-gray-500 text-xs">Total</div>
-                      <div class="font-bold text-gray-900">${totalSeats > 0 ? totalSeats : "–"}</div>
+                      <div class="font-bold text-gray-900">${totalSeats}</div>
                     </div>
                   </div>
                   <div class="flex items-center gap-2 px-3 py-2 bg-green-50 rounded-lg">

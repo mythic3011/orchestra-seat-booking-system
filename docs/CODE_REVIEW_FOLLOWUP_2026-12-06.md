@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 139 tests passed across 25 suites.
-- Latest isolated staged-source frontend: 60 tests passed across 12 suites; production build passed.
+- Latest isolated staged-source frontend: 66 tests passed across 14 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
@@ -114,9 +114,7 @@ Their ownership, dependencies, migrations, and runtime behavior need separate
 review before delivery. Full consolidation of the duplicate seed entrypoints
 and a repository-wide remediation claim remain open.
 
-Administrative UI code that
-recalculates occupancy locally also needs alignment with legacy claims and
-permanent blocks. These are tracked follow-ups, not completed remediation.
+Administrative UI booking-based maps now align legacy claims and permanent/global blocks. Table-only occupancy rows are not included in the booking-list response, so a separate authoritative availability refresh is still needed for that exceptional state. Browser acceptance remains open.
 
 The seed run also confirmed that `minimal` mode does not constrain all fixture
 collections to the advertised preset volumes. The shared seed entrypoints still
@@ -135,3 +133,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Seat management and performance polling now call the implemented booking fetch methods. Showtime fetching reuses the supported performance query rather than sending the rejected comma-separated status filter. It keeps active legacy bookings without a showtime assignment.
 - Availability fetch failures and malformed responses propagate to the caller. Seat management keeps actions hidden and displays a retry message instead of rendering an empty, available hall.
 - Seven service/page regressions pass, including numeric zero showtime IDs, retries, client rejection, malformed data, and failed-load rendering. The full isolated frontend suite and build pass. Focused lint has existing console/unused warnings; no new lint errors remain.
+
+## Seat display inventory follow-up
+
+- Both administrative performance detail views and seat management apply permanent map exclusions, global blocks, and showtime blocks. Pending/confirmed bookings consume seats; completed/cancelled bookings do not. Legacy unassigned bookings appear at every showtime.
+- Legacy seats and seat-ticket arrays are unioned by normalized ID. Booked/blocked overlap is counted once, with booking details retained. Removed duplicate booked/blocked counting methods and the unused allocation hint.
+- Showtime cards retain physical capacity and use server inventory before detailed bookings load. They derive one status map per card refresh afterward. Zero showtime IDs and physical map totals are preserved.
+- Six additional utility/DOM regressions pass. The isolated delivered frontend passes 66 tests in 14 suites and a production build. Lint on the changed display modules passes with existing warnings.
+- Building one showtime status map is O(B + C + S + K), with B bookings, C booking seat entries, S physical seats and K block entries. Rendering T showtime cards still repeats that work T times; this pass removes duplicate counting passes but does not claim all-showtime batching.
+- The backend remains the authority for table-only claims and admission. These browser utilities consume booking rows and map blocks; they cannot reconstruct a claim whose booking row is absent.

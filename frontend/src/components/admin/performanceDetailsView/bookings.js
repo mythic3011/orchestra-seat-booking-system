@@ -1,3 +1,4 @@
+import { buildSeatStatusMap, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
 import dayjs from "dayjs";
 import { bookingService } from "@services/bookingService.js";
 
@@ -23,7 +24,7 @@ export const detailsBookingMethods = {
         </h3>
         <div class="space-y-2">
           ${showtimes.map((st, index) => {
-            const showtimeId = st.id || st.showtimeId || `showtime-${index}`;
+            const showtimeId = st.id ?? st.showtimeId ?? `showtime-${index}`;
             const date = dayjs(st.dateTime || st.datetime).format("MMM D, YYYY");
             const time = dayjs(st.dateTime || st.datetime).format("h:mm A");
 
@@ -31,10 +32,9 @@ export const detailsBookingMethods = {
             const totalSeats = this.calculateTotalSeatsFromSeatMap();
 
             // Calculate booked seats from booking data for this showtime
-            const bookedSeats = this.calculateBookedSeatsForShowtime(showtimeId);
-            const blockedSeats = this.calculateBlockedSeatsForShowtime(showtimeId);
-            const availableSeats = Math.max(0, totalSeats - bookedSeats - blockedSeats);
-            const occupancyPercentage = totalSeats > 0 ? Math.round(((bookedSeats + blockedSeats) / totalSeats) * 100) : 0;
+            const { bookedSeats, availableSeats, occupancyPercentage } = calculateBookingStatistics(
+              buildSeatStatusMap(this._bookingsData, this._currentPerformance?.seatMap, showtimeId), totalSeats,
+            );
 
             const isSelected = this._selectedShowtimeId === showtimeId;
             const selectedClass = isSelected ? "border-indigo-500 bg-indigo-50" : "border-gray-200 hover:border-indigo-300";
@@ -87,6 +87,8 @@ export const detailsBookingMethods = {
     }
 
     const seatMap = performance.seatMap;
+    if (Number.isSafeInteger(seatMap.total) && seatMap.total >= 0) {return seatMap.total;}
+    if (seatMap.indexMap) {return Object.keys(seatMap.indexMap).length;}
 
     // Check if using sections layout
     if (seatMap.sections && Array.isArray(seatMap.sections)) {
@@ -105,36 +107,9 @@ export const detailsBookingMethods = {
     return rows * seatsPerRow;
   },
 
-  calculateBookedSeatsForShowtime(showtimeId) {
-    if (!this._bookingsData || !Array.isArray(this._bookingsData)) {
-      return 0;
-    }
 
-    // Filter bookings for this showtime
-    const showtimeBookings = this._bookingsData.filter(booking => {
-      const bookingShowtimeId = booking.showtimeId || booking.showtime?.id;
-      return String(bookingShowtimeId) === String(showtimeId);
-    });
 
-    // Count total booked seats
-    let bookedCount = 0;
-    showtimeBookings.forEach(booking => {
-      if (booking.seatTickets && Array.isArray(booking.seatTickets)) {
-        bookedCount += booking.seatTickets.length;
-      }
-    });
 
-    return bookedCount;
-  },
-
-  calculateBlockedSeatsForShowtime(showtimeId) {
-    if (!this._currentPerformance?.seatMap?.blockedSeats) {
-      return 0;
-    }
-
-    const blockedSeats = this._currentPerformance.seatMap.blockedSeats[showtimeId];
-    return Array.isArray(blockedSeats) ? blockedSeats.length : 0;
-  },
 
   async loadBookingData() {
     if (this._bookingsLoading) {
@@ -273,14 +248,7 @@ export const detailsBookingMethods = {
       `;
     }
 
-    // Filter bookings for the selected showtime
-    const showtimeBookings = this._bookingsData.filter(booking => {
-      const bookingShowtimeId = booking.showtimeId || booking.showtime?.id;
-      return String(bookingShowtimeId) === String(showtimeId);
-    });
-
-    // Render the seat map viewer with filtered bookings
-    return this.renderSeatMapViewer(showtimeId, showtimeBookings);
+    return this.renderSeatMapViewer(showtimeId, this._bookingsData);
   },
 
   attachShowtimeHandlers(container) {

@@ -347,7 +347,7 @@ export const seatDataMethods = {
       this.seatStatusMap = new Map();
       this.bookingsLoaded = false;
       this.bookingsLoading = false;
-      $("#seatMapContainer").html(`<p class="text-red-700 p-6">Failed to load booking data. Select the showtime again to retry.</p>`);
+      $("#seatMapContainer").html("<p class=\"text-red-700 p-6\">Failed to load booking data. Select the showtime again to retry.</p>");
       notify.error("Failed to load booking data");
       return false;
     }

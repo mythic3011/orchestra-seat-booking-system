@@ -82,14 +82,10 @@ export const seatMapMethods = {
       return;
     }
 
-    const showtimeBookings = this._bookingsData.filter(booking => {
-      const bookingShowtimeId = booking.showtimeId || booking.showtime?.id;
-      return String(bookingShowtimeId) === String(showtimeId);
-    });
 
     const contentContainer = document.getElementById("seat-map-content");
     if (contentContainer) {
-      contentContainer.innerHTML = this.renderSeatMapViewerContent(showtimeId, showtimeBookings);
+      contentContainer.innerHTML = this.renderSeatMapViewerContent(showtimeId, this._bookingsData);
 
       setTimeout(() => {
         const container = document.querySelector(".seat-map-container");
@@ -207,7 +203,7 @@ export const seatMapMethods = {
         const seatNumber = seat + 1;
         const seatId = `${rowLetter}${seatNumber}`;
 
-        const seatStatus = this._seatStatusMap.get(seatId);
+        const seatStatus = this._seatStatusMap.get(seatId.toLowerCase());
 
         if (seatStatus) {
           const isBlocked = seatStatus.status === "blocked";
@@ -926,10 +922,7 @@ export const seatMapMethods = {
         if (hasChanges) {
           this._bookingsData = bookings;
           this._seatStatusMap = buildSeatStatusMap(
-            bookings.filter(b => {
-              const bookingShowtimeId = b.showtimeId || b.showtime?.id;
-              return String(bookingShowtimeId) === String(this._selectedShowtimeId);
-            }),
+            bookings,
             this._currentPerformance.seatMap,
             this._selectedShowtimeId
           );
