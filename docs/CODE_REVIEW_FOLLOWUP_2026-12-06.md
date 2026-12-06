@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 136 tests passed across 24 suites; production build passed.
+- Latest isolated staged-source frontend: 168 tests passed across 27 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -326,6 +326,31 @@ verification. The observed counts above describe the run, not preset compliance.
 
 - Invoice payment labels previously depended on booking status, so a confirmed booking with pending, failed, or refunded payment was printed as paid. A cancelled booking retaining a paid payment record was printed as pending. The invoice now uses `paymentStatus` through the existing frontend payment-status owner. Missing status is explicitly unknown; a missing method no longer invents a credit-card payment.
 - Eight added checks cover independent booking/payment combinations and the absent-method case. Six fail against the previous implementation. The isolated frontend passes 136 tests in 24 suites, including actual PDF generation, and its production build. Focused lint passes without warnings for this slice. No backend source changed in these three delivery slices; the previous isolated backend result remains 234 tests in 38 suites.
-- Remaining export review: QR generation currently converts errors into an empty image value; its failure propagation still needs qualification. The client-generated verification code is a deterministic noncryptographic display value, and no server-side verifier was found in the source search; PDF generation does not establish entry authenticity. No authentication protocol was introduced by these fixes.
+- The QR failure-propagation issue found here is addressed below. The client-generated verification code is a deterministic noncryptographic display value, and no server-side verifier was found in the source search; PDF generation does not establish entry authenticity. No authentication protocol was introduced by these fixes.
 - The bulk `downloadTickets` helper still performs O(B(P + C)) performance/customer joins for B bookings, P performances and C customers, plus PDF generation and an explicit 500 ms delay per booking. No active caller was found beyond the legacy utility re-export. This is an inactive-path optimization candidate, not a measured user-facing bottleneck or a reason to change download timing silently.
 - Refreshed structural snapshot: 491/491 files parse, 5,809 functions, 96 duplicate-body groups, and 41 complexity candidates. All source hashes match. Pending working-tree source remains included; complete semantic review, browser acceptance, pending reset/deletion policy decisions, and deployment qualification remain open.
+
+## QR failure propagation
+
+- QR encoding exceptions were logged and converted to an empty image value. Ticket download, print, and open could then proceed with an unusable definition instead of exposing the encoding failure to their existing caller error handlers. The encoder now propagates rejection before loading PDFMake or starting output.
+- Four regressions fail against the old implementation: a real oversized QR payload and controlled encoder failures through all three output methods. The isolated frontend passes 140 tests in 24 suites and its production build. Focused lint has no errors and one existing unused verification-code parameter warning. The real PDF controls continue to pass.
+
+## Booking action context and showtime identity
+
+- Booking cards, four document actions, and the bulk ticket helper ignored numeric showtime ID zero. `findBookingShowtime` now owns display/export lookup beside the existing inventory matching policy. Both use one assigned-ID accessor; unassigned legacy records still claim inventory broadly but do not select an arbitrary display showtime.
+- A page context method replaces five repeated booking/performance/showtime lookup blocks used by the modal and document actions. Action lookup remains O(B + P + T) for B loaded bookings, P performances and T showtimes; this removes duplicated control flow without claiming an asymptotic improvement. The list retains its existing performance index.
+- Nineteen added checks cover numeric/string identity, unassigned legacy records, unknown booking actions, controlled generator failures, and bulk output. Six fail against the old implementation. The isolated frontend passes 159 tests in 25 suites and its production build; focused lint has no errors and seven existing warnings. Bulk output timing and its previously documented joins are unchanged.
+
+## Cancellation display consistency
+
+- The cancellation confirmation inserted a caller-provided booking ID into HTML. It now uses the shared HTML escaping helper. A successful cancellation also refreshes confirmed/upcoming counts and total spent, which previously remained stale while the list changed.
+- Refresh and cancellation share one statistics update method targeting a semantic container ID instead of CSS layout classes. Four regressions cover successful changes, literal confirmation text, declined confirmation and API rejection; the first two fail against the previous code. Failed or declined cancellation preserves booking state and statistics.
+- The isolated frontend passes 163 tests in 26 suites and its production build. Focused lint has no errors and six existing console warnings. This qualifies controlled API/UI outcomes, not a live browser/server cancellation flow.
+
+## Upcoming booking showtime dates
+
+- Upcoming statistics used the performance's base date even when the booking selected a different showtime. They now resolve the assigned showtime before evaluating its date, using one captured current time for the calculation. Existing legacy base-date and cancelled-booking behavior is preserved.
+- Five fixed-clock checks cover past/future base dates against past/future assigned showtimes, unassigned legacy bookings and cancellation. The two mismatched-date cases fail before the fix. The isolated frontend passes 168 tests in 27 suites and its production build; focused lint has no errors and six existing console warnings.
+- Showtimes are still scanned per booking, so date/statistics and list joins can require O(BT) work in addition to the performance index. This remains a potential batching refinement, not a measured browser bottleneck. No unbounded cross-render cache was introduced.
+- Latest structural evidence parses 494/494 files with 5,848 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending source is included; the all-code semantic review remains incomplete. Backend qualification remains at the previously recorded 234 tests in 38 suites because these slices change frontend source only.
+- The next direct-source review target is `utils/calendar.js`: it has its own seat-label conversion, repeated download setup, a character-based line-folding loop, and an `alarmMinutes` argument that is not used in the trigger. These are investigation leads; interoperability and failure behavior still require reproduction and specification checks.

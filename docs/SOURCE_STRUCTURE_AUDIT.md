@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `847ec82f4c47343ac56800f50d93c684d611e799`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `a7ab57a47cfc3fbd9b223d6319df2b7baebd4111`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 491/491 JavaScript/JSX/CJS/MJS files; 5809 functions; 96 duplicate-body groups above the size threshold.
+Parsed 494/494 JavaScript/JSX/CJS/MJS files; 5848 functions; 96 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -36,8 +36,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | frontend/src/components/venueLayout/preview.js:71 | updatePreview | 23 | 2 |
 | backend/src/db/data/bookings.js:226 | selectSeatsForBooking | 23 | 0 |
 | frontend/src/utils/ui/seatMapTooltip.js:71 | <anonymous> | 23 | 0 |
-| frontend/src/utils/reports/ticketGenerator.js:49 | generatePDFDefinition | 22 | 0 |
-| frontend/src/pages/user/BookingsPage.js:302 | viewBooking | 22 | 0 |
+| frontend/src/utils/reports/ticketGenerator.js:43 | generatePDFDefinition | 22 | 0 |
 | backend/src/services/bookingService.js:159 | <anonymous> | 22 | 1 |
 | frontend/src/components/admin/PerformanceWizardHandler.js:812 | saveCurrentStep | 22 | 0 |
 | backend/src/utils/seatIdHelper.js:262 | <anonymous> | 22 | 0 |
@@ -46,6 +45,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
 | frontend/src/pages/admin/SettingsPage.js:623 | showTicketTypeModal | 21 | 0 |
 | frontend/src/pages/admin/performanceDetails/showtimeBookings.js:337 | loadBookingData | 21 | 0 |
+| backend/src/services/userService.js:114 | updateUser | 21 | 0 |
 
 ## Exact body duplication candidates
 
