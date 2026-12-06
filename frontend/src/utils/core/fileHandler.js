@@ -265,18 +265,19 @@ export const fileHandler = {
      * @param {string} filename - Filename for download
      */
     downloadBlob(blob, filename) {
-        const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
-        link.style.display = "none";
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        // Clean up object URL after a delay
-        setTimeout(() => URL.revokeObjectURL(url), 100);
+        const url = URL.createObjectURL(blob);
+        try {
+            link.href = url;
+            link.download = filename;
+            link.style.display = "none";
+            document.body.appendChild(link);
+            link.click();
+        } finally {
+            link.remove();
+            // Allow the browser to dispatch the download before releasing its URL.
+            setTimeout(() => URL.revokeObjectURL(url), 100);
+        }
     },
 
     /**

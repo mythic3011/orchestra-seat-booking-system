@@ -4,6 +4,10 @@
  */
 
 import { CALENDAR_CONFIG } from "@config/config.js";
+import { fileHandler } from "@utils/core/fileHandler.js";
+import { getBookingTicketRows } from "@utils/booking/ticketSummary.js";
+
+const CALENDAR_MIME_TYPE = "text/calendar;charset=utf-8";
 
 /**
  * Escape special characters for iCalendar format
@@ -167,15 +171,7 @@ export function generateICalendar(event) {
  * @param {string} filename - Optional filename
  */
 export function downloadICalendar(event, filename = "event.ics") {
-    const icsContent = generateICalendar(event);
-    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
+    fileHandler.downloadText(generateICalendar(event), filename, CALENDAR_MIME_TYPE);
 }
 
 /**
@@ -184,7 +180,7 @@ export function downloadICalendar(event, filename = "event.ics") {
  * @returns {string} iCalendar content
  */
 export function generateBookingCalendar(booking) {
-    const { seatLabels } = extractSeatLabels(booking);
+    const seatLabels = getBookingTicketRows(booking).map(ticket => ticket.label);
 
     // Build detailed description
     const descriptionParts = [
@@ -229,7 +225,7 @@ export function generateBookingCalendar(booking) {
  */
 export function downloadBookingCalendar(booking) {
     // Create a clean filename
-    const date = new Date(booking.performanceDate);
+    const date = calendarDate(booking.performanceDate, "performanceDate");
     const dateStr = date.toISOString().split("T")[0];
     const titleSlug = (booking.performanceTitle || "event")
         .toLowerCase()
@@ -239,37 +235,5 @@ export function downloadBookingCalendar(booking) {
 
     const filename = `wom-${titleSlug}-${dateStr}.ics`;
 
-    const icsContent = generateBookingCalendar(booking);
-    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
-}
-
-/**
- * Extract seat labels from booking (supports both old and new format)
- */
-function extractSeatLabels(booking) {
-    // New format with seatTickets
-    if (booking.seatTickets && Array.isArray(booking.seatTickets) && booking.seatTickets.length > 0) {
-        return {
-            seatLabels: booking.seatTickets.map(st => st.seatLabel || st.seatId),
-            isNewFormat: true
-        };
-    }
-
-    // Old format with seats
-    if (booking.seats) {
-        const seatArray = Array.isArray(booking.seats) ? booking.seats : [booking.seats];
-        return {
-            seatLabels: seatArray.map(s => typeof s === "string" ? s : s.fullId || s.seatId || s),
-            isNewFormat: false
-        };
-    }
-
-    return { seatLabels: [], isNewFormat: false };
+    fileHandler.downloadText(generateBookingCalendar(booking), filename, CALENDAR_MIME_TYPE);
 }
