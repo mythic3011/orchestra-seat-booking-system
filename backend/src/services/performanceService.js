@@ -20,6 +20,7 @@ import {
 } from "./helpers/occupiedSeats.js";
 import { buildSeatMapFromVenueLayout } from "#utils/seatMapBuilder.js";
 import { buildWhereClause } from "./helpers/filters.js";
+import { pageWindow } from "#utils/pagination.js";
 import { findEntityOrThrow } from "./helpers/entityHelpers.js";
 import { buildPricingSectionsFromVenue } from "./helpers/pricingSectionBuilder.js";
 import logger from "#config/logger.js";
@@ -141,7 +142,8 @@ export const getAllPerformances = async (filters = {}) => {
     additionalFilters: (f) => (f.venueId ? { venueId: f.venueId } : {}),
   });
 
-  const performances = await Performance.findAll({
+  const page = pageWindow(filters);
+  const query = {
     where,
     include: [
       {
@@ -151,7 +153,10 @@ export const getAllPerformances = async (filters = {}) => {
       },
     ],
     order: [["date", "ASC"]],
-  });
+    ...(page && { limit: page.limit, offset: page.offset, distinct: true }),
+  };
+  const found = page ? await Performance.findAndCountAll(query) : null;
+  const performances = found ? found.rows : await Performance.findAll(query);
 
   const performancesWithAvailability = await Promise.all(
     performances.map(async (performance) => {
@@ -208,7 +213,12 @@ export const getAllPerformances = async (filters = {}) => {
     })
   );
 
-  return performancesWithAvailability;
+  return {
+    performances: performancesWithAvailability,
+    total: found ? found.count : performances.length,
+    page: page?.page ?? 1,
+    limit: page?.limit ?? performances.length,
+  };
 };
 
 /**
