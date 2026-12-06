@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 184 tests passed across 33 suites.
+- Latest isolated staged-source backend: 187 tests passed across 34 suites.
 - Latest isolated staged-source frontend: 75 tests passed across 16 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -225,3 +225,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - Replaced `Math.min(...seatValues)`/`Math.max(...seatValues)` with running bounds, avoiding variadic argument limits and the extra seat-price array. The scoring path still uses O(S) memory for seat values and output.
 - A 2,000-seat regression observes 8,000 price-property reads on the baseline versus two after the fix, for both pricing and revenue. Normalization controls and a 150,000-seat case pass. The isolated frontend passes 75 tests in 16 suites and its production build; focused lint passes.
 - This utility has no current application caller identified. The result qualifies the exported scoring methods, not a measured improvement to an active browser workflow. Validation of malformed pricing data remains separate.
+
+## Seat-map builder cache ownership
+
+- The builder returned its cached map directly, and nested aisle/shape metadata could retain references into the input layout. A caller could mark returned seats unavailable or modify nested metadata and change later maps built from the same layout key.
+- Cache insertion now owns a detached snapshot. Both first results and cache-hit results are detached from the stored value and from input metadata. Structured cloning preserves the map's internal shared seat references between `sections` and `indexMap`.
+- All three mutation regressions fail against the baseline and pass with the scoped fix. The isolated backend passes 187 tests in 34 suites; focused lint passes. The full disposable PostgreSQL inventory/race/seat-move harness also passes against that isolated source.
+- Cloning adds O(S) copy work and memory for S seats. Existing pending prefix-position and suffix-ID caches remain unstaged; their mutation/invalidation and identity semantics require separate review. This commit changes cache ownership, not those algorithms.

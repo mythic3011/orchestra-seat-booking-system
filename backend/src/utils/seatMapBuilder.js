@@ -96,7 +96,7 @@ export function buildSeatMapFromVenueLayout(layout = {}) {
   const cacheKey = JSON.stringify(layout);
   const cached = seatMapCache.get(cacheKey);
   if (cached) {
-    return cached;
+    return globalThis.structuredClone(cached);
   }
 
   const sys = new SeatNumberingSystem(layout);
@@ -161,9 +161,9 @@ export function buildSeatMapFromVenueLayout(layout = {}) {
     const firstKey = seatMapCache.keys().next().value;
     seatMapCache.delete(firstKey);
   }
-  seatMapCache.set(cacheKey, result);
+  seatMapCache.set(cacheKey, globalThis.structuredClone(result));
 
-  return result;
+  return globalThis.structuredClone(result);
 }
 
 /**
