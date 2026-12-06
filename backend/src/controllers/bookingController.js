@@ -42,13 +42,20 @@ export const getAllBookings = asyncHandler(async (req, res) => {
     performanceId: req.query.performanceId,
     dateFrom: req.query.dateFrom,
     dateTo: req.query.dateTo,
+    page: req.query.page,
+    limit: req.query.limit,
   };
 
   const { isAdmin, userId } = getBookingActor(req.session);
 
-  const bookings = await bookingService.getAllBookings(filters, userId, isAdmin);
+  const result = await bookingService.getAllBookings(filters, userId, isAdmin);
 
-  return successResponse(res, { bookings, count: bookings.length });
+  return successResponse(res, {
+    bookings: result.bookings,
+    count: result.total,
+    page: result.page,
+    limit: result.limit,
+  });
 });
 
 /**

@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 131 tests passed across 23 suites.
+- Latest isolated staged-source backend: 139 tests passed across 25 suites.
 - Latest isolated staged-source frontend: 53 tests passed across 10 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -122,3 +122,10 @@ The seed run also confirmed that `minimal` mode does not constrain all fixture
 collections to the advertised preset volumes. The shared seed entrypoints still
 need consolidation, coherent fixture-volume handling, and migration-based
 verification. The observed counts above describe the run, not preset compliance.
+
+## Booking query follow-up
+
+- Requested booking pages now use database limit/offset and a separate matching-row count. Unpaged callers retain the complete result. Equal booking dates use ID as a stable ordering tie-breaker.
+- Session ownership stays in the query; query-string actor fields cannot elevate access.
+- Ticket-type JSON containment now uses Sequelize structured operators instead of interpolated SQL. The helper has no current HTTP caller; this is a latent unsafe-query fix, not a reproduced remote exploit.
+- Eight focused service/controller tests cover paging, bounds, owner scope, response metadata, and quoted ticket IDs. Full isolated backend verification passes; focused ESLint passes.

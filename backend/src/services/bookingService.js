@@ -22,6 +22,7 @@ import {
   updatePerformanceStatusByAvailability,
 } from "./performanceService.js";
 import { buildWhereClause, applyDateRangeFilter } from "./helpers/filters.js";
+import { pageWindow } from "#utils/pagination.js";
 import { calculateTotalRevenue, groupByField } from "./helpers/statsHelpers.js";
 import {
   applyServerAuthoritativePricing,
@@ -348,7 +349,7 @@ export const createBooking = async (bookingData, userId) => {
  * @param {string} [filters.performanceId]
  * @param {string|null} [userId=null]
  * @param {boolean} [isAdmin=false]
- * @returns {Promise<Array>}
+ * @returns {Promise<{bookings: Array, total: number, page: number, limit: number}>}
  */
 export const getAllBookings = async (filters = {}, userId = null, isAdmin = false) => {
   const where = buildWhereClause(filters, {
@@ -366,7 +367,8 @@ export const getAllBookings = async (filters = {}, userId = null, isAdmin = fals
     },
   });
 
-  const bookings = await Booking.findAll({
+  const page = pageWindow(filters);
+  const bookingQuery = {
     where,
     ...(isAdmin && {
       attributes: {
@@ -388,8 +390,11 @@ export const getAllBookings = async (filters = {}, userId = null, isAdmin = fals
         attributes: ["id", "name", "email"],
       },
     ],
-    order: [["bookingDate", "DESC"]],
-  });
+    order: [["bookingDate", "DESC"], ["id", "DESC"]],
+    ...(page && { limit: page.limit, offset: page.offset, distinct: true }),
+  };
+  const found = page ? await Booking.findAndCountAll(bookingQuery) : null;
+  const bookings = found ? found.rows : await Booking.findAll(bookingQuery);
 
   const processedBookings = bookings.map(booking => {
     const bookingData = booking.toJSON();
@@ -406,7 +411,12 @@ export const getAllBookings = async (filters = {}, userId = null, isAdmin = fals
     return bookingData;
   });
 
-  return processedBookings;
+  return {
+    bookings: processedBookings,
+    total: found ? found.count : processedBookings.length,
+    page: page?.page ?? 1,
+    limit: page?.limit ?? processedBookings.length,
+  };
 };
 
 /**
@@ -709,12 +719,7 @@ export const getBookingsByTicketType = async (ticketTypeId, filters = {}) => {
     },
   });
 
-  where[Op.and] = [
-    ...(where[Op.and] || []),
-    sequelize.literal(
-      `"seatTickets" @> '[{"ticketTypeId": "${ticketTypeId}"}]'::jsonb`
-    )
-  ];
+  where.seatTickets = { [Op.contains]: [{ ticketTypeId }] };
 
   const bookings = await Booking.findAll({
     where,
