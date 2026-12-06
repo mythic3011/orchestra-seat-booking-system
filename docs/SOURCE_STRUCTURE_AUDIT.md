@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `1f3e391f3128c70fd244c036141fc7aa6f922e6c`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `6492fedebeef6f6548ff16f3aa22dcc317d70e9e`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 486/486 JavaScript/JSX/CJS/MJS files; 5727 functions; 96 duplicate-body groups above the size threshold.
+Parsed 489/489 JavaScript/JSX/CJS/MJS files; 5767 functions; 96 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -36,11 +36,11 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | frontend/src/pages/admin/performanceDetails/renderChrome.js:523 | <anonymous> | 24 | 0 |
 | frontend/src/components/venueLayout/preview.js:71 | updatePreview | 23 | 2 |
 | backend/src/db/data/bookings.js:226 | selectSeatsForBooking | 23 | 0 |
+| frontend/src/utils/ui/seatMapTooltip.js:71 | <anonymous> | 23 | 0 |
 | backend/src/services/bookingService.js:159 | <anonymous> | 22 | 1 |
 | frontend/src/components/admin/PerformanceWizardHandler.js:812 | saveCurrentStep | 22 | 0 |
 | backend/src/utils/seatIdHelper.js:262 | <anonymous> | 22 | 0 |
 | backend/src/services/performanceService.js:694 | calculateSeatPrice | 22 | 1 |
-| frontend/src/utils/ui/seatMapTooltip.js:61 | <anonymous> | 22 | 0 |
 | backend/src/models/Booking.js:100 | <anonymous> | 22 | 0 |
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
 | frontend/src/pages/admin/SettingsPage.js:623 | showTicketTypeModal | 21 | 0 |

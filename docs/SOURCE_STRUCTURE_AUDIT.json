@@ -1,5 +1,5 @@
 {
-  "head": "1f3e391f3128c70fd244c036141fc7aa6f922e6c",
+  "head": "6492fedebeef6f6548ff16f3aa22dcc317d70e9e",
   "sourceState": "working tree",
   "files": [
     {
@@ -2964,9 +2964,9 @@
     },
     {
       "path": "frontend/src/pages/user/BookingsPage.js",
-      "sha256": "97d357178cda65fead2c2c9272e1b698fad67486ad9e7cee6867b14bf42c790a",
-      "lines": 755,
-      "functionCount": 51,
+      "sha256": "be0f9bbefdfbcee834b5279b481f7ad137a57ea1dcc965ac9cb8574068c1eb99",
+      "lines": 734,
+      "functionCount": 52,
       "maxBranchScore": 20,
       "maxLoopDepth": 0
     },
@@ -2992,6 +2992,22 @@
       "lines": 737,
       "functionCount": 19,
       "maxBranchScore": 29,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/__tests__/BookingsPageEvents.test.js",
+      "sha256": "43b8a3043781ccdc055073af0085a14ee8d599cc4232dfa720d788abe58d9f2f",
+      "lines": 75,
+      "functionCount": 13,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/__tests__/BookingsPageLoading.test.js",
+      "sha256": "e96968e93dba7827b0019702620ad34ccd1fa1fb9c20817c2517893189041c72",
+      "lines": 84,
+      "functionCount": 15,
+      "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
     {
@@ -3295,6 +3311,14 @@
       "sha256": "e3d71d3f99e4c66bb328b2957636797afc303cbf4f65d122f5e4eed278349f13",
       "lines": 44,
       "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/seatMapTooltipLifecycle.test.js",
+      "sha256": "f1ab2b96bdd71d5c6eff61a191de087a1555a718c042b3cb2f6505d845477938",
+      "lines": 93,
+      "functionCount": 11,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -3844,10 +3868,10 @@
     },
     {
       "path": "frontend/src/utils/ui/seatMapTooltip.js",
-      "sha256": "44243eeef9954257e1358b069329d223940467f2691832d03f7c8df6e05d8c37",
-      "lines": 253,
+      "sha256": "ae245ef78c8bf8d108e41029a98023cb096304f8dec8943dae29ee1ddd68a738",
+      "lines": 264,
       "functionCount": 14,
-      "maxBranchScore": 22,
+      "maxBranchScore": 23,
       "maxLoopDepth": 0
     },
     {
@@ -5287,6 +5311,16 @@
       "bodyHash": "06257ac28ed29c6f7fa2d4e9b5bed92e29c6dd4800575b8cc2c967b1c60700e1"
     },
     {
+      "path": "frontend/src/utils/ui/seatMapTooltip.js",
+      "name": "<anonymous>",
+      "line": 71,
+      "lines": 44,
+      "branches": 23,
+      "nodes": 237,
+      "maxLoopDepth": 0,
+      "bodyHash": "f0601b202f1df8c0e8470d35fcf29d80e92c9aa9b68ef1e612b40ef95be861de"
+    },
+    {
       "path": "backend/src/services/bookingService.js",
       "name": "<anonymous>",
       "line": 159,
@@ -5325,16 +5359,6 @@
       "nodes": 267,
       "maxLoopDepth": 1,
       "bodyHash": "ed6ea1683fb43fedf97b1bceaeadb3cfd5718a66bd4036e38f96bcef8b2efcee"
-    },
-    {
-      "path": "frontend/src/utils/ui/seatMapTooltip.js",
-      "name": "<anonymous>",
-      "line": 61,
-      "lines": 42,
-      "branches": 22,
-      "nodes": 224,
-      "maxLoopDepth": 0,
-      "bodyHash": "245d26357d8786b7c56bd798bfec718d4a25540ffde72a72bfbdb6d3f78f7fa2"
     },
     {
       "path": "backend/src/models/Booking.js",
@@ -5399,7 +5423,7 @@
     {
       "path": "frontend/src/pages/user/BookingsPage.js",
       "name": "viewBooking",
-      "line": 323,
+      "line": 302,
       "lines": 256,
       "branches": 20,
       "nodes": 324,

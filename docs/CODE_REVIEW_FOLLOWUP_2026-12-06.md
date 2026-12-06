@@ -289,3 +289,22 @@ verification. The observed counts above describe the run, not preset compliance.
 - Eight tests cover name/tier precedence, duplicate rules, unmatched controls, status identity, fresh pricing edits, and bounded rule reads. The work-bound and normalized-status regressions fail on the baseline; the other six preserve existing behavior. For 2,000 seats and 64 rules, name-property reads fall from 256,000 to 64; tier reads are also 64 after the fix.
 - The isolated frontend passes 95 tests in 19 suites and its production build; focused lint passes. The utility is used by seat management and the seat-map viewer. These tests qualify lookup work and output, not measured browser frame rate or malformed pricing input.
 - Refreshed structural evidence after the rendering/pricing changes: 486/486 files parse, 5,727 functions, 96 duplicate-body groups, and 41 control-flow candidates. All source hashes match. The snapshot still includes pending working-tree source and does not establish complete semantic review. GitHub has no open PRs at this check.
+
+## Tooltip event and timer ownership
+
+- Reattaching a seat tooltip added duplicate native listeners. Multiple hover timers could remain live after leave or destruction, opening a stale tooltip or throwing while writing to a removed element.
+- Each attachment now owns an abortable listener group. Reattachment and destruction detach only that group's listeners, cancel pending work, and hide the old tooltip. Only one hover timer may remain pending; removed tooltip nodes are guarded.
+- Four regressions fail against the prior source. A fifth control verifies ordinary hover rendering and that unrelated listeners survive. The isolated frontend passes 100 tests in 20 suites and its production build; focused lint has no errors and one existing unused-variable warning.
+
+## Booking page loading and lookup ownership
+
+- The committed page fetched bookings twice during mount. The pending optimization avoided the second fetch but left the booking list empty. One shared loader now owns bookings, performances, and their lookup; mount renders the loaded list directly. Explicit refresh reloads both datasets, and anonymous or rejected loads clear all three together.
+- The performance index replaces repeated full-array scans in statistics and list rendering. Index construction and these performance joins require expected O(P + B) work for P performances and B bookings, plus O(P) index space. Per-booking showtime scans and card rendering remain additional work; modal/export lookup paths are not consolidated by this change.
+- Four regressions fail against the pending implementation: blank initial list, stale anonymous lookup, stale performance refresh, and failed-load rendering. The isolated delivered source passes 104 tests in 21 suites and its production build. Focused lint has no errors and seven existing console/unused-import warnings.
+
+## Booking page event cleanup
+
+- Calendar actions accumulated delegated document listeners across visits, and the page had no cleanup hook. All page listeners now use owned namespaces, attachment replaces previous bindings, and the router's existing cleanup hook releases document and local listeners.
+- Three regressions fail before the fix. They cover single action execution after repeated attachment, idempotent cleanup with unrelated listeners preserved, and rebinding on a later mount. The isolated frontend passes 107 tests in 22 suites and its production build. Focused lint has no errors and the seven existing warnings above. The build retains the previously documented font/import warnings.
+- This qualifies page loading and event ownership, not browser navigation races or all detail/export markup. Direct source review found raw interpolation in the booking details modal and an assumption that `booking.seats` always exists; these are the next reproduction targets.
+- Refreshed working-tree structural evidence: 489/489 files parse, 5,767 functions, 96 duplicate-body groups, and 41 complexity candidates. Every recorded source hash matches. Pending source remains included, so this is structural coverage rather than complete semantic review.
