@@ -94,10 +94,13 @@ export default {
 
   renderStats() {
     const total = this.bookings.length;
+    const now = new Date();
     const upcoming = this.bookings.filter((b) => {
       const perf = this.performanceById?.get(String(b.performanceId));
+      const showtime = findBookingShowtime(b, perf);
+      const date = showtime?.dateTime || showtime?.datetime || showtime?.date || perf?.date;
       return (
-        perf && new Date(perf.date) > new Date() && b.status !== "cancelled"
+        perf && new Date(date) > now && b.status !== "cancelled"
       );
     }).length;
     const confirmed = this.bookings.filter(
