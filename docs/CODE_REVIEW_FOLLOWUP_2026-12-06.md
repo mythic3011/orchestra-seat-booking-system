@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 179 tests passed across 32 suites.
-- Latest isolated staged-source frontend: 68 tests passed across 15 suites; production build passed.
+- Latest isolated staged-source frontend: 71 tests passed across 16 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
@@ -205,3 +205,9 @@ verification. The observed counts above describe the run, not preset compliance.
 - Schema initialization previously returned success after a required view failed to initialize. The view-creation owner now propagates the failure and stops before issuing later view statements. It does not drop or silently replace an incompatible existing view.
 - A regression reproduces the old successful return after an injected view error. A normal-control test verifies all five required view statements. The isolated backend passes 179 tests in 32 suites; focused lint passes.
 - A disposable PostgreSQL check verifies fresh model-schema initialization, all five required views, repeated initialization, and a real incompatible-view failure. This checks the legacy schema-sync entry point; it does not qualify upgrades or consolidate the remaining seed/reset entry points.
+
+## Unbundled heat-map module syntax
+
+- The all-file AST pass found object-style commas between class methods in the heat-map utility. The module could not be imported even though the active application bundle built successfully. Removed those commas and the unused color import; no application caller was found for the class.
+- The new import/render regression fails on the original parser error. Availability, pricing, and revenue maps now import and render in three DOM tests. The isolated frontend passes 71 tests in 16 suites and its production build. Focused lint has no errors and two existing unused callback-parameter warnings.
+- The legacy `utils/index.js` barrel also references missing modules and nonexistent exports, including obsolete heat-map names. It has no current application import identified in this pass and remains a separate direct-source review item. Passing the active bundle does not validate that barrel or every unused utility.

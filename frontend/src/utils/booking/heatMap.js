@@ -1,4 +1,4 @@
-import { SeatStatusColors, StageColor } from "@utils/colors.js";
+import { StageColor } from "@utils/colors.js";
 
 export class HeatMapGenerator {
   constructor(options = {}) {
@@ -27,7 +27,7 @@ export class HeatMapGenerator {
       "Availability Heat Map",
       this.getAvailabilityColorScale()
     );
-  },
+  }
 
   generatePricingHeatMap(seatDetails, pricingSections, layout) {
     const { rows, seatsPerRow } = layout;
@@ -52,7 +52,7 @@ export class HeatMapGenerator {
       "Pricing Heat Map",
       this.getPricingColorScale()
     );
-  },
+  }
 
   generateRevenueHeatMap(seatDetails, pricingSections, layout) {
     const { rows, seatsPerRow } = layout;
@@ -77,7 +77,7 @@ export class HeatMapGenerator {
       "Revenue Potential Heat Map",
       this.getRevenueColorScale()
     );
-  },
+  }
 
   calculateAvailabilityScores(seatDetails) {
     const scores = {};
@@ -91,7 +91,7 @@ export class HeatMapGenerator {
       }
     });
     return scores;
-  },
+  }
 
   calculatePriceScores(seatDetails, pricingSections) {
     const scores = {};
@@ -131,7 +131,7 @@ export class HeatMapGenerator {
     });
 
     return scores;
-  },
+  }
 
   calculateRevenueScores(seatDetails, pricingSections) {
     const scores = {};
@@ -179,7 +179,7 @@ export class HeatMapGenerator {
     });
 
     return scores;
-  },
+  }
 
   getAvailabilityColorScale() {
     return [
@@ -187,7 +187,7 @@ export class HeatMapGenerator {
       { value: 0.5, color: "rgb(245, 158, 11)" },
       { value: 1, color: "rgb(16, 185, 129)" },
     ];
-  },
+  }
 
   getPricingColorScale() {
     return [
@@ -197,7 +197,7 @@ export class HeatMapGenerator {
       { value: 0.75, color: "rgb(249, 115, 22)" },
       { value: 1, color: "rgb(239, 68, 68)" },
     ];
-  },
+  }
 
   getRevenueColorScale() {
     return [
@@ -207,11 +207,11 @@ export class HeatMapGenerator {
       { value: 0.8, color: "rgb(251, 191, 36)" },
       { value: 1, color: "rgb(248, 113, 113)" },
     ];
-  },
+  }
 
   interpolateColor(score, colorScale) {
-    if (score <= 0) return colorScale[0].color;
-    if (score >= 1) return colorScale[colorScale.length - 1].color;
+    if (score <= 0) {return colorScale[0].color;}
+    if (score >= 1) {return colorScale[colorScale.length - 1].color;}
 
     for (let i = 0; i < colorScale.length - 1; i++) {
       const lower = colorScale[i];
@@ -226,7 +226,7 @@ export class HeatMapGenerator {
     }
 
     return colorScale[0].color;
-  },
+  }
 
   blendColors(color1, color2, ratio) {
     const rgb1 = color1.match(/\d+/g).map(Number);
@@ -237,7 +237,7 @@ export class HeatMapGenerator {
     const b = Math.round(rgb1[2] + (rgb2[2] - rgb1[2]) * ratio);
 
     return `rgb(${r}, ${g}, ${b})`;
-  },
+  }
 
   renderHeatMap(
     rows,
@@ -308,7 +308,7 @@ export class HeatMapGenerator {
         </svg>
       </div>
     `;
-  },
+  }
 
   generateLegend(colorScale, svgWidth) {
     const legendY = this.height - 30;
@@ -316,7 +316,7 @@ export class HeatMapGenerator {
     const legendX = (svgWidth - legendWidth) / 2;
     const segmentWidth = legendWidth / (colorScale.length - 1);
 
-    let legendHTML = `<g class="legend">`;
+    let legendHTML = "<g class=\"legend\">";
 
     for (let i = 0; i < colorScale.length - 1; i++) {
       const x = legendX + i * segmentWidth;
@@ -342,7 +342,7 @@ export class HeatMapGenerator {
       `;
     });
 
-    legendHTML += `</g>`;
+    legendHTML += "</g>";
     return legendHTML;
   }
 }
