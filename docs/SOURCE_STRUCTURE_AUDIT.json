@@ -1,0 +1,5433 @@
+{
+  "head": "ffa4c07a4dbe3be52fe9ab89df3903f237eba2ab",
+  "sourceState": "working tree",
+  "files": [
+    {
+      "path": "backend/eslint.config.js",
+      "sha256": "fc31323e3a1612bd90c955c848787b0ab570a9768061ff7989c8824d6bdbc0b8",
+      "lines": 97,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/jest.config.js",
+      "sha256": "82bdde36f29ebd9b7ce78dde719cb8247a90461c523a3c99eb71a3a7c066a43d",
+      "lines": 11,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/scripts/__tests__/sourceStructure.test.js",
+      "sha256": "b87c7358210038a986930a47ada25fd712a14fd169b9c911d1669b019d2b8881",
+      "lines": 40,
+      "functionCount": 10,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/scripts/audit-source-structure.mjs",
+      "sha256": "23b2f26bd58a9f41e6d8d9e3a885e7fb3721101abf15bd48a05d8e17b49336dc",
+      "lines": 107,
+      "functionCount": 27,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "backend/scripts/check-admin-mfa.mjs",
+      "sha256": "48ef09f53251ee34f5123fbbe80f28afc077e34e5470ea21bd5ae6cd57bff862",
+      "lines": 123,
+      "functionCount": 6,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/scripts/check-init-schema.mjs",
+      "sha256": "70e77c1cc1532be0d372948a913bc2522cf17dd1cbb7f61ec5ab5032876f2d82",
+      "lines": 27,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/scripts/check-performance-inventory.mjs",
+      "sha256": "fe48e807c32d08912c3f7db8ec1101d25f1ea2cec9d461fb370e8d66affb4a46",
+      "lines": 145,
+      "functionCount": 8,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/scripts/check-profile-password.mjs",
+      "sha256": "7235bcaf9b6a7937cfcf5bee758a8b059d403066a46a83e5a3719ee626895ff4",
+      "lines": 36,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/scripts/check-security-state.mjs",
+      "sha256": "b393e824712e00a988d818119335bd3b56b6180f0e64fe7bffad781c95d1eb01",
+      "lines": 65,
+      "functionCount": 9,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/scripts/check-user-allocation.mjs",
+      "sha256": "4bca689cf5b35c5de656da10b693d349150a9a20c537b955cc60062289622698",
+      "lines": 46,
+      "functionCount": 6,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/app.js",
+      "sha256": "7587c060139b8c5cf128e314e7b6216f6964dacfd75c2aa54d613bde585028d8",
+      "lines": 196,
+      "functionCount": 8,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/bootstrap/__tests__/initializeDatabase.test.js",
+      "sha256": "f89307b1ed320017fb27664010c84ba67a50c46bacc4cc48cbad6202b0e53831",
+      "lines": 55,
+      "functionCount": 8,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/bootstrap/initializeDatabase.js",
+      "sha256": "d451f7a16947e591dda45d9a87197c591618338be0ec1f44517de477115c2e13",
+      "lines": 55,
+      "functionCount": 2,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/EnvironmentValidator.js",
+      "sha256": "13114857f19b542628aa2e7dd5755eb5b53ca02ebddb2567b0ac2564114cc4c4",
+      "lines": 172,
+      "functionCount": 9,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/config/__tests__/EnvironmentValidator.test.js",
+      "sha256": "14615c30716467ab58dffcff051861f86e59296c48974c8a2e8c660d6a503641",
+      "lines": 156,
+      "functionCount": 16,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/__tests__/environmentIntegration.test.js",
+      "sha256": "0fa7b0bf0d04de4a5628e10d410171e6d8aac4c88a35f2e543d756e0cefc36d0",
+      "lines": 104,
+      "functionCount": 9,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/__tests__/securityStore.test.js",
+      "sha256": "48f74deaaa10c0eab392c3542ce6208e561168aacc10d029446a55e817215c5b",
+      "lines": 40,
+      "functionCount": 8,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/config.cjs",
+      "sha256": "6cb47fd20e263200931239c544e176334dd970d13217a16d1dd74f77ee0a7013",
+      "lines": 24,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/constants.js",
+      "sha256": "b6e1a83106e4a005765ee91baae8a41ccb7167193e4cf05e3803e7c44681410f",
+      "lines": 59,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/cors.js",
+      "sha256": "f12306287dcadc8463a132a3c8e77dec26ecab3739f4c8e155f2ded1072bc64c",
+      "lines": 27,
+      "functionCount": 1,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/dataConstants.js",
+      "sha256": "ffb0bfa090d25ba522163865fd5a3b9c91f620b99a5b39a6963ca225974dc6c6",
+      "lines": 117,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/database.js",
+      "sha256": "49f1759a213dba458173ccf267d11835fe3e8a55b864f52e3b419acc8a6a6ef2",
+      "lines": 55,
+      "functionCount": 4,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/env.js",
+      "sha256": "eb33c648fa20065e11be26678a3c6d5404c1c6171ad12bc813cbc8fba861d630",
+      "lines": 35,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/environment.js",
+      "sha256": "ab08bd3a2369698ef003673ab8d4d1d036daafbb9fe0fa91c6c156bec300951e",
+      "lines": 66,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/logger.js",
+      "sha256": "f084557118845e37397f713e87a674f32082cebdf1d014d535328da3866d6ad8",
+      "lines": 85,
+      "functionCount": 3,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/mockDataConfig.js",
+      "sha256": "bee9edfcb3e90b6cbd9e330393e49b19a6bf2c740b8a436261cc604b93cbf181",
+      "lines": 238,
+      "functionCount": 3,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/multer.js",
+      "sha256": "e19e0a370f670c6395023eb9cbbd2cc291e636ba0d60c33364c9e9f68cd568a2",
+      "lines": 48,
+      "functionCount": 1,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/openapi.js",
+      "sha256": "07bae232804d5b1b4f37772b5a603559e630a95511ad9b0d97856b925b76a9b1",
+      "lines": 1234,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/securityStore.js",
+      "sha256": "13fc87ef397011bf3be79b69b66b3cb1c691bab144fbb44f6306ac3a03211e0c",
+      "lines": 92,
+      "functionCount": 17,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/session.js",
+      "sha256": "1c00012060959ba4a15a7b4b0bfa91cf723932a74e01ee36437bc77f97f60973",
+      "lines": 33,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/venueTemplates.js",
+      "sha256": "5f268883f2aca18289d653ed9cb2cb6edda6430cbc4c09000d6faeee4173e967",
+      "lines": 117,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/__tests__/authController.test.js",
+      "sha256": "d8a2c9836df0c45ef6a698b820968922f9ee4a49616c2297571276c1eae4b107",
+      "lines": 88,
+      "functionCount": 12,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/__tests__/bookingPagination.test.js",
+      "sha256": "b3ad41f203bb7f9660520d15ae63f9bbc7c8bf460f3080e2092c94841663bb9f",
+      "lines": 25,
+      "functionCount": 3,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/__tests__/profilePassword.test.js",
+      "sha256": "59a2e18f21c29665c614f9900bfdf2c698adadd90a47b69ed805a465c559aa64",
+      "lines": 15,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/__tests__/statsController.test.js",
+      "sha256": "eb78d65eae939ce48ec26f95ed13fe40a88dac4d01ed9395d2ab9e1f99fa085c",
+      "lines": 21,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/authController.js",
+      "sha256": "2bc91f3690b3dd877f6929deb3d9acc10910a1274873cfe193f7908c03fb9454",
+      "lines": 242,
+      "functionCount": 17,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/bookingController.js",
+      "sha256": "5a9d7625a3fa0ab249d630035af994ab2d27ecad7623de92c683d561ae7c8eee",
+      "lines": 217,
+      "functionCount": 12,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/devToolsController.js",
+      "sha256": "49e0eee0b071a3cf0886bbad80476db42b118729294533f9b66d57c858b19d22",
+      "lines": 162,
+      "functionCount": 5,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/controllers/performanceController.js",
+      "sha256": "f3126630c417054a6343ab7e17b78038e5e24e230e7ba28035851f346692719e",
+      "lines": 403,
+      "functionCount": 13,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/statsController.js",
+      "sha256": "28ec456088e1cddcdfd4d3a929ea740f8e6536086a33342606a540d9ed83a46a",
+      "lines": 77,
+      "functionCount": 6,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/ticketTypeController.js",
+      "sha256": "fc763b999ae2155d3bf796f22c661f6e3d220809abad3c91c459708f2611ff3d",
+      "lines": 129,
+      "functionCount": 5,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/userController.js",
+      "sha256": "99fd91bec31fe37d28277c861263303cc96f160df0c22087faa967360060d0bd",
+      "lines": 245,
+      "functionCount": 9,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/controllers/venueController.js",
+      "sha256": "7de5d0456b08d3640b6294a0b59ecb68bd38c7c2115d345db4bf919e0da4ee6a",
+      "lines": 166,
+      "functionCount": 6,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/__tests__/autoSetupSafety.test.js",
+      "sha256": "a0d8d40345c0d215ee9f80f358904c1f1d3b7fdfad66f7eeb85ecb4199b8341d",
+      "lines": 84,
+      "functionCount": 18,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/autoSetup.js",
+      "sha256": "fd0037fac8fdbe17af6414608c43ea705b60dd1a56bf9136286ea64f941e1a18",
+      "lines": 607,
+      "functionCount": 24,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/cli.js",
+      "sha256": "d2703c493b1da996fe3abe1b073204147ba34b8f502661e3628cafbde962e2af",
+      "lines": 173,
+      "functionCount": 5,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/data/__tests__/bookingInventory.test.js",
+      "sha256": "2c08d8fa09d3d81d7d4134f5d86f45f63169282b910f8d53ac86948f5aa5745f",
+      "lines": 70,
+      "functionCount": 16,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/data/__tests__/seatSelectionStrategy.test.js",
+      "sha256": "19e0ea9fd64ed1608b4c580bd026ed0618ed8c9389dc2259a1bd68b738796aec",
+      "lines": 48,
+      "functionCount": 13,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/data/bookings.js",
+      "sha256": "9ab821ae962df1308508d9e1ba94ffbc42448ee276518d1c47ce55e1cb9754e6",
+      "lines": 1100,
+      "functionCount": 40,
+      "maxBranchScore": 40,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/data/downloadMockImages.js",
+      "sha256": "96d93dd2015ad1df1d7031b86b6b5efb42c9c16828abc1bc5ba447bd937e3b38",
+      "lines": 233,
+      "functionCount": 21,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/data/generators.js",
+      "sha256": "70247576c41740669ef074e505ff29e27b333b5f0b51d97d59febca19761434f",
+      "lines": 388,
+      "functionCount": 22,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/data/mockDataValidator.js",
+      "sha256": "a2f850dad130606ddd9f056770d1c54229c97df815cb361b80c692ce928ffdd0",
+      "lines": 214,
+      "functionCount": 6,
+      "maxBranchScore": 22,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/data/mockImageUrls.js",
+      "sha256": "9ca5164940fb6945bf0a5af593829254b2c2eb6b6e1925b8f4f1e5bf24e4fe15",
+      "lines": 181,
+      "functionCount": 8,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/data/performances.js",
+      "sha256": "f2cc06f7929b82b24b17920276b489239dd25cb7f03473e521b31427931c7e5e",
+      "lines": 511,
+      "functionCount": 6,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/data/seatSelectionStrategy.js",
+      "sha256": "22c7dd28b56af21f5e99b7305f29cc89785ef693a3161e3cbdb06bab27c70be4",
+      "lines": 221,
+      "functionCount": 10,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 3
+    },
+    {
+      "path": "backend/src/db/data/ticketTypes.js",
+      "sha256": "7482e515fc3c81e09e45779cabd91767f17efaad0ccec1d994750c7085cd0823",
+      "lines": 66,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/data/users.js",
+      "sha256": "f4fa21624c09fece092ffb8ef70f2d1e8f2db4853a9bf3540e2dfb8e80ab32c4",
+      "lines": 57,
+      "functionCount": 1,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/data/venueConditions.js",
+      "sha256": "82b20ecbb3c11128d3705080130d993105406389c9960c59a79ee55ca6438458",
+      "lines": 141,
+      "functionCount": 4,
+      "maxBranchScore": 15,
+      "maxLoopDepth": 3
+    },
+    {
+      "path": "backend/src/db/data/venues.js",
+      "sha256": "20b44962698f36fb398f57b5723afc13a0414b21b6cbad5fd34e43c6287562af",
+      "lines": 211,
+      "functionCount": 1,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "backend/src/db/migrations/20250101000001-create-users.cjs",
+      "sha256": "52c2193a9564eb33cf91ef3284833e1e74f35aae45bd8d729713c60e472635be",
+      "lines": 85,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20250101000002-create-venues.cjs",
+      "sha256": "b77e47000f7eb7a72fdc1685325fb723a6539a7c10e42ef56aec7bcbf81454f5",
+      "lines": 62,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20250101000003-create-ticket-types.cjs",
+      "sha256": "c0ec496b9e74e7e9dde36559f175360a8c93f6238786cd3e6e63f6a69806f4d3",
+      "lines": 53,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20250101000004-create-performances.cjs",
+      "sha256": "6209c3e4377f418999f2fb564b6193920953195ce42eb3da4a76616a79a060be",
+      "lines": 143,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20250101000005-create-bookings.cjs",
+      "sha256": "4d654ff49f74034f322e287fa2f70783e7f4f047c34d64bdb021139c2de9141c",
+      "lines": 134,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20250101000006-add-seatmap-to-performances.cjs",
+      "sha256": "57a5d04ed10a79437ce0f7ba20361a4f11a01703fda3b24ad50e395b0308db78",
+      "lines": 14,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251113000007-add-jsonb-indexes.cjs",
+      "sha256": "af48904a7d01ede37f185e326a588155731a6140f4a71eff85dc5ae032495276",
+      "lines": 19,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251113000008-add-seatmap-version.cjs",
+      "sha256": "737af312e8cd6be80567ef2f3c7b3275896118dc6f13b5479661c048ec534f92",
+      "lines": 19,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251120000009-add-min-group-size-to-ticket-types.cjs",
+      "sha256": "c7b16aa0bd759581e985033dbfb6befedae436e1ea871f6db29f445580ee4611",
+      "lines": 32,
+      "functionCount": 2,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251120000010-add-seat-tickets-to-bookings.cjs",
+      "sha256": "96ee274b357d715463198f76a21e72cf0b243c377d1ed02838b339cca14f8c0f",
+      "lines": 42,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251120000011-enhance-venue-layout-and-pricing.cjs",
+      "sha256": "3741fe86ee7feabebf7445c0959803f94cbbc345462e085502bcfaae03f6eaa0",
+      "lines": 142,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251129000012-add-venue-layout-constraints.cjs",
+      "sha256": "f388f640ce565de0c8f279247ac0003a6858197d3c1b1fb75d2a39319d456438",
+      "lines": 28,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251129000013-convert-simple-layouts-to-advanced.cjs",
+      "sha256": "49666a09ed4e665ee03cddd9595ab52bd6cde989007aac772f3beadadb7691c2",
+      "lines": 93,
+      "functionCount": 5,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/migrations/20251129105749-create-bookings-view.cjs",
+      "sha256": "69f6e28084f25aa99eea063ae733fc7f28d21b97cd5abb5a861e823cff5feca7",
+      "lines": 55,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251129110451-create-stats-views.cjs",
+      "sha256": "608fe3b9081dbd8f0a0221004ef2155fea16231295a685b839967996b6082a04",
+      "lines": 123,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20251129120000-fix-admin-stats-view.cjs",
+      "sha256": "622513d0977297b94d4a432d0f5109261862e9a719b0d616e9a8a27f4247ff30",
+      "lines": 133,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20261117000014-create-seat-occupancies.cjs",
+      "sha256": "4b60f9a74d3637d78c23fcfbfd7777bc00977e16a449e805f127e9efd866d783",
+      "lines": 58,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20261130000015-create-booking-review-workflows.cjs",
+      "sha256": "4f68c94261124ccf861334cd494f3ab551b45c7fc4ff9e729c6d359ee51fa386",
+      "lines": 105,
+      "functionCount": 3,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20261130000016-create-security-state.cjs",
+      "sha256": "30a4f136bd514f8ae7b165d8c3e958d742869d887c90ecd6b5b7e4c705473865",
+      "lines": 36,
+      "functionCount": 3,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/migrations/20261205000017-add-deleted-user-status.cjs",
+      "sha256": "f4880264faa202cb0df893c277053a889c659a765ec1330a1e950c61e7439ea7",
+      "lines": 12,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/resetAdminMfa.js",
+      "sha256": "699c2195b22054fe71422dd1185a70b5209371c00d8f82653e554050442b27b5",
+      "lines": 18,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/resetSeedSequence.cjs",
+      "sha256": "0d5d927b3077ad55740081d1e21de81874b100b52e39da140bf2822be5cb5bdc",
+      "lines": 12,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/seed.js",
+      "sha256": "d4c836ec7b8759e01e6f86f614418d8705ab0adda673a984554ce44b03542ebb",
+      "lines": 221,
+      "functionCount": 10,
+      "maxBranchScore": 16,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/seeders/20250101000001-seed-ticket-types.cjs",
+      "sha256": "20b32e70752b7612abdb68a25a6c60c4039fbfa40a2f48b61a837a434f3e6bb8",
+      "lines": 106,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/seeders/20250101000002-seed-users.cjs",
+      "sha256": "b42188f5add04cae3cee3b2ae748c1d9557b1e67528e7c01a27d45822b81afc3",
+      "lines": 115,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/seeders/20250101000003-seed-venues.cjs",
+      "sha256": "7f50010e261fba3812d6399b568f8ae29845ef0710f2f409c0124ef82ec67d80",
+      "lines": 160,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/seeders/20250101000004-seed-performances.cjs",
+      "sha256": "a444fe8f3243f395140c914b1d2a75f498bfacc084f0936bedb445da055a0a2b",
+      "lines": 246,
+      "functionCount": 6,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/seeders/20250101000005-seed-bookings.cjs",
+      "sha256": "2ce603cd9e2112ffed98b406db4b1b387619141cb3dbfc1f4eda8bb6abf49333",
+      "lines": 107,
+      "functionCount": 6,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/db/seeders/20251129000006-add-advanced-venue-layouts.cjs",
+      "sha256": "fee05a2946bab7e02ea7b2bf3b877dde320697a40ab515212bfb0f7c4d0b3f55",
+      "lines": 254,
+      "functionCount": 2,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/db/seeders/20251129000007-add-test-venue-layouts.cjs",
+      "sha256": "d5785e2ca3f3d91e9ac53d15347b7bc91f9795d5ea1e8d166beee47916a1b4ef",
+      "lines": 128,
+      "functionCount": 2,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/__tests__/errorHandler.test.js",
+      "sha256": "90d9871053ef8a7e0a06fed872737b9391737df560a51aebfec4b0f58b6d9715",
+      "lines": 31,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/__tests__/requestOrigin.test.js",
+      "sha256": "03e8163fd07444b8f129689e8c9155d3fbf381c6328e882aebf6db30edc1b9a8",
+      "lines": 41,
+      "functionCount": 8,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/middleware/asyncHandler.js",
+      "sha256": "d58da496278a4d3bf93220771fcb8ccb0fb0b7de8512afd925ede0cff6c62572",
+      "lines": 4,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/auth.js",
+      "sha256": "69ee36e11d78b35554695a201a5c1c0b599dcea6aacb2050e1fb88e88cdd4dc5",
+      "lines": 96,
+      "functionCount": 7,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/errorHandler.js",
+      "sha256": "5107175a6eb07222fd73ca86f27ebe7617d56ad99e7fd98478e08647f9216f26",
+      "lines": 102,
+      "functionCount": 6,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/middleware/performance.js",
+      "sha256": "6aa6dd452b2e9a31cd7317f8c602d85941b0dea0dc66d9f1e404023ae1973072",
+      "lines": 28,
+      "functionCount": 2,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/rateLimiter.js",
+      "sha256": "d56b0c3616d140c5c949a19d3197fa066bd2c29d3295c9a53312f881e364285e",
+      "lines": 73,
+      "functionCount": 7,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/requestId.js",
+      "sha256": "86ec09f189285321392e2f006abd83f23fdaea065fcc734fd681d434f0e44421",
+      "lines": 13,
+      "functionCount": 1,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/requestOrigin.js",
+      "sha256": "bda9394d05d9d342045de816c3ae5bdf1496277e2a6410df822e02787f6b0db0",
+      "lines": 31,
+      "functionCount": 1,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/sanitize.js",
+      "sha256": "b05a5b420782e950ad7fddacb1e45818a578f0d1e299239365f5e4a3b8d295c9",
+      "lines": 41,
+      "functionCount": 8,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/timeValidation.js",
+      "sha256": "3b6b3b3cc093d3e0c91bc50e4519bc720abdd816403e96167126b893860b867f",
+      "lines": 133,
+      "functionCount": 7,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/middleware/validation.js",
+      "sha256": "98788fedf67e80801e3d91985732af2c4239b7ff2967b16c25988825feb8d394",
+      "lines": 21,
+      "functionCount": 2,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/validators/bookingValidators.js",
+      "sha256": "077d9d843efb0214704082284d811c1588fd04b00b07b74daa418bf24d7d12a4",
+      "lines": 123,
+      "functionCount": 1,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/validators/performanceValidators.js",
+      "sha256": "467451f7e4acad36b80421241bb1e799e7be89fe1f691f0117196ba13757adcf",
+      "lines": 386,
+      "functionCount": 5,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/validators/userValidators.js",
+      "sha256": "bc0d9dea76c803752fb4fff5a8d65f08d6a27e3a6f63f4810cbe1b801547a905",
+      "lines": 132,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/middleware/validators/venueValidators.js",
+      "sha256": "4d4005da768dd94f431d6f1b5c389ec37c134f63ad196caeff276efa51549189",
+      "lines": 269,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/Booking.js",
+      "sha256": "b5f5ec2b05553dead4530faf89346d2dbf0ded43d8da44d268a99b7b66579620",
+      "lines": 215,
+      "functionCount": 2,
+      "maxBranchScore": 22,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/BookingPaymentAdjustment.js",
+      "sha256": "e2a9334e9552c0c3f101dbe21847d006d093182b130a61f6c64947887ebbda1e",
+      "lines": 15,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/BookingSeatReview.js",
+      "sha256": "478de12136373f4d064f75f81d9346f0274946ef67cc0dec386de0cc3ee3d387",
+      "lines": 15,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/Performance.js",
+      "sha256": "1ee47cf593eff0c68383bd3675b4ecc1c5d718a10212769c6e5a31b7737e54c0",
+      "lines": 266,
+      "functionCount": 5,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/SeatOccupancy.js",
+      "sha256": "40026b0ede066c13341977246351d99d6b39c1cabe41001352705d3c410b8858",
+      "lines": 49,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/TicketType.js",
+      "sha256": "8ba7d6205d61ed749bba9392a7eee136052d9b4329462e4be7a147cfe9f3e07a",
+      "lines": 60,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/User.js",
+      "sha256": "4127b600772b8c044dbb1c9ffe4b229aeca8d5c9611ecdf48630c756a44fa60a",
+      "lines": 233,
+      "functionCount": 12,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/Venue.js",
+      "sha256": "adbbfccce88a3a964db0029d6622b1aa26ccc79f9834915e41d9200951822b3c",
+      "lines": 82,
+      "functionCount": 2,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/models/index.js",
+      "sha256": "05266af2f94f4b7337f135c9f962b72b3c0226bc4bb6e6cd855e45862872711a",
+      "lines": 38,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/__tests__/imageUpload.test.js",
+      "sha256": "3906cf3a57618119637db5d3bc5316ea1b604adb8d353401a0afb5fd1fbd42c3",
+      "lines": 58,
+      "functionCount": 16,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/__tests__/userOwnership.test.js",
+      "sha256": "78829c8c08f327efbb3635aa7238bc6b3c314367a995a2472dbeafb08c0bb46b",
+      "lines": 62,
+      "functionCount": 19,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/auth.js",
+      "sha256": "b318c146b21399bd4e7ff3b7d82252c733f61424c44b616fc5fe83a087acc643",
+      "lines": 598,
+      "functionCount": 3,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/bookings.js",
+      "sha256": "1e97d1ebf8607c1a7b3bc2d53fbf18e3101bc2044fd8a49cef2d82e76204bc4d",
+      "lines": 537,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/constants.js",
+      "sha256": "f74181c2cf7610031a08eb24ad0b866c4dbc5071f09a6c1e045cdc0b28d834c2",
+      "lines": 91,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/devTools.js",
+      "sha256": "9dd82ffc2e85a8d66f0fa9138cb9d39e8145f4a8c959f561ea80c5f89963aff4",
+      "lines": 23,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/images.js",
+      "sha256": "a7d4bb2bc42dfad061ad71536e6685db167ad492dcd55f547aea857752631539",
+      "lines": 210,
+      "functionCount": 5,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/performances.js",
+      "sha256": "94af4d2f3ba41fb5664f28ef4757efc38e430a1b2e1a271391c70cfb1d7c7c58",
+      "lines": 999,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/stats.js",
+      "sha256": "049036dc7c8df24979f75f84c0462781018cb06fe5199c768787e42a402bcf4b",
+      "lines": 22,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/ticketTypes.js",
+      "sha256": "dd86a67febba96f3f02d2c18b93022b79a99d3d55f18d25dbae23269d32cfd7f",
+      "lines": 206,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/users.js",
+      "sha256": "b3a7a7c5426e7d19389bed9c6ef50d542536a31c7b93fb34cb7f64928a22b626",
+      "lines": 860,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/venues.js",
+      "sha256": "1965d4dcecb7be0652ffffa6a39d277953a6055fe9b2bf266921935b6bd69f1b",
+      "lines": 348,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/server.js",
+      "sha256": "dc60b7f350a10de8e4f5964a6bf78e7e10f865362482d492b2effb97eacf1e0f",
+      "lines": 90,
+      "functionCount": 11,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/__tests__/authMiddleware.test.js",
+      "sha256": "4555c88d2b86f793b6e68c2b94611cdb147b8ca2fce28911889c73cc62f615a8",
+      "lines": 128,
+      "functionCount": 15,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/__tests__/bookingQueries.test.js",
+      "sha256": "da85dee349c3dff248f41f0b817b7e8c053b3d58f1fc7b7de11e61b639f08bd4",
+      "lines": 65,
+      "functionCount": 14,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/__tests__/p0-role-strip.test.js",
+      "sha256": "f2ed6e68ba07ecbc3e106b8384190d1d48abedd2edac3540eebd5b975a949bb0",
+      "lines": 168,
+      "functionCount": 25,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/__tests__/performanceInventoryService.test.js",
+      "sha256": "272b736fe834ec50e78224debfc8f9cd5f7d307a5bb65407b6317182223750ce",
+      "lines": 163,
+      "functionCount": 25,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/services/__tests__/profilePassword.test.js",
+      "sha256": "f468f498138a7be6f59fe2788555d6cc7f994f4ca6999db6c955e6691652b0e5",
+      "lines": 49,
+      "functionCount": 12,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/adminMfa.js",
+      "sha256": "aacef5881302fc41da33a431af7d3531e4c39de4da54a08f1ed637e1e6c47031",
+      "lines": 171,
+      "functionCount": 17,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/authService.js",
+      "sha256": "3224227eab6e1507dafc910a5e68af9a6acdb218661c32c9cae534149179f5cd",
+      "lines": 136,
+      "functionCount": 5,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/bookingService.js",
+      "sha256": "99178403374199f7ae73128a6b71746d90acf61d2f769a82be041ca0f4587937",
+      "lines": 837,
+      "functionCount": 49,
+      "maxBranchScore": 34,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "backend/src/services/emailService.js",
+      "sha256": "2c7af59f2960a61d00f18fb8b4d95d92a2b2d29dd24752e24323588495893b2a",
+      "lines": 276,
+      "functionCount": 9,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/__tests__/bookingPricing.test.js",
+      "sha256": "783411fa81681c89b10a3d6f91d5d9bdb09ec26e6b08f1b9062bb2f2f0774cb7",
+      "lines": 78,
+      "functionCount": 14,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/__tests__/businessUserId.test.js",
+      "sha256": "d2e45ab065cd64473e0a0217825da692377ec71a23fedae739e5b7d03e06f2fd",
+      "lines": 33,
+      "functionCount": 5,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/__tests__/occupiedSeats.test.js",
+      "sha256": "a80d9c7822e38001d47cb8909aaceaac823ca525517601275fdec6b9831973ba",
+      "lines": 34,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/__tests__/performanceInventory.test.js",
+      "sha256": "42252678c3e0cc2eb563cd2993eb5d262f8a169ab69c18b7e9fdaa2a6e88fc26",
+      "lines": 85,
+      "functionCount": 13,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/__tests__/performanceSeatMap.test.js",
+      "sha256": "e4fab43bcf51988c5910aebe37f5bca468fb06c2ebb4175c1a3800998913b64a",
+      "lines": 45,
+      "functionCount": 16,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/__tests__/privilegeFields.test.js",
+      "sha256": "74b2335bedbf9cab073e7b3aff63209fb9e46f02769c36729c8b5d2a73e4e24d",
+      "lines": 65,
+      "functionCount": 11,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/__tests__/seatOccupancy.test.js",
+      "sha256": "272291d1fa26ea34ee1598c9089f04ef3c5ec54c00806e715936f50458c3d28a",
+      "lines": 56,
+      "functionCount": 5,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/bookingPricing.js",
+      "sha256": "2451c71b72407163ef652fae06a73d5a3d284726d686ccd9b897619be3490e1e",
+      "lines": 86,
+      "functionCount": 4,
+      "maxBranchScore": 18,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/services/helpers/businessUserId.js",
+      "sha256": "2a487b4d528a0fc0f01d296c0ac5fb4b1861ae8644d9a8a1ce17a53587f918f5",
+      "lines": 32,
+      "functionCount": 3,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/entityHelpers.js",
+      "sha256": "d308672aedd876ad48ea394a2cb27b64cee49e3e300148b42ba4930d150a45ba",
+      "lines": 88,
+      "functionCount": 6,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/filters.js",
+      "sha256": "337c2b55c1fdbe3f8976a84d7229ceb7a89de39d769d55da67209401ad136885",
+      "lines": 123,
+      "functionCount": 7,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/occupiedSeats.js",
+      "sha256": "a35ee641c6d615efcf69d894d934618ef2041f28b4b9dea7b1eab78395098488",
+      "lines": 21,
+      "functionCount": 6,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/pagination.js",
+      "sha256": "08c2b8720a3789c71b573953a9567ff3e2bb1a9f8a5333bdf9f01b141ca40c56",
+      "lines": 44,
+      "functionCount": 2,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/performanceInventory.js",
+      "sha256": "87ab42ad6b94018445394423874cdb6219ced861af91e435ad47c1815deb580f",
+      "lines": 122,
+      "functionCount": 18,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/services/helpers/performanceSeatMap.js",
+      "sha256": "bb9bf364e1eac19b3273b68fd4b2f664265fed7fd16e25d1c70810e60f614c58",
+      "lines": 39,
+      "functionCount": 11,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/pricingSectionBuilder.js",
+      "sha256": "ffdcc60dcfe3822a2cac1015a0db673a611ce37ecec233c5a4f5ae50c1c45346",
+      "lines": 59,
+      "functionCount": 4,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/services/helpers/privilegeFields.js",
+      "sha256": "1bb83657b82e0aed50c42e77d372a8fcd286e44f05fa7c73aa36242fc19b155e",
+      "lines": 42,
+      "functionCount": 3,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/seatOccupancy.js",
+      "sha256": "85e8d766affc51ad2715b0c678c36d54f03913b2dfabe6416a454a553a152e2a",
+      "lines": 74,
+      "functionCount": 9,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/helpers/statsHelpers.js",
+      "sha256": "36a4d71a2f526e4f8eae79717bbb9fc7dfd95edb115b56a6d778f49ad31da5a4",
+      "lines": 56,
+      "functionCount": 3,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/performanceService.js",
+      "sha256": "6256a18e8d67a8664cd827a7baec6b4db4dbb2f483a7f58adb9bcd72a4e405f4",
+      "lines": 910,
+      "functionCount": 53,
+      "maxBranchScore": 26,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "backend/src/services/securityAudit.js",
+      "sha256": "4fc64042e20ab1fff95fca20a6417efbc70c2dbe5428f5ae0d075f83e01b7b75",
+      "lines": 37,
+      "functionCount": 4,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/statsService.js",
+      "sha256": "b904c8c0b2025f15aa6408d4e19ee68efd6c9fcb2c1379bfc20da600b606dd08",
+      "lines": 87,
+      "functionCount": 6,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/ticketTypeService.js",
+      "sha256": "f069d97eca344aa6f5b76cc167cc966291723f5094e250d15482486bf3d7f83d",
+      "lines": 70,
+      "functionCount": 5,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/userService.js",
+      "sha256": "bc92eeb2dde79d92e2ad8fc4272dd2b595010262dc6c797119c35ff08730a62e",
+      "lines": 289,
+      "functionCount": 16,
+      "maxBranchScore": 21,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/services/venueService.js",
+      "sha256": "498dcc521ce2d639f7dd048db816789cb0cb2c1656ca509fe521e229507552aa",
+      "lines": 490,
+      "functionCount": 20,
+      "maxBranchScore": 28,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "backend/src/utils/SeatNumberingSystem.js",
+      "sha256": "7103494ecc6cff4ff7dcfd9ee431ee789c1855b023664439a91bb31c696c1c92",
+      "lines": 442,
+      "functionCount": 30,
+      "maxBranchScore": 21,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/utils/__tests__/SeatNumberingSystem.test.js",
+      "sha256": "e7b81f7a29bd6c586e9d0e3cf6cd40283350957f0e99638dd8b9de6b76de2fea",
+      "lines": 29,
+      "functionCount": 7,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/__tests__/imageProcessor.test.js",
+      "sha256": "cb022d3f28b8d9c62ff20c91aa5e583a585d02b96a0f4ab6b7fd29abdbc72b88",
+      "lines": 49,
+      "functionCount": 8,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/utils/__tests__/pagination.test.js",
+      "sha256": "3fe9105f9280f86ce60489ef8169c83629ef120585ae9358390e5abf990ff8bb",
+      "lines": 22,
+      "functionCount": 7,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/__tests__/sanitizer.test.js",
+      "sha256": "0733b758e49862287ab251ca37a6046be2b13e8e74e36bca545e62ad8a281910",
+      "lines": 35,
+      "functionCount": 7,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/__tests__/seatMapConditions.test.js",
+      "sha256": "4e0b8bc81aaf218e6b248fb94cab56926770428275209d4f51e2ccd47fdd10bc",
+      "lines": 14,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/__tests__/sensitiveDataMasker.test.js",
+      "sha256": "996c47b92d55d7c037d84ca4538360d5faf351298487ebad950500d074f87aba",
+      "lines": 154,
+      "functionCount": 20,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/cache.js",
+      "sha256": "31e36ee806259fd02db0976dc413b48de676d800557a892bc8d948c1ee500294",
+      "lines": 116,
+      "functionCount": 11,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/utils/dateUtils.js",
+      "sha256": "e521c2e90d677af1768b7e0dd6243ef35a7ca53cf842fd08f8ac3c0485358499",
+      "lines": 199,
+      "functionCount": 22,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/errors.js",
+      "sha256": "8640a08572b094ccbf9f8517258bce9befebe81b9e4abb27a6d8a2a9f7a428c0",
+      "lines": 104,
+      "functionCount": 7,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/fileCleanup.js",
+      "sha256": "61ba78ee7bd878592ebb695ae303b4f95cf065f70dd29a247dea4ca251525860",
+      "lines": 52,
+      "functionCount": 3,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/hash.js",
+      "sha256": "fe730a4b91d5c681a7f947d9b5608bc83a98035be06c29033a6c09322b779c83",
+      "lines": 29,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/imageProcessor.js",
+      "sha256": "4787c49ac7b8f7b4fd30d2292738c12a115df8d60ca9497c7fea5c4bd108abd3",
+      "lines": 257,
+      "functionCount": 15,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/imageUploadLogger.js",
+      "sha256": "a009032604a8e59756f06f85b37d9e779cfa88c11cf9c7b14197130ef1192f8c",
+      "lines": 102,
+      "functionCount": 7,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/joiSchemas.js",
+      "sha256": "f8f6fdaad9e6e3b0f7c0c957825b9b5a7d1d655553b2db90b5e6d02043a53a2a",
+      "lines": 314,
+      "functionCount": 3,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/pagination.js",
+      "sha256": "e08282b5ba0a39a6bd755630aa403db3cb2798eb59cff5b5fdabdebb5c2bfbc2",
+      "lines": 32,
+      "functionCount": 2,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/profileImageReference.js",
+      "sha256": "d3fa44e9fa84b39f4936bd81c927b2495615fdf90cabf67c68895dd24b960c1b",
+      "lines": 18,
+      "functionCount": 1,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/queryBuilder.js",
+      "sha256": "5b4705bfffa784b7486f7680c1e46eb11ff34c0e7ad8d4c7bfb0f846bf3d631b",
+      "lines": 96,
+      "functionCount": 13,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/response.js",
+      "sha256": "5ea89d0cae811ad8df5b1af3faec44bf6b990b9a3abe4b0117631df27b52d27d",
+      "lines": 65,
+      "functionCount": 3,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/sanitizer.js",
+      "sha256": "3f8784415a298b79f2ba52444779688533cefc4f4fe71f673ff152a2e2738663",
+      "lines": 158,
+      "functionCount": 11,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/utils/seatIdHelper.js",
+      "sha256": "1c6637283de38e9ee3dfce27a4d9d4d00e744d8f770d6628dd64472041a6f793",
+      "lines": 397,
+      "functionCount": 13,
+      "maxBranchScore": 30,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/utils/seatMapBuilder.js",
+      "sha256": "333beaa9d412f736a4d0314483852c4702571aac3308ac5965be30daec248f93",
+      "lines": 251,
+      "functionCount": 17,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/utils/sensitiveDataMasker.js",
+      "sha256": "b388235bb7d00723e25333f9fdd773c99444e7795eebae8a63e943cddf0e525d",
+      "lines": 71,
+      "functionCount": 7,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/utils/stringUtils.js",
+      "sha256": "2ca0f13ab0b89916443d12f33aba83b866c67458e1cbe7cc2d769cce6a0d0eb5",
+      "lines": 22,
+      "functionCount": 1,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/validation/seatLayoutValidation.js",
+      "sha256": "8f42719a2c8b2a064aa71b04bf423ea0c67fee7e7d4c6951e32e7e80ba7160a0",
+      "lines": 72,
+      "functionCount": 6,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "backend/src/utils/venueUtils.js",
+      "sha256": "810449ae2226d9bc66d2d3a6d85badfa17b9f195d474492680e6a01ec31e058e",
+      "lines": 64,
+      "functionCount": 4,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/__tests__/bookingTransformation.property.test.js",
+      "sha256": "fac28053e61c539cab2534883e87dd2eb4112d6dac20b02ddba0cd75dc632a28",
+      "lines": 396,
+      "functionCount": 50,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/__tests__/setup.js",
+      "sha256": "e20933ae833af7e569aa549996f7f2c71e7fdf350c6b1f559d85bbdc83fda86a",
+      "lines": 16,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/e2e/admin-performance-full.spec.js",
+      "sha256": "871227c3ef61a2395b3a00656c533d1eb1d3da0843cffd6aade73d7dd01c2c14",
+      "lines": 1199,
+      "functionCount": 80,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/e2e/auth.spec.js",
+      "sha256": "ee1749d79ec8f67e172d2265942bceff066ea7f32a0d8776cc9b9881b0b579a7",
+      "lines": 143,
+      "functionCount": 12,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/e2e/helpers/auth.js",
+      "sha256": "da40f6f2342e0e6579230361875397009c0ad282fb6a778484aea084fec0a995",
+      "lines": 52,
+      "functionCount": 3,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/e2e/helpers/performance-helpers.js",
+      "sha256": "a0c08b10ca0f068cba5ff0d09395234900c45807ee965d0bfd7ae692be0f05fe",
+      "lines": 140,
+      "functionCount": 10,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/e2e/performance-add-edit.spec.js",
+      "sha256": "66749c0553925712d7379a471045f0ad199fb9c0dcd901469a9886be26007975",
+      "lines": 352,
+      "functionCount": 14,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/e2e/performance-form.spec.js",
+      "sha256": "596ba80f96a7152d0ae5de77c556e88d0bd5faf6a5a19b315bfa341061dcda69",
+      "lines": 270,
+      "functionCount": 18,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/e2e/performance-workflow.spec.js",
+      "sha256": "4c80590375ff8917fdc6c2ae3b0b018265f18cba46d417f67d1d63f5f9f06fa4",
+      "lines": 197,
+      "functionCount": 10,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/e2e/performances.spec.js",
+      "sha256": "1a95e9983dcc1dfe782d6ef22452281f4bcc103fcc7b78191a9a0ae04f80a413",
+      "lines": 230,
+      "functionCount": 17,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/kiro-test-runner.js",
+      "sha256": "52125a97962f0a5de63cd6d561cbfa95cfab257f97c81683371096bf01edaeee",
+      "lines": 117,
+      "functionCount": 2,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/playwright.config.js",
+      "sha256": "0ce6749dfd53dd4056fb9545d51dab39e9d9e1898f62b32cc6ac77471aca27ff",
+      "lines": 31,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/run-tests.js",
+      "sha256": "f5c0fb3841723359b91ef6dce68578e3668075adc982399bdc6150d8c7e5206c",
+      "lines": 170,
+      "functionCount": 5,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/scripts/deploymentChecklist.js",
+      "sha256": "7e277e8c15ce3fab893572592ba8832dc1161545868b6515c11be71c868ecaab",
+      "lines": 516,
+      "functionCount": 14,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/scripts/migrateBookingData.js",
+      "sha256": "05a2dc9bb21ad257166565c6cb24c7bfee40dd9934db757c81e7ec91e4b88698",
+      "lines": 427,
+      "functionCount": 13,
+      "maxBranchScore": 19,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/scripts/monitorProduction.js",
+      "sha256": "d4e3174ae49a29c43dc2847c6c5843eacc59f048540bc153d4d5b1acbd70dde9",
+      "lines": 575,
+      "functionCount": 20,
+      "maxBranchScore": 26,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "e2e-role-tests/scripts/runProductionMigration.js",
+      "sha256": "020235d9c79d7e62f5cbc4bb46368d49ef740ba5c6bdb2cf63f420cbcd7cd694",
+      "lines": 717,
+      "functionCount": 24,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/scripts/runStagingMigration.js",
+      "sha256": "1e5a602fd1644081f12652f7c922ca16c45948439d2d9465649aadc50cf6e2ae",
+      "lines": 712,
+      "functionCount": 28,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/scripts/validateStagingMigration.js",
+      "sha256": "a2e03c26b5f031aaa905263b87162b6c20d78775b26e8702257bedb14f7788b2",
+      "lines": 143,
+      "functionCount": 3,
+      "maxBranchScore": 16,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/src/core/ErrorCapture.js",
+      "sha256": "267d6e6bc76282d1dd8bc15c26605248d5af025e815c837ab560069a86c579f4",
+      "lines": 334,
+      "functionCount": 16,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "e2e-role-tests/src/core/PageNavigator.js",
+      "sha256": "73a49d0ed255e797954c96d0ac30e2b9eb1112cc7e79b0162121a2ba32922ed5",
+      "lines": 301,
+      "functionCount": 17,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/src/core/ReportGenerator.js",
+      "sha256": "14bff8e0b52816aea0df985061a2c30a3d7c5edd16807d8c27a55623f485ddd7",
+      "lines": 452,
+      "functionCount": 22,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "e2e-role-tests/src/core/RoleManager.js",
+      "sha256": "f57c085808d3ac4acc834864ed37f94d106885e6eb6db442a4b3e16e77d8ffee",
+      "lines": 273,
+      "functionCount": 11,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/src/core/TestOrchestrator.js",
+      "sha256": "f81ba8bfbb87ce3abf967b4b88038661f05bdd8e8e2dd3ee4eec073a3e70dfb6",
+      "lines": 362,
+      "functionCount": 10,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/src/core/WorkflowExecutor.js",
+      "sha256": "f8375a7ba52a4f7411603afbb7d75c5cd87be9ec099b5dbfc3b288e1e6dfe888",
+      "lines": 294,
+      "functionCount": 13,
+      "maxBranchScore": 13,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/src/utils/ConfigLoader.js",
+      "sha256": "cb0c2cd068eae5b5d63ef9514be469b1077f47c58c00e94699908adede6b30cf",
+      "lines": 107,
+      "functionCount": 5,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/src/utils/FormValidationTester.js",
+      "sha256": "d3109f16e454cd44102c811b79e795b6e991c7e3ab3421e25f8febcc20cf7009",
+      "lines": 197,
+      "functionCount": 7,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "e2e-role-tests/src/utils/MCPClient.js",
+      "sha256": "0f978f87ed6d1e0a90ad2a64ef8815227d886e03ccfbd414bf53e9c469e6ad9b",
+      "lines": 302,
+      "functionCount": 22,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/src/utils/ProgressReporter.js",
+      "sha256": "e5181fb8573e4a320809a570bad12d8378f3c35c986479de0c0e413ffd8937a6",
+      "lines": 87,
+      "functionCount": 9,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/src/utils/TestStateManager.js",
+      "sha256": "f8298a3caee06bb79bb5fcb7c38fbede0491f9fb2b88c2b345964de2c4d03e04",
+      "lines": 63,
+      "functionCount": 5,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/src/utils/UIInteractionTester.js",
+      "sha256": "11b33fb25d8579bb7371953c43590d556b346f10a201b1500a212eb0d1ecd227",
+      "lines": 168,
+      "functionCount": 9,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/src/workflows/adminWorkflows.js",
+      "sha256": "f6dcff1526a11d61aaceb993c8e754c40461271eebce95181fef783b59a35d12",
+      "lines": 520,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/src/workflows/guestWorkflows.js",
+      "sha256": "9ddbf10857d852cadf8310a2cb526eeda8fd0752673dd0f3de2f86195ad86056",
+      "lines": 128,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/src/workflows/index.js",
+      "sha256": "e571afced2079cebe9decf8eb2957636a833c02748ea12da81ceb3c179ce0b89",
+      "lines": 17,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/src/workflows/userWorkflows.js",
+      "sha256": "3fcc95fb847f42785a1ad467c1918e47474d4fbcb1be4892fd8968a6618621e6",
+      "lines": 183,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/test-admin-performance.js",
+      "sha256": "e264db2d0c3900672e392a7f6e188c8c8ffa0d42c78bc62be93520517954145d",
+      "lines": 107,
+      "functionCount": 1,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/utils/seatIdHelper.js",
+      "sha256": "eb1984663c5f22d84ce00dc3037af2bb4781cd750c508b079e9d1582e2b2ddf7",
+      "lines": 122,
+      "functionCount": 7,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "e2e-role-tests/vitest.config.js",
+      "sha256": "70ffcc98fd6d9ad5f7e5d486b52081a71923cc768e1682f6a39f6fbfca4ddf4a",
+      "lines": 11,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/eslint.config.js",
+      "sha256": "b08d899645859e0a46b27c44a1c2996fc89c18274ab6df8355e6b6766a9f625f",
+      "lines": 73,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/postcss.config.js",
+      "sha256": "e32657baf631d7c5f4dc67b4b2ee0ec8e7d5b3c41860e09cddce7c0377cd80bc",
+      "lines": 7,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/scripts/copy-webfonts.js",
+      "sha256": "22c9e4e38762297b23aed3a5cb867d31c559fbeccc69e7478204e9786518b4eb",
+      "lines": 31,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/__tests__/setup.js",
+      "sha256": "bbaa1e756d1b737e6f05927eb98919792203c7faa74815a137683ffe75410d6a",
+      "lines": 32,
+      "functionCount": 10,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/common/index.js",
+      "sha256": "40db5cbf570930222c7bf95935a3a44191e480433acb0231caec828f7a85e1ad",
+      "lines": 3,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/BookingCard.js",
+      "sha256": "c2989904c3a34d0558f5652c8362415878342c67dad9622153295c065848c1ae",
+      "lines": 440,
+      "functionCount": 11,
+      "maxBranchScore": 23,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/DataTable.js",
+      "sha256": "b0c8b483b489719e5cd55128c276bc1ee316b9068f29352cfdbc2c216ebaba4b",
+      "lines": 642,
+      "functionCount": 50,
+      "maxBranchScore": 13,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/DataTableExample.js",
+      "sha256": "0f28909a611ded11822180b490e1abea03c58436864d1fead5eb1247988eda87",
+      "lines": 134,
+      "functionCount": 7,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/EmptyState.js",
+      "sha256": "f140049815c00027fa3694d1ceaa253f672c68de16794a608e2a1eb65f811450",
+      "lines": 30,
+      "functionCount": 1,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/FormComponents.js",
+      "sha256": "79b12fd8d0dbbc584afe3974cc30e298fbbe1ad28eb3504a2acafec262db6f5c",
+      "lines": 592,
+      "functionCount": 25,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/ImageUpload.js",
+      "sha256": "5a615e3fd0ba751f688ad13e7b6b25b52c2bfdb9ff6d8b7069cae0d462d657df",
+      "lines": 188,
+      "functionCount": 7,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/LoadingState.js",
+      "sha256": "b040ceac0c73e4c2e13bb2566f4b9b98e4ccd2ca889db7b7a882798952182291",
+      "lines": 90,
+      "functionCount": 3,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/Modal.js",
+      "sha256": "94665ad5624dd82b41e31f942f9ffaf26621b752c25e5977d34885232e204bca",
+      "lines": 185,
+      "functionCount": 12,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/PerformanceCard.js",
+      "sha256": "55f41285f4827b0ead103f31f9655cca38becdc34ac6d0130db11a516c537b25",
+      "lines": 395,
+      "functionCount": 11,
+      "maxBranchScore": 16,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/PerformanceFilter.js",
+      "sha256": "d099f4ba2253191e550a6ef0adc5ab96b69ec50483c2330db67edf09aa67f053",
+      "lines": 690,
+      "functionCount": 60,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/components/PerformanceFormSections.js",
+      "sha256": "4775d274e54b24f8e209077fd0e7382e4ee0766dd2ad9c330124deab82b1ca38",
+      "lines": 278,
+      "functionCount": 8,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/SeatLayoutCustomizer.js",
+      "sha256": "c4909d88cfee6958b889226a80b72ef0e27f2f25d52d606f99084b41dca69e5f",
+      "lines": 209,
+      "functionCount": 15,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/SeatLayoutEditor.js",
+      "sha256": "1330309fce9528b43e9e2b45ffaab7cb4e100da3a5b4c40dcc7fc79f8f599e14",
+      "lines": 163,
+      "functionCount": 12,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/SeatMap.js",
+      "sha256": "a4e3dbb66705980700af64cebad38873f010a0b555f5d5bdbf18a89078e991ea",
+      "lines": 264,
+      "functionCount": 14,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/SeatMapViewer.js",
+      "sha256": "75a2da33726f787fab10c899980296c0ff8f32f4133dbcb76b96e02fe2fcdc4c",
+      "lines": 234,
+      "functionCount": 19,
+      "maxBranchScore": 13,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/ShowtimeActions.js",
+      "sha256": "099b04841ac15f77849d941655cc5e38daa2070b60d51216e3f1feea44657af6",
+      "lines": 96,
+      "functionCount": 6,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/StatsCard.js",
+      "sha256": "afd1fd31cf75459b911deb12c112b5a4de92664afca342d448bb129bfe0240f2",
+      "lines": 148,
+      "functionCount": 3,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/Table.js",
+      "sha256": "17b2e6e4f6aea4a2f470ef29cc3aa11ba059d1a3fda83b65543e00d84c58b1ad",
+      "lines": 552,
+      "functionCount": 25,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/components/TemplateSelector.js",
+      "sha256": "558751c759d052b8424fd5a03a0de53ab8c536f604ccb8400ce74992a1d00407",
+      "lines": 174,
+      "functionCount": 13,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/Toast.js",
+      "sha256": "4f0c2f97cab85f2d07d12eb8d0db231dc05e2199601b5bdd813f524129322131",
+      "lines": 220,
+      "functionCount": 16,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/VenueLayoutEditor.js",
+      "sha256": "1490e9035248d0723c180ab071e3b68f5f30a6369cbfe32ec231d8c2289020e2",
+      "lines": 12,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/VenueLayoutEditorSVG.js",
+      "sha256": "3f07cdde1029df166520d309d8136e2576540ed7bb2acb37f32ea6a5ca780df6",
+      "lines": 740,
+      "functionCount": 38,
+      "maxBranchScore": 25,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/components/ZoneEditor.js",
+      "sha256": "d68e37cac358ba2016f2eb1889350fe936a7f696aacb83c4b401824c9832b3c4",
+      "lines": 146,
+      "functionCount": 9,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/ImageUploader.js",
+      "sha256": "c12035576f5b838293b79d18aa741d62073a3df3993a2872fcd8c96cc200c50d",
+      "lines": 520,
+      "functionCount": 28,
+      "maxBranchScore": 13,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/PerformanceCard.js",
+      "sha256": "c0783cfebe9693b359eeb275478bb7bc9ab7df1da9eee0973a78bec52035920c",
+      "lines": 93,
+      "functionCount": 1,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/PerformanceDetails.js",
+      "sha256": "fee2c16d89453a396543d40d08e9467bc6f89560c8316aa3a34e16ab418f0301",
+      "lines": 52,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/PerformanceWizard.js",
+      "sha256": "4bcd2eafbf0200ee4a757ca3b769cb31eb1bce638899b4aaf2d087e7c34623ad",
+      "lines": 696,
+      "functionCount": 21,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/PerformanceWizardHandler.js",
+      "sha256": "621416d18fed73c9ef5cb8778db18dc0ca683c54eeeca5bc93989ba348a09b78",
+      "lines": 1203,
+      "functionCount": 70,
+      "maxBranchScore": 22,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/QuickEditWizard.js",
+      "sha256": "0c4455fb5c90b11e756122ec2c581a830e5560220540a5e7db951eca301c35e1",
+      "lines": 24,
+      "functionCount": 4,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/SeatMapPreview.js",
+      "sha256": "e37b70bb2f0ed7751319aeed4aaec73d00137a41f6076a090799832d0a966938",
+      "lines": 743,
+      "functionCount": 37,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/components/admin/SeatMapPreviewHandler.js",
+      "sha256": "42c7bddbb8b7e75e8fcb56a2f2876c80850720fae1e19cc4cbd46d0672b85ede",
+      "lines": 384,
+      "functionCount": 34,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/ShowtimeAvailabilityBadge.js",
+      "sha256": "58d72f45fa819832249c22e29fc6dd1ce34ef91bbe09d6c230ac219478ce230f",
+      "lines": 124,
+      "functionCount": 4,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/ShowtimeManager.js",
+      "sha256": "68f395f5d3f0a284ef889e7e640610a0238810525c6e6dc6d3b3883cbae8eb64",
+      "lines": 99,
+      "functionCount": 5,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/VenueEditForm.js",
+      "sha256": "88b612a65474851b1d68963cff08298955ee492fa48a3c7f3e7c62f0370e0cba",
+      "lines": 40,
+      "functionCount": 1,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/__tests__/showtimeIdentity.test.js",
+      "sha256": "d4b7b5c6c0c0b1c24f760244e0dec97c13228cd4e50d12e4b5e7351b0548bee8",
+      "lines": 50,
+      "functionCount": 9,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/index.js",
+      "sha256": "61b3caa8b7f3db1ff4f9cc96d3b202c1a86feeebf1188c576f76b799998cbbfe",
+      "lines": 12,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/performanceDetailsView/bookings.js",
+      "sha256": "271553d2b1d415996ad5cee57263e604226d924dfeefef177504ef897dfca018",
+      "lines": 321,
+      "functionCount": 14,
+      "maxBranchScore": 15,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/performanceDetailsView/chrome.js",
+      "sha256": "d789f3dcd939fe8b9da6c2b55af661cfd4d4583f509a060767ed4762aa5d9dfb",
+      "lines": 127,
+      "functionCount": 5,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/performanceDetailsView/seatMap.js",
+      "sha256": "4d7bc7980ad3749276fae435c7d75423f0fb41f90f574ee8dfcb2c5de45efe24",
+      "lines": 284,
+      "functionCount": 9,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/components/admin/performanceDetailsView/sections.js",
+      "sha256": "d17ce9d74b3044c3edabb57f7f063c04a0fcecce1316ab889d065a4b2b9d97a8",
+      "lines": 358,
+      "functionCount": 25,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/venueEdit/__tests__/rendering.test.js",
+      "sha256": "23a97b2be52267bff679ee4b4d282d437ecaca28815df4bf710d46e52639a163",
+      "lines": 56,
+      "functionCount": 5,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/venueEdit/actions.js",
+      "sha256": "c22d12407d294fca18cb0ce0c117bfdab4ce010cb36e28d8acc6904dd3bc4daa",
+      "lines": 275,
+      "functionCount": 16,
+      "maxBranchScore": 16,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/venueEdit/layout.js",
+      "sha256": "0a756b04083bc544bd013bbbf9124dbd7fe4ac860f9f844bb93d76901f8e5784",
+      "lines": 342,
+      "functionCount": 11,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/admin/venueEdit/numbering.js",
+      "sha256": "c8e922d9039a0b75e6a65fccfc8037b3cc4d20713fe186c3eb14b10ebc87ff7e",
+      "lines": 593,
+      "functionCount": 20,
+      "maxBranchScore": 19,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/components/admin/venueEdit/pricing.js",
+      "sha256": "0da6217968212cfca1e0158c01f5e9595451754e1196658e3eee199d45378559",
+      "lines": 233,
+      "functionCount": 6,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/booking/BookingProgress.js",
+      "sha256": "2f1ecf3740717d50e9f6918c4aadafe6985abb9453839b98cdb1cd80c9c29042",
+      "lines": 59,
+      "functionCount": 2,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/booking/BookingSummaryCard.js",
+      "sha256": "57e33c404e744bd242bffeb784258bb0afd3d65c4a5df77bd3b03a5021d0bf39",
+      "lines": 86,
+      "functionCount": 2,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/booking/SeatSelectionStep.js",
+      "sha256": "2b7775cb27001eb7ed3c7783ecde1152c119ebaa3685b1e79d096d62a7951ff3",
+      "lines": 94,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/booking/index.js",
+      "sha256": "cb1b709830e476cb2b4f4e41b0b35d051e8f2d91aa810ea5812991af31ee4b9a",
+      "lines": 4,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/Avatar.js",
+      "sha256": "5f570af9bea2627a3125c7ec832bfff745dbba61df134ebd99a7e7a5f4059267",
+      "lines": 272,
+      "functionCount": 12,
+      "maxBranchScore": 15,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/components/common/Badge.js",
+      "sha256": "4df885f952b38d58e56dd83aef58772a4d6dc8266dc1444f2427f4fe098b86fd",
+      "lines": 32,
+      "functionCount": 1,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/Breadcrumb.js",
+      "sha256": "b50bb9e0a3d6725e99d70bc1ac69c6df3753dae201ac8c7532e72d4218d3d6b3",
+      "lines": 63,
+      "functionCount": 4,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/Button.js",
+      "sha256": "340f6e59a6ada30c6de050b5c482ef3075834907cc014d779d4f087e7e714375",
+      "lines": 65,
+      "functionCount": 2,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/Card.js",
+      "sha256": "8fe911235ee99717c3e9d457c3a87fba6e8c05d8dd7f41823455d1c96908b5c3",
+      "lines": 35,
+      "functionCount": 3,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/ImageUploader.js",
+      "sha256": "2b51fbf7ed0d935938a8a9f85f1aae2a92c3ade685a38eb0406ed09f4a0781a2",
+      "lines": 378,
+      "functionCount": 22,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/LoadingStates.js",
+      "sha256": "c06fcd6600baa2cf920cd4fb6293b6e7a9141db7056ef6ecfed24e063b98c191",
+      "lines": 165,
+      "functionCount": 12,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/Notification.js",
+      "sha256": "94dcbe3e6de0d3493fd37c750034bd7e738f35b24f6e9afccab8dc0b5bf99470",
+      "lines": 135,
+      "functionCount": 10,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/QuickActionsToolbar.js",
+      "sha256": "3426bfb11098a2d3a0b91acfbb2e13900c056840ae44450d4ffd18b1c0b29c55",
+      "lines": 80,
+      "functionCount": 4,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/StandardModal.js",
+      "sha256": "1961d06f5304b51cff0afc87a748e8fb8a3765cbb53a36f26ce4ee7c1731c359",
+      "lines": 125,
+      "functionCount": 6,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/common/index.js",
+      "sha256": "87dadc16a3543c8acaea301a7ea7109ef7c3e470bf2d84ceca2c24f5fa51c1a7",
+      "lines": 11,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/data/DataTable.js",
+      "sha256": "7f4264db1a1ab20b76660cde20a9e82f38cda6ecdc7982382c3c90f8ec33bfed",
+      "lines": 567,
+      "functionCount": 49,
+      "maxBranchScore": 13,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/data/EmptyState.js",
+      "sha256": "d73f51085a29ffc9b098d8a82789d3481dbb807814f2b1ba370b8722048e2667",
+      "lines": 29,
+      "functionCount": 1,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/data/LoadingState.js",
+      "sha256": "c77ccd72089088fad013c6de02cfef89cfb03c5dcfb1ebc9cab11809aa936cc2",
+      "lines": 90,
+      "functionCount": 3,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/data/StatsCard.js",
+      "sha256": "2f55dfc42355ba5877f4a6d044b74754eba4829337f2a9318fa224d1611f9336",
+      "lines": 147,
+      "functionCount": 3,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/data/Table.js",
+      "sha256": "40999ac63124e9c89846e7bc92590f9dce47d45729d82bf43fc967150ce2f0a8",
+      "lines": 523,
+      "functionCount": 25,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/components/data/index.js",
+      "sha256": "3d0a03dc093231aa10fec6fec8357247d72e7fb0e78a2da181677ecb50635f61",
+      "lines": 7,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/forms/FormComponents.js",
+      "sha256": "e17cd9743a9029a79076bf8c1e2ee4d1db4e4211d7ac10e5aa7727a7a98980e4",
+      "lines": 592,
+      "functionCount": 25,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/forms/ImageUpload.js",
+      "sha256": "d1602158c7516f318578a01d5aa3dabad032f19035beae59be64d2773baadc76",
+      "lines": 180,
+      "functionCount": 7,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/forms/index.js",
+      "sha256": "fc2d76b8ac3cdb85965d5e550894c9e6ed891b4a751ffdf1b9b776329d7b2508",
+      "lines": 14,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/index.js",
+      "sha256": "72f45a9b92c514f66a09efcf2238fc914fbdcfea4353b7948bc0092e1c887f5f",
+      "lines": 46,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/layout/Footer.js",
+      "sha256": "58ef87ee93b6bb6e08dedbff03b9e90c7c640f4e27a4499b7fe430a7fcd2bbcb",
+      "lines": 221,
+      "functionCount": 11,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/layout/Navbar.js",
+      "sha256": "128965ca068a6b21d579f8a1b8904ed232ae65f6b270c87d810b62f93743d0ed",
+      "lines": 531,
+      "functionCount": 30,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/layout/PageLayout.js",
+      "sha256": "34c14d0d02c79ddef5e8db994306fa238a858b57d20ff7e48ec709bbb0a34cc9",
+      "lines": 201,
+      "functionCount": 7,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/layout/index.js",
+      "sha256": "05e2dc4d9935f146b79f7310bd50e83a51a59888bd0dbf48faa555d67f193644",
+      "lines": 13,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/venueLayout/__tests__/events.test.js",
+      "sha256": "cf3408616a0343e983849ba11dccdaefbaaba3d02e88fb6feecf7dbb096fe256",
+      "lines": 43,
+      "functionCount": 6,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/venueLayout/events.js",
+      "sha256": "1a9252ac4acb1f5567a08f5889495ed0c07c28fa0838de39abbe0f4f99dfd297",
+      "lines": 382,
+      "functionCount": 26,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/components/venueLayout/markup.js",
+      "sha256": "9b8dd04735397d81a5b0a60f10a52723495bca08fda477913285252524d65132",
+      "lines": 541,
+      "functionCount": 24,
+      "maxBranchScore": 13,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/components/venueLayout/preview.js",
+      "sha256": "a533c67ecc90d9ae49f7e93cc81067d9a56dc3cd67e02afa46761619c2012920",
+      "lines": 383,
+      "functionCount": 18,
+      "maxBranchScore": 23,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/config/api.js",
+      "sha256": "6648f0c7e0932d322637e83fa0ab9fda008d30f18f24662ffcfde65a9dc60633",
+      "lines": 108,
+      "functionCount": 22,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/config/config.js",
+      "sha256": "db4bb16859701023831b64a0adcd57dda3dfa3c3de1a4c68620959355791051e",
+      "lines": 152,
+      "functionCount": 4,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/config/designSystem.js",
+      "sha256": "947d833a5d59242e3f5ba1ff2cc507fe3c6b375cc7aa4b2be2b58caae7bd2791",
+      "lines": 170,
+      "functionCount": 3,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/config/index.js",
+      "sha256": "ac3874ac820aabba203ca2c57a182e1526f794291b5999c017913cd72dfbd017",
+      "lines": 6,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/config/routes.js",
+      "sha256": "ca25650ffc97829f78bb306b467bc3b4e0969eed49790510888fdac1c8fcc03d",
+      "lines": 331,
+      "functionCount": 7,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/config/tierConfig.js",
+      "sha256": "621a6e0bc43bf2f0df892be4076991af8e19171fe31f5d8ca6f0b0d1d27cc5ad",
+      "lines": 63,
+      "functionCount": 3,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/main.js",
+      "sha256": "9b1407cbe48800f1e6f996f9a54aae5ee26064eb157825848490f11cf0af0ed1",
+      "lines": 126,
+      "functionCount": 15,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/HomePage.js",
+      "sha256": "06c6c4257650c8a3fa009440ac840797b4fcbcc8fcb07256ab8073377d1ade01",
+      "lines": 116,
+      "functionCount": 6,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/NotFoundPage.js",
+      "sha256": "2616b488de9f3a43d43092d2ce3c54557efb7b455d205d2a90f7e8fd2aac71ad",
+      "lines": 21,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/PerformanceDetailPage.js",
+      "sha256": "272aca775137ed2b7a200b723c0168f184836cf1f6533d917732fa5f5b9351db",
+      "lines": 260,
+      "functionCount": 14,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/PerformancesPage.js",
+      "sha256": "045dfeccd9f0ef7e6878affa930eacbc9b64b5e1363ea39d4a0d7e14b7ecfb0d",
+      "lines": 248,
+      "functionCount": 14,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/BookingsPage.js",
+      "sha256": "af62ee039267cf43269e150ccb07b4204256262b8ec85d4c352601383fe87ce5",
+      "lines": 81,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/DashboardPage.js",
+      "sha256": "6992321017905de52cf9fe78512fc8e63ea55d042d65a64d8883394d424718e1",
+      "lines": 302,
+      "functionCount": 4,
+      "maxBranchScore": 13,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/PerformanceDetailsPage.js",
+      "sha256": "e05f900978689ca4b7498f524688080fb3f57558a0abb049b5af3ebae4bb5497",
+      "lines": 112,
+      "functionCount": 2,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/PerformancesPage.js",
+      "sha256": "cea3d737c475821c076bd388b1c71abd5ddfed0f2c3a1755bd7b9d51ac659b5e",
+      "lines": 175,
+      "functionCount": 3,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/SeatsManagementPage.js",
+      "sha256": "d2fb394b7911827b509768909d33fbdc4dc74b6286623fe602273b53106279ee",
+      "lines": 147,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/SettingsPage.js",
+      "sha256": "9762ddbf25c0ab4c42aaa96a7c5c524b475882485c2d11e03654d2f8c1be0a6c",
+      "lines": 1046,
+      "functionCount": 40,
+      "maxBranchScore": 21,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/UsersPage.js",
+      "sha256": "f0920155a9b096315eb92e5590a7ebe0fe2bc7f02710ed1cab997a8be1b4fee9",
+      "lines": 95,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/UsersPage.modals.js",
+      "sha256": "2495126dd36e8e4cfe803b59f405302d424793a4bda27b76f90cbb15fe1260d7",
+      "lines": 231,
+      "functionCount": 14,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/VenueFormPage.js",
+      "sha256": "c9b4e7b516dbbbf69cceeabd8b033d30f253180bf9552eaa1a0e33f0ed432c25",
+      "lines": 693,
+      "functionCount": 40,
+      "maxBranchScore": 16,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/pages/admin/VenuesPage.js",
+      "sha256": "bf54af6a4dc3b5b07837e2a8c668ff9fc98b5429e897ae9b79b3845f8a6ea6e7",
+      "lines": 19,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/__tests__/PerformanceDetailsPage.accessibility.test.js",
+      "sha256": "dc41cf2a4cb97b03653de1924b2f28c23a7d22e8685284709b744154e9177e3c",
+      "lines": 384,
+      "functionCount": 32,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/__tests__/seatDataLoading.test.js",
+      "sha256": "f3a6e6d024211acf9a184ca297f65ebe77c378b51b28f8da3a9730cf8c13c8e7",
+      "lines": 42,
+      "functionCount": 9,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/__tests__/showtimeInventoryRendering.test.js",
+      "sha256": "504461b9394767b99ce675155aab0df15b276f5f7de663546e4a6f0d82ea4a79",
+      "lines": 42,
+      "functionCount": 8,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/bookings/details.js",
+      "sha256": "5aebe9c207d8ad37b719c5b972c9c21dba96e9805f6c18fbcdd03b9c2d98b90b",
+      "lines": 618,
+      "functionCount": 46,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/pages/admin/bookings/filters.js",
+      "sha256": "5d1e9ca24872bc23bf6fb3a2fb8f8a17a9101e27f7d9ce9cf1a98a7585764d78",
+      "lines": 182,
+      "functionCount": 12,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/bookings/table.js",
+      "sha256": "fa384fa4aa2e8411cec937045c9c5d60bd36ce944652ba54753bf76d82d10b69",
+      "lines": 545,
+      "functionCount": 56,
+      "maxBranchScore": 20,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/bookings/workflows.js",
+      "sha256": "c96bebe657cc4e6a34a0e95165f5e3b51522854a3a081fade07c3cd4409d8c14",
+      "lines": 664,
+      "functionCount": 63,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/index.js",
+      "sha256": "117ac46c01b20f2422cc43ea8e2299befb2c3c6bbeb09a9ff2a130c3a34d8ed6",
+      "lines": 10,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/performanceDetails/__tests__/bookingLifecycle.test.js",
+      "sha256": "98de1e72f25978504164469145d1fe397381b6170a5b4cf22deb344ceff26212",
+      "lines": 42,
+      "functionCount": 8,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/performanceDetails/interaction.js",
+      "sha256": "21a4c4b0a1678edd1144b8b8dbb929173ccc566d24e62c0a9b2614e8d7c3cf8f",
+      "lines": 1312,
+      "functionCount": 79,
+      "maxBranchScore": 33,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/pages/admin/performanceDetails/renderChrome.js",
+      "sha256": "76ca670fc1846180d826f405b9a1cccfb9ff8115c8b93599186a3f50d03640cf",
+      "lines": 917,
+      "functionCount": 21,
+      "maxBranchScore": 24,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
+      "sha256": "9a9019cde6cb7192dbcce2de2d5b191f8fed1e6ab48c24c9f3d0029b2e812a7e",
+      "lines": 1108,
+      "functionCount": 54,
+      "maxBranchScore": 17,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",
+      "sha256": "3213643fc3cc360bddeb24a43ab9fbb9951067434055bf0f30d6ee808892f7b1",
+      "lines": 450,
+      "functionCount": 20,
+      "maxBranchScore": 21,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/performances/details.js",
+      "sha256": "fa0a2babdef4e96d0437f4060f3f4e9245e4538a0f7bb50835adcd3ff999d0a5",
+      "lines": 447,
+      "functionCount": 29,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/performances/helpers.js",
+      "sha256": "f943867d2189b6fc611d31d4c4ba2ce82c56caa7e6197374411aa5abbc3df85c",
+      "lines": 83,
+      "functionCount": 10,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/performances/listView.js",
+      "sha256": "fbc2cbc7a99daab4d60fda381a071b7162fe95c0761ab521caeb442519f6b981",
+      "lines": 305,
+      "functionCount": 17,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/performances/seatTemplates.js",
+      "sha256": "64734f82efe9c9a5f6c5d75aed90828bd5cf5528872de45ecbe978ab6214c53e",
+      "lines": 510,
+      "functionCount": 27,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
+      "sha256": "a88ddef58e8bdaa7332fd398d3a41974c8d93df1109b42b736f202eca3b0e647",
+      "lines": 1140,
+      "functionCount": 59,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/pages/admin/performances/wizard.js",
+      "sha256": "24c322cfd65102716e03455fcecd85a950a6f8343f61302f0475f9166343064d",
+      "lines": 256,
+      "functionCount": 13,
+      "maxBranchScore": 13,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/seatsManagement/data.js",
+      "sha256": "1506eec40a51b8d76e265551564112fd7819579379c1eee4bd577f7bd41d6dbe",
+      "lines": 392,
+      "functionCount": 37,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/seatsManagement/editing.js",
+      "sha256": "b87f899c3d54e7a5173f24b6d433fc08c85939a313f97af52f400a23cca9f787",
+      "lines": 859,
+      "functionCount": 54,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/pages/admin/seatsManagement/map.js",
+      "sha256": "e85ecbc36781e47efec413cbaaeeeecc6de4c59afc37dc46c5075ae43d99b3a1",
+      "lines": 213,
+      "functionCount": 17,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/users/accounts.js",
+      "sha256": "f13458dc5e993778baa9023c6ad3a560b5d840e1309263f47ff440d4f77a8912",
+      "lines": 395,
+      "functionCount": 13,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/users/list.js",
+      "sha256": "e87ebe33a9e533ac29b458f09f5fb8b76262b78535af21ae21ed2aef907d51df",
+      "lines": 292,
+      "functionCount": 17,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/users/profile.js",
+      "sha256": "6ea0a0e3bf9c424b72933d79e14dba6401e091e5d32dc56eabddce974b96aadd",
+      "lines": 767,
+      "functionCount": 45,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/venues/VenueController.js",
+      "sha256": "45d5d5d4dc2c7c16acb309028768e609fedcc0061e07e653061c86b8aa331d4d",
+      "lines": 171,
+      "functionCount": 21,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/venues/VenueModel.js",
+      "sha256": "7f410cfb5bd9e5c37dda69a5f4141050f255cbf3abdce37b0e93b87a532152f5",
+      "lines": 207,
+      "functionCount": 20,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/admin/venues/VenueView.js",
+      "sha256": "52e3037fd04e5a0e3a43c970b850f4a9e197d928001dba6a52dc039eaaed242e",
+      "lines": 741,
+      "functionCount": 32,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/auth/LoginPage.js",
+      "sha256": "dc73f5eb4617aaac8139eb093ef29581094db893d03a19fc99a5a6b2807608b2",
+      "lines": 363,
+      "functionCount": 18,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/auth/RegisterPage.js",
+      "sha256": "54df35786f8ac2ed5cfb078323850dd85290335ec26284870ed33c1461ed4120",
+      "lines": 539,
+      "functionCount": 17,
+      "maxBranchScore": 20,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/auth/index.js",
+      "sha256": "cc7c3230b7451ea85ff569bef5d224c63b33fc41cb68588d1ee11a6a65e0c353",
+      "lines": 3,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/index.js",
+      "sha256": "d4f8518e3f78de01d10fad05a34da8484609209379b597e08c88c05557601ec2",
+      "lines": 9,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/BookingPage.js",
+      "sha256": "0521040e6fdf3d1f252a53caccc84b4796bd4556867346d92c8a5c9fb6d7cf61",
+      "lines": 117,
+      "functionCount": 4,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/BookingsPage.js",
+      "sha256": "97d357178cda65fead2c2c9272e1b698fad67486ad9e7cee6867b14bf42c790a",
+      "lines": 755,
+      "functionCount": 51,
+      "maxBranchScore": 20,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/ConfirmationPage.js",
+      "sha256": "d06c9b96997322561c7d7d167f6058943ed6a76d676b9f539143c5fa331e5826",
+      "lines": 239,
+      "functionCount": 8,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/DashboardPage.js",
+      "sha256": "c8814cf9c77c9389a3751c1649c08241ba88af2f7730ac3f15c93490e41da99f",
+      "lines": 449,
+      "functionCount": 23,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/ProfilePage.js",
+      "sha256": "ca5f959df3fe8d283218a8214c4c25c44d4c29335080a8b03934ee0214d32f4d",
+      "lines": 737,
+      "functionCount": 19,
+      "maxBranchScore": 29,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/booking/interaction.js",
+      "sha256": "1c7736f53ffd9c29a653e2b11ef8805afc231270ec301966a250b017c54a497b",
+      "lines": 608,
+      "functionCount": 37,
+      "maxBranchScore": 20,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/booking/pricing.js",
+      "sha256": "dbe85e7f2b1a5e5571f1c0a9c1730245f0dc8c278ad51e25fc4c1dba23ff8179",
+      "lines": 29,
+      "functionCount": 4,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/booking/steps.js",
+      "sha256": "be35289cfda9a37acd68d44caaec354d426eef0d2c4edb1d68eaaf575adc9407",
+      "lines": 674,
+      "functionCount": 22,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/pages/user/booking/zoom.js",
+      "sha256": "69f6bd286474237b2b446a8fbd8b0d0355902fd419b1b97c5ada5b0e43a65031",
+      "lines": 18,
+      "functionCount": 2,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/pages/user/index.js",
+      "sha256": "b08a24239d111eb03884e84d8082d258035f428ffea521dcb9aa5fb4b0c5ebb7",
+      "lines": 6,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/router/index.js",
+      "sha256": "bd1d0697fcb6bce2fe28d45f6721ac783c5776c066f3acee7b3f5f46246b9130",
+      "lines": 180,
+      "functionCount": 31,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/__tests__/bookingAvailability.test.js",
+      "sha256": "286dc24bc1a1f641edd4945c044f8af9607cf9e382bdfa2c65d1138de44ba970",
+      "lines": 51,
+      "functionCount": 10,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/__tests__/profilePassword.test.js",
+      "sha256": "6e3a9603aa244dfcae5a14cefecbc112feb43bc5d9b7d980e325512fc1c54710",
+      "lines": 32,
+      "functionCount": 6,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/adminUserService.js",
+      "sha256": "638ce5c00fbe72d367ae97bae6aef47bade1cf5949707a54e0b0dca7fc007f02",
+      "lines": 146,
+      "functionCount": 9,
+      "maxBranchScore": 18,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/services/api/fileAPI.js",
+      "sha256": "1586b929b6b50d2cbad3fc7fcd52547d36ff81b8d6d33e0c7c753a2a2ebebd14",
+      "lines": 109,
+      "functionCount": 4,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/api/index.js",
+      "sha256": "141325f121631cf452993822365bbde7b64cae1a1701db91afbf408289cdf916",
+      "lines": 7,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/apiClient.js",
+      "sha256": "aa8bb33ac35a662d276e6d9f929dba4bfc27b53ce1b9d4157f6f96a9c9327ebf",
+      "lines": 665,
+      "functionCount": 56,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/bookingHelpers.js",
+      "sha256": "2fdfc48918048909bba227486a211735d70450a8211dcac43559fc8edd814a05",
+      "lines": 226,
+      "functionCount": 22,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/bookingService.js",
+      "sha256": "61028c6f7911b4829c2f0df62ac2d10e3b2a1672347c4e861f9eb4187af4b858",
+      "lines": 439,
+      "functionCount": 42,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/services/constantsService.js",
+      "sha256": "6f5fc49814602ede1678a125a0ccadd53ec83e89bc8f6b3c6d04faded926ecbd",
+      "lines": 115,
+      "functionCount": 11,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/imageUploadService.js",
+      "sha256": "29a144c1843425d2b2ecccf2f531a09e4ceb5e1ade62376f94781fc02fa1a5a7",
+      "lines": 186,
+      "functionCount": 14,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/index.js",
+      "sha256": "3215c57f8483419e8296d9ba64960662cf443e38febd502f6e6c2ace84cb7ec0",
+      "lines": 20,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/largeStorageService.js",
+      "sha256": "a9a840eb69fc6ce312fdac9cd93b9eda3cd15878d65cb50018a17c298e4e6d39",
+      "lines": 286,
+      "functionCount": 34,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/services/notificationService.js",
+      "sha256": "deeca93e1a581a5702d5bf47562900a14e0c599e8e216b01486ffe2269af4a1e",
+      "lines": 247,
+      "functionCount": 23,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/performanceHelpers.js",
+      "sha256": "2caba88dca8f956eb9b3021680d60338c1f8b4b3fecece23f997e0680d475f6a",
+      "lines": 361,
+      "functionCount": 41,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/performanceService.js",
+      "sha256": "060fea9f62bf78409a8435a42136098305d33e30a19f64058f3c53020d4b1e03",
+      "lines": 366,
+      "functionCount": 38,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/profileImageService.js",
+      "sha256": "91a14496c173ba873f59ccd8186af910be6bcd52520f8966525ded0663c5e5c3",
+      "lines": 71,
+      "functionCount": 3,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/responseExtractor.js",
+      "sha256": "6e2384c0bc2848f3bd2cdfbac2dd0d6217f162664f8650fc9ced8165419bd5cb",
+      "lines": 71,
+      "functionCount": 3,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/seatHelpers.js",
+      "sha256": "5f018150aefd5a5d40d94d586c59b7dc363835b884094c333e6f7ba9afd91c83",
+      "lines": 41,
+      "functionCount": 6,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/statsService.js",
+      "sha256": "cd8cf8eefadb95157f3a741d2aea318f3ed04db298c090a05666faff75db1042",
+      "lines": 72,
+      "functionCount": 6,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/storageService.js",
+      "sha256": "33e7358e9cf843982e4c7339d95aac62c5cefa9ae02ef5acffcb9d6f67ee6a64",
+      "lines": 923,
+      "functionCount": 76,
+      "maxBranchScore": 25,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/services/templateService.js",
+      "sha256": "068bacc5baf3bd8cdbae57c1d61436f8e3b3914a96ce006da8f099f32b57a938",
+      "lines": 187,
+      "functionCount": 19,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/services/ticketTypeService.js",
+      "sha256": "a9253904c64312553c58e9f3793fc6e4684826bfcc09532d7b40b7113d92d18f",
+      "lines": 99,
+      "functionCount": 6,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/userService.js",
+      "sha256": "b72a85e71e759a0824a3da1b9adb73bdc0227d2cf50327f2cc30234d153376c3",
+      "lines": 219,
+      "functionCount": 18,
+      "maxBranchScore": 14,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/services/validationService.js",
+      "sha256": "2a8b73da0ea3c0d35437e52615b3216d85cb4c3d99dd24a7280926c029c6dde1",
+      "lines": 340,
+      "functionCount": 10,
+      "maxBranchScore": 33,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/services/venueService.js",
+      "sha256": "b679aba7cfe26d7e97cc479edb89533ac34f6f9facdae8a88d9c94a260962a4f",
+      "lines": 170,
+      "functionCount": 10,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/store/constants.js",
+      "sha256": "95641bb531554b8540fbc17588428769cca4594ed95e8b6bb678d9363256237e",
+      "lines": 275,
+      "functionCount": 27,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/SeatNumberingSystem.js",
+      "sha256": "4264ed57ac78fa68b11fb62d7b348d1ec57fabc9cc9efd6a4dea9495ed400f96",
+      "lines": 272,
+      "functionCount": 22,
+      "maxBranchScore": 20,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/bookingRendering.test.js",
+      "sha256": "af084ef317b82460fa95f2a36e786f14162cd5c6ef17c0151ccb89230b7afd4a",
+      "lines": 27,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/layoutSeatId.test.js",
+      "sha256": "694bd95f4d4a39d347a42f6bdd66b0213efc0730e3b5d5f2b8b8c3b6b8155124",
+      "lines": 28,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/seatInventory.test.js",
+      "sha256": "e3d71d3f99e4c66bb328b2957636797afc303cbf4f65d122f5e4eed278349f13",
+      "lines": 44,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/api/apiHelpers.js",
+      "sha256": "b55b6f50205d7ae4d24e99ed373d39f21ed8640b3a8cc6ec77202234eb7ff718",
+      "lines": 359,
+      "functionCount": 43,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/utils/api/index.js",
+      "sha256": "6fcff3b28de0ab1d777918cd80efd3811ada15c4bd9e0de9315522ead8bd3134",
+      "lines": 23,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/__tests__/aisleLayout.test.js",
+      "sha256": "811200fa992726d1b60645fc74ec24f8f570ddcdd7bcc9351c8bc455cb48db85",
+      "lines": 29,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/__tests__/bookingStatusCopy.test.js",
+      "sha256": "e985fea02e5b6b86b2682c7ac1597ac23ddf484a8edabcf2ae26136a8784eb60",
+      "lines": 29,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/__tests__/heatMap.test.js",
+      "sha256": "f3ddba3c5a2c8bf1b3a9cbcefd4bc63603026aff33f678c6406880652d1633e5",
+      "lines": 18,
+      "functionCount": 2,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/__tests__/seatMapGeneratorEscaping.test.js",
+      "sha256": "5eef147e7bab60710ddc8df353fa0a6a7c6a3dd1963d7a74c781fed1a4ffd245",
+      "lines": 21,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/aisleLayout.js",
+      "sha256": "d48e1fcf5fece97604289f19a3f0586c835584eb4d4bd1526f8d0d55435097a7",
+      "lines": 81,
+      "functionCount": 8,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/booking/bookingStatusCopy.js",
+      "sha256": "de0ad921dcda73016a30d23a1177002e036c258b7bc68e7b2feecc648c2d28e6",
+      "lines": 46,
+      "functionCount": 3,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/heatMap.js",
+      "sha256": "4288774b9a69f40725a0619fa17aa7a34607600a93ecdb11358f05cb2a55d0be",
+      "lines": 417,
+      "functionCount": 28,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/utils/booking/pricing.js",
+      "sha256": "e0e3d25967b5a90e30a99ddac2a5f6440117742c1f57a47bfe590ae9aa233a66",
+      "lines": 146,
+      "functionCount": 7,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/seatMapGenerator.js",
+      "sha256": "49bb166e6ec55fad010b283519c5dce96429381907b5a88467d654688e0215a9",
+      "lines": 896,
+      "functionCount": 39,
+      "maxBranchScore": 32,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/utils/booking/seatTooltip.js",
+      "sha256": "dc74d460117aa580955a693035d428dbd2dbf6dd63e4fc68d572b1520bcef433",
+      "lines": 186,
+      "functionCount": 16,
+      "maxBranchScore": 16,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/seatUtils.js",
+      "sha256": "95d405414c5be2e3a3cbce2546dd261b2e5d5832e475eb993c5b69ef6611da15",
+      "lines": 362,
+      "functionCount": 33,
+      "maxBranchScore": 15,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/utils/booking/showtimeManager.js",
+      "sha256": "19490759fcfb1974b8649bf0709f10b677af6a86f995c5ea9f541bca1926fae0",
+      "lines": 214,
+      "functionCount": 24,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/ticketSummary.js",
+      "sha256": "ca92cf074d09e9aae8d60b25d43f1a6640620b84cb83a71cb87509073bf3eb10",
+      "lines": 15,
+      "functionCount": 3,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/booking/virtualizationManager.js",
+      "sha256": "2c02a28217b24696c7254934148757d42ffdfd00a276d8816047ba3e48ac52e1",
+      "lines": 313,
+      "functionCount": 26,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/booking/zonePricing.js",
+      "sha256": "e4e7fe176a2b1580e4c3441db6b7b5d446f48daf4a3d80b8e7c2c70296c11938",
+      "lines": 232,
+      "functionCount": 16,
+      "maxBranchScore": 15,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/bookingInventory.js",
+      "sha256": "1ae0ca795d7af5d28db05f7e5cacadea8356e3ccf50cc5e797990d4570833086",
+      "lines": 8,
+      "functionCount": 1,
+      "maxBranchScore": 7,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/calculations.js",
+      "sha256": "c765f8979c9b689a3f44d04074cce259eb3411255a00dda3a32c9e972c473fe2",
+      "lines": 205,
+      "functionCount": 21,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/calendar.js",
+      "sha256": "36579e587e4a657cf695cd2e446204ed83f5c568fd4fc44d606047f1d1965427",
+      "lines": 252,
+      "functionCount": 10,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/colors.js",
+      "sha256": "268cf785aac49f57a3376084c0cd8e4588b26f3b0e6f8a07efed59d7610f2560",
+      "lines": 268,
+      "functionCount": 12,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/core/URLQueryManager.js",
+      "sha256": "87c7750d923ac0e05305be3e85353eaf853919b56421e054cd7d1bc7dab0cc56",
+      "lines": 215,
+      "functionCount": 25,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/core/api.js",
+      "sha256": "5d430c244b05ac51eaf23d606952851666d509dbe2189599608585cd650a9c60",
+      "lines": 124,
+      "functionCount": 16,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/core/auth.js",
+      "sha256": "25b1d49a18e6ff7cdfb9d5a55be2a60d5d07ebd635bf328d59efb871d12c555c",
+      "lines": 231,
+      "functionCount": 16,
+      "maxBranchScore": 12,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/core/crypto.js",
+      "sha256": "1257c6e2dcc296bc07cb6c76abaa355ab5edc4e743bd777f5ebc1b52fbb3fef9",
+      "lines": 136,
+      "functionCount": 11,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/core/fileHandler.js",
+      "sha256": "6462a8fe76bdff99f927557813ec2eebaa3c75b18be445b6b8ad2c357eb3c60f",
+      "lines": 363,
+      "functionCount": 38,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/core/navigation.js",
+      "sha256": "afc4953589a10680c203e9abdd7965a66bb03c87f421d88b7848a075b8f8fbc8",
+      "lines": 28,
+      "functionCount": 6,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/core/state.js",
+      "sha256": "31d05600e81d41f8dda2e1784b7d18852b28499c60ee57c388534b7efc1f95e3",
+      "lines": 77,
+      "functionCount": 14,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/data/filters.js",
+      "sha256": "463baf7d1a8168a8333f1d4341b60e95796a98cbc29606bd16e4de16cdae66b2",
+      "lines": 90,
+      "functionCount": 13,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/data/index.js",
+      "sha256": "b23484fe2c3fa7931401797e2692bf12ee297f3719f806b04d44600da92faaba",
+      "lines": 11,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/data/table.js",
+      "sha256": "1921792621cae849adc4c43b161ba1272c836388884dc2bc4b972039a09cdb82",
+      "lines": 14,
+      "functionCount": 1,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/forms/ModifiedFieldTracker.js",
+      "sha256": "036cebc1e27f2969c28ff9cb2beeeb67f6df026c92bfeb884c345c6b4876e796",
+      "lines": 107,
+      "functionCount": 14,
+      "maxBranchScore": 17,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/forms/formValidator.js",
+      "sha256": "558a0f286a4fc6b35d8304dd048fb3509610c124bec0a92647b1aa74f8ebe8ef",
+      "lines": 277,
+      "functionCount": 20,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/forms/index.js",
+      "sha256": "82036056df4319b89cdbd21c311c8dffa2c6ff2b3813a8bb1ff6dcba8d16dbc0",
+      "lines": 6,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/forms/phoneFormat.js",
+      "sha256": "7f0bc9b44e4e60ebb921fbf066f54901fb885b533e9f57e7c796b4df6c72f412",
+      "lines": 44,
+      "functionCount": 4,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/healthCheck.js",
+      "sha256": "a801f98050072550fa97d57ae6b87a228f503dbc94365134ec5e22e2fa8a4306",
+      "lines": 216,
+      "functionCount": 8,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/imageUploaderIntegration.js",
+      "sha256": "6bc9cf0db9a93778c3288267d9a46ce48e4567ac6f1ee41339d82fdae7b1fa58",
+      "lines": 115,
+      "functionCount": 16,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/imageUtils.js",
+      "sha256": "76dfd5e2b06e72979234e00650c2b1f254f9e5f5b6a5c67802814407292f5761",
+      "lines": 62,
+      "functionCount": 7,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/index.js",
+      "sha256": "ae4556a175f5d6c4166378e77ee5b3107726896ccbf7ec5f06d0d2ae9c7e28cf",
+      "lines": 121,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/jquery/helpers.js",
+      "sha256": "e2464ba4f400667cf3d9919d6a162b677859978d28a508f7eea83e27d1eae564",
+      "lines": 223,
+      "functionCount": 10,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/jquery/index.js",
+      "sha256": "a04514714f6f17e3fa767caf57a636a3dce330c173c9e60fa9f68eb722f92cf6",
+      "lines": 12,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/lazyLoad.js",
+      "sha256": "dfcda3bfe23c23a9b2e5e60af5ea1d4bf5a51e4d7ef20831e09b55074b2a3b30",
+      "lines": 40,
+      "functionCount": 8,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/panzoomSeatMap.js",
+      "sha256": "65a5b605e61a79d56f62f981f529ac309d9848cee04857148e7a29a9070b3982",
+      "lines": 630,
+      "functionCount": 68,
+      "maxBranchScore": 20,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/performance.js",
+      "sha256": "e64d49ca4077fe2bb90135cb82b336e457c6ad7a3baeae8dd69c3e380ab9c7c1",
+      "lines": 263,
+      "functionCount": 44,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/performanceUtils.js",
+      "sha256": "f9572a51b85fe793fb3e51ebb962ac6e1c19c2a3755b311aaec216abe54e158b",
+      "lines": 193,
+      "functionCount": 26,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/reports/__tests__/csvUtils.test.js",
+      "sha256": "76c0f7094b47e60956df1506182d3a44e8b1c3508de6e7c9a1142ff9ffc1e72b",
+      "lines": 21,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/reports/csvUtils.js",
+      "sha256": "99fad77464b7f3d2cc9b8e32b6b2356dd83ad246ec86a78506f06ce4946079a9",
+      "lines": 9,
+      "functionCount": 1,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/reports/invoiceGenerator.js",
+      "sha256": "6f591eb62523c4908ca7edec2ea6e1e3719161364a67770f9d6e75990e4dd686",
+      "lines": 591,
+      "functionCount": 30,
+      "maxBranchScore": 19,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/reports/pdfUtils.js",
+      "sha256": "0401593abeed905f6d42687e4a0418f828b1c796277e94055e0e0adb73896140",
+      "lines": 16,
+      "functionCount": 3,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/reports/reporting.js",
+      "sha256": "527323eefddedb90f1663a906d2ec2a494c15d4e6bcf37cd62f0a145ec867823",
+      "lines": 362,
+      "functionCount": 10,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/reports/ticketGenerator.js",
+      "sha256": "e4f3656b9c73f723fec8e60299131a3dd53e81d657ebff332293f04192296fa3",
+      "lines": 700,
+      "functionCount": 46,
+      "maxBranchScore": 24,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/seatIdHelper.js",
+      "sha256": "316b0e7dcbb4aed6beb43e6b90f4a66a9e489e70ec935aafac51c34e395b75d9",
+      "lines": 178,
+      "functionCount": 10,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/seatMapRenderer.js",
+      "sha256": "f6eb2b01adc95cfb05aac5ca03b1234d8b08a66f062b4cf6e7d102d8dbadacda",
+      "lines": 45,
+      "functionCount": 3,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/seatStatusCalculator.js",
+      "sha256": "80d003ddaae449eb99c46981d89a20f302c09dd48577dc6d0947815bbb505bfc",
+      "lines": 318,
+      "functionCount": 15,
+      "maxBranchScore": 25,
+      "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/utils/seo.js",
+      "sha256": "caead03ca9d7ad90de9a6e21c7e95d101e8b07a89774d0d3149602a881ec2021",
+      "lines": 270,
+      "functionCount": 19,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/status.js",
+      "sha256": "992380b009df7d15e9e979aeb549d2123af909c67a71a5ad68ab7f1bfb09a355",
+      "lines": 183,
+      "functionCount": 4,
+      "maxBranchScore": 8,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/table/index.js",
+      "sha256": "d20e98195d61d2c9a3285fa46a1bf75edcb67ff1c6671a3937c0f3ef9e918cb3",
+      "lines": 4,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/table/tableFilterUtil.js",
+      "sha256": "569cbb045e608c2cda2a82d01fdf112b05fd9abbc412a9789d435b8b17f4384b",
+      "lines": 128,
+      "functionCount": 13,
+      "maxBranchScore": 11,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/table/tableSortUtil.js",
+      "sha256": "824728b62a99374792064637247f06d91be76b528460d97f84dee3ffa65f114d",
+      "lines": 183,
+      "functionCount": 20,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/ui/SeatTooltipManager.js",
+      "sha256": "9176e9cd6fbe116ca571b1baa3fe996e626fe7a4142d078e71dcddaacb1edc40",
+      "lines": 268,
+      "functionCount": 20,
+      "maxBranchScore": 10,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/animations.js",
+      "sha256": "b6723be2c68c04d18a1b0c59454352289fd4e3e69ce97eeca3e361924296689b",
+      "lines": 306,
+      "functionCount": 30,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/contextMenu.js",
+      "sha256": "135ecccb808c324303d0f4a7bd16345fe460545ae69b7a304b2ff6c6eb44239e",
+      "lines": 169,
+      "functionCount": 13,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/dialogUtils.js",
+      "sha256": "b1759ae3f475bfa45939c39f106350844f9678d110879f683454cb8d4b5478d5",
+      "lines": 390,
+      "functionCount": 31,
+      "maxBranchScore": 16,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/dom.js",
+      "sha256": "549f7ac7770ffd66a13647a72b18b2447a0b3d84783f1bc8e532296c9b9b750e",
+      "lines": 310,
+      "functionCount": 26,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/dragDrop.js",
+      "sha256": "8b218db580ae9d0d3370c9a0999aebf6bc36b4ad72412242cd1f83608fee505c",
+      "lines": 58,
+      "functionCount": 9,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/keyboard.js",
+      "sha256": "9cfb125984d6ec0f3d60f5ea5259f4bbe9b491c59fdf03ab2c28d5702a34a75f",
+      "lines": 76,
+      "functionCount": 14,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/notification.js",
+      "sha256": "0ece3aab0d8715859f97d17c4a16688ad007cfe3b19adc9886cd0ad6a8b91ca7",
+      "lines": 205,
+      "functionCount": 19,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/scrollbar.js",
+      "sha256": "d9c5d742b4bc1276ef03297d482cac979edee3c0f399ac0407a32d5d1fefc3bb",
+      "lines": 93,
+      "functionCount": 10,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/seatMapTooltip.js",
+      "sha256": "a4d2ab198bd54ced6fc2dfb1ae4d70827afa8288dc2de0f91a34ab95559b99ed",
+      "lines": 252,
+      "functionCount": 14,
+      "maxBranchScore": 22,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/ui/touchGestures.js",
+      "sha256": "8ec35557835053efc35e503833f1360f7470b94228555927835e0eae40a2f037",
+      "lines": 90,
+      "functionCount": 11,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/utils.js",
+      "sha256": "5a6539b0b3efbe8e4f6186b46232e5d89de9a5a3ce95234a25d6fd9994786d6d",
+      "lines": 129,
+      "functionCount": 21,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/tailwind.config.js",
+      "sha256": "eb27f9c4f3d45064c7b95b939f166496fc964dfb851b985464e29dafea83a6df",
+      "lines": 62,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/vite.config.js",
+      "sha256": "fbd4ca3414d27ae5bd4e89c8dfb2ff5a3a4dee3b8fcd15e804566b87e9eb4e0f",
+      "lines": 73,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/vitest.config.js",
+      "sha256": "39505f605cfa461fcbfbe87d3b65c0ec7895ec7727a1ebfec65627e2bac204db",
+      "lines": 23,
+      "functionCount": 0,
+      "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    }
+  ],
+  "duplicateBodies": [
+    [
+      {
+        "path": "backend/src/middleware/validators/performanceValidators.js",
+        "name": "<anonymous>",
+        "line": 135
+      },
+      {
+        "path": "backend/src/middleware/validators/performanceValidators.js",
+        "name": "<anonymous>",
+        "line": 286
+      }
+    ],
+    [
+      {
+        "path": "backend/src/middleware/validators/performanceValidators.js",
+        "name": "<anonymous>",
+        "line": 149
+      },
+      {
+        "path": "backend/src/middleware/validators/performanceValidators.js",
+        "name": "<anonymous>",
+        "line": 299
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "getSectionMeta",
+        "line": 15
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "getSectionMeta",
+        "line": 13
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "getRowOverride",
+        "line": 65
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "getRowOverride",
+        "line": 53
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "shouldSkipIndex",
+        "line": 142
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "shouldSkipIndex",
+        "line": 165
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "isSeatEmpty",
+        "line": 155
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "isSeatEmpty",
+        "line": 178
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "computeEffectiveCapacity",
+        "line": 341
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "computeEffectiveCapacity",
+        "line": 118
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "<anonymous>",
+        "line": 372
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "<anonymous>",
+        "line": 198
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "<anonymous>",
+        "line": 393
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "<anonymous>",
+        "line": 219
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "<anonymous>",
+        "line": 402
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "<anonymous>",
+        "line": 228
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/SeatNumberingSystem.js",
+        "name": "<anonymous>",
+        "line": 421
+      },
+      {
+        "path": "frontend/src/utils/SeatNumberingSystem.js",
+        "name": "<anonymous>",
+        "line": 251
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/imageUploadLogger.js",
+        "name": "formatFileSize",
+        "line": 90
+      },
+      {
+        "path": "e2e-role-tests/scripts/monitorProduction.js",
+        "name": "formatBytes",
+        "line": 58
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/stringUtils.js",
+        "name": "slugify",
+        "line": 13
+      },
+      {
+        "path": "e2e-role-tests/utils/seatIdHelper.js",
+        "name": "slugify",
+        "line": 1
+      },
+      {
+        "path": "frontend/src/utils/seatIdHelper.js",
+        "name": "slugify",
+        "line": 3
+      }
+    ],
+    [
+      {
+        "path": "backend/src/utils/venueUtils.js",
+        "name": "toLetters",
+        "line": 54
+      },
+      {
+        "path": "frontend/src/components/VenueLayoutEditorSVG.js",
+        "name": "toLetters",
+        "line": 353
+      },
+      {
+        "path": "frontend/src/components/admin/venueEdit/numbering.js",
+        "name": "toLetters",
+        "line": 574
+      },
+      {
+        "path": "frontend/src/components/venueLayout/markup.js",
+        "name": "toLetters",
+        "line": 488
+      }
+    ],
+    [
+      {
+        "path": "e2e-role-tests/e2e/admin-performance-full.spec.js",
+        "name": "<anonymous>",
+        "line": 328
+      },
+      {
+        "path": "e2e-role-tests/e2e/admin-performance-full.spec.js",
+        "name": "<anonymous>",
+        "line": 953
+      }
+    ],
+    [
+      {
+        "path": "e2e-role-tests/kiro-test-runner.js",
+        "name": "printSummary",
+        "line": 81
+      },
+      {
+        "path": "e2e-role-tests/run-tests.js",
+        "name": "printSummary",
+        "line": 131
+      }
+    ],
+    [
+      {
+        "path": "e2e-role-tests/utils/seatIdHelper.js",
+        "name": "extractSection",
+        "line": 17
+      },
+      {
+        "path": "frontend/src/utils/seatIdHelper.js",
+        "name": "extractSection",
+        "line": 35
+      }
+    ],
+    [
+      {
+        "path": "e2e-role-tests/utils/seatIdHelper.js",
+        "name": "extractRow",
+        "line": 35
+      },
+      {
+        "path": "frontend/src/utils/seatIdHelper.js",
+        "name": "extractRow",
+        "line": 69
+      }
+    ],
+    [
+      {
+        "path": "e2e-role-tests/utils/seatIdHelper.js",
+        "name": "parseSeatId",
+        "line": 60
+      },
+      {
+        "path": "frontend/src/utils/seatIdHelper.js",
+        "name": "parseSeatId",
+        "line": 107
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "safeUrl",
+        "line": 20
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "safeUrl",
+        "line": 14
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "constructor",
+        "line": 54
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "constructor",
+        "line": 33
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 94
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 70
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 99
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 75
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 108
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 84
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 116
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 92
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 125
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 101
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 139
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 115
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 162
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 138
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 173
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 149
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 183
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 159
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 193
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 169
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 205
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 181
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 207
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 183
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "restoreState",
+        "line": 237
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "restoreState",
+        "line": 210
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "applySorting",
+        "line": 256
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "applySorting",
+        "line": 224
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "applyFilter",
+        "line": 296
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "applyFilter",
+        "line": 257
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "updateDisplayData",
+        "line": 329
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "updateDisplayData",
+        "line": 287
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "renderColumnFilters",
+        "line": 345
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "renderColumnFilters",
+        "line": 300
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 355
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 310
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "<anonymous>",
+        "line": 512
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "<anonymous>",
+        "line": 457
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "onSort",
+        "line": 547
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "onSort",
+        "line": 494
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "onSelect",
+        "line": 572
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "onSelect",
+        "line": 519
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/DataTable.js",
+        "name": "updateData",
+        "line": 591
+      },
+      {
+        "path": "frontend/src/components/data/DataTable.js",
+        "name": "updateData",
+        "line": 534
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/EmptyState.js",
+        "name": "createEmptyState",
+        "line": 1
+      },
+      {
+        "path": "frontend/src/components/data/EmptyState.js",
+        "name": "createEmptyState",
+        "line": 1
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "select",
+        "line": 4
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "select",
+        "line": 4
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "input",
+        "line": 38
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "input",
+        "line": 38
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "textarea",
+        "line": 70
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "textarea",
+        "line": 70
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "button",
+        "line": 95
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "button",
+        "line": 95
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "filterBar",
+        "line": 151
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "filterBar",
+        "line": 151
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "statCard",
+        "line": 188
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "statCard",
+        "line": 188
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "actionButton",
+        "line": 199
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "actionButton",
+        "line": 199
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "badge",
+        "line": 289
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "badge",
+        "line": 289
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "infoBox",
+        "line": 328
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "infoBox",
+        "line": 328
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "pageHeader",
+        "line": 382
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "pageHeader",
+        "line": 382
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "table",
+        "line": 404
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "table",
+        "line": 404
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "<anonymous>",
+        "line": 438
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "<anonymous>",
+        "line": 438
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "dataTable",
+        "line": 458
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "dataTable",
+        "line": 458
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "<anonymous>",
+        "line": 512
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "<anonymous>",
+        "line": 512
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/FormComponents.js",
+        "name": "<anonymous>",
+        "line": 560
+      },
+      {
+        "path": "frontend/src/components/forms/FormComponents.js",
+        "name": "<anonymous>",
+        "line": 560
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/ImageUpload.js",
+        "name": "createImageUpload",
+        "line": 5
+      },
+      {
+        "path": "frontend/src/components/forms/ImageUpload.js",
+        "name": "createImageUpload",
+        "line": 9
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/ImageUpload.js",
+        "name": "getImageFile",
+        "line": 139
+      },
+      {
+        "path": "frontend/src/components/forms/ImageUpload.js",
+        "name": "getImageFile",
+        "line": 131
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/ImageUpload.js",
+        "name": "getImageDataURL",
+        "line": 152
+      },
+      {
+        "path": "frontend/src/components/forms/ImageUpload.js",
+        "name": "getImageDataURL",
+        "line": 144
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/ImageUpload.js",
+        "name": "clearImageUpload",
+        "line": 171
+      },
+      {
+        "path": "frontend/src/components/forms/ImageUpload.js",
+        "name": "clearImageUpload",
+        "line": 163
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/LoadingState.js",
+        "name": "createLoadingState",
+        "line": 1
+      },
+      {
+        "path": "frontend/src/components/data/LoadingState.js",
+        "name": "createLoadingState",
+        "line": 1
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/LoadingState.js",
+        "name": "createInlineLoader",
+        "line": 34
+      },
+      {
+        "path": "frontend/src/components/data/LoadingState.js",
+        "name": "createInlineLoader",
+        "line": 34
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/LoadingState.js",
+        "name": "createSkeletonLoader",
+        "line": 55
+      },
+      {
+        "path": "frontend/src/components/data/LoadingState.js",
+        "name": "createSkeletonLoader",
+        "line": 55
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/SeatMap.js",
+        "name": "getSeatColorFn",
+        "line": 103
+      },
+      {
+        "path": "frontend/src/components/SeatMap.js",
+        "name": "getSeatColorFn",
+        "line": 225
+      },
+      {
+        "path": "frontend/src/utils/booking/seatMapGenerator.js",
+        "name": "getSeatColorFn",
+        "line": 585
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/StatsCard.js",
+        "name": "createStatsCard",
+        "line": 1
+      },
+      {
+        "path": "frontend/src/components/data/StatsCard.js",
+        "name": "createStatsCard",
+        "line": 1
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "createTable",
+        "line": 1
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "createTable",
+        "line": 3
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "renderTableHeader",
+        "line": 58
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "renderTableHeader",
+        "line": 56
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "renderTableContent",
+        "line": 137
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "renderTableContent",
+        "line": 130
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "<anonymous>",
+        "line": 177
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "<anonymous>",
+        "line": 169
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "<anonymous>",
+        "line": 206
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "<anonymous>",
+        "line": 194
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "<anonymous>",
+        "line": 227
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "<anonymous>",
+        "line": 213
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "renderEmptyState",
+        "line": 260
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "renderEmptyState",
+        "line": 243
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "createSimpleTable",
+        "line": 484
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "createSimpleTable",
+        "line": 461
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/Table.js",
+        "name": "<anonymous>",
+        "line": 522
+      },
+      {
+        "path": "frontend/src/components/data/Table.js",
+        "name": "<anonymous>",
+        "line": 495
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/VenueLayoutEditorSVG.js",
+        "name": "generateRowLabels",
+        "line": 341
+      },
+      {
+        "path": "frontend/src/components/venueLayout/markup.js",
+        "name": "generateRowLabels",
+        "line": 476
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/VenueLayoutEditorSVG.js",
+        "name": "calculateCapacity",
+        "line": 367
+      },
+      {
+        "path": "frontend/src/components/venueLayout/preview.js",
+        "name": "calculateSectionCapacity",
+        "line": 284
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/admin/performanceDetailsView/bookings.js",
+        "name": "calculateTotalSeatsFromSeatMap",
+        "line": 82
+      },
+      {
+        "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",
+        "name": "calculateTotalSeatsFromSeatMap",
+        "line": 307
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/admin/performanceDetailsView/seatMap.js",
+        "name": "computeRowLabel",
+        "line": 244
+      },
+      {
+        "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
+        "name": "computeRowLabel",
+        "line": 382
+      },
+      {
+        "path": "frontend/src/pages/user/booking/interaction.js",
+        "name": "computeRowLabel",
+        "line": 243
+      },
+      {
+        "path": "frontend/src/utils/booking/seatMapGenerator.js",
+        "name": "computeRowLabel",
+        "line": 544
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/admin/performanceDetailsView/sections.js",
+        "name": "getSectionName",
+        "line": 285
+      },
+      {
+        "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
+        "name": "getSectionName",
+        "line": 501
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/admin/performanceDetailsView/sections.js",
+        "name": "renderTierBadge",
+        "line": 302
+      },
+      {
+        "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
+        "name": "renderTierBadge",
+        "line": 518
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/components/layout/Footer.js",
+        "name": "<anonymous>",
+        "line": 178
+      },
+      {
+        "path": "frontend/src/components/layout/Navbar.js",
+        "name": "<anonymous>",
+        "line": 404
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/HomePage.js",
+        "name": "<anonymous>",
+        "line": 98
+      },
+      {
+        "path": "frontend/src/pages/PerformancesPage.js",
+        "name": "<anonymous>",
+        "line": 209
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/admin/VenueFormPage.js",
+        "name": "onUpload",
+        "line": 426
+      },
+      {
+        "path": "frontend/src/utils/imageUploaderIntegration.js",
+        "name": "onUpload",
+        "line": 66
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/admin/bookings/table.js",
+        "name": "<anonymous>",
+        "line": 463
+      },
+      {
+        "path": "frontend/src/pages/admin/bookings/workflows.js",
+        "name": "toLabel",
+        "line": 198
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/admin/bookings/workflows.js",
+        "name": "<anonymous>",
+        "line": 404
+      },
+      {
+        "path": "frontend/src/pages/admin/bookings/workflows.js",
+        "name": "<anonymous>",
+        "line": 463
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
+        "name": "<anonymous>",
+        "line": 301
+      },
+      {
+        "path": "frontend/src/utils/seatStatusCalculator.js",
+        "name": "<anonymous>",
+        "line": 294
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
+        "name": "<anonymous>",
+        "line": 497
+      },
+      {
+        "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
+        "name": "<anonymous>",
+        "line": 504
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/admin/seatsManagement/editing.js",
+        "name": "<anonymous>",
+        "line": 522
+      },
+      {
+        "path": "frontend/src/pages/admin/seatsManagement/map.js",
+        "name": "<anonymous>",
+        "line": 64
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/admin/users/profile.js",
+        "name": "<anonymous>",
+        "line": 203
+      },
+      {
+        "path": "frontend/src/pages/admin/users/profile.js",
+        "name": "<anonymous>",
+        "line": 739
+      },
+      {
+        "path": "frontend/src/pages/auth/RegisterPage.js",
+        "name": "<anonymous>",
+        "line": 346
+      },
+      {
+        "path": "frontend/src/pages/user/ProfilePage.js",
+        "name": "<anonymous>",
+        "line": 556
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/admin/venues/VenueModel.js",
+        "name": "<anonymous>",
+        "line": 188
+      },
+      {
+        "path": "frontend/src/services/validationService.js",
+        "name": "<anonymous>",
+        "line": 156
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/services/imageUploadService.js",
+        "name": "<anonymous>",
+        "line": 76
+      },
+      {
+        "path": "frontend/src/utils/core/fileHandler.js",
+        "name": "<anonymous>",
+        "line": 68
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/services/userService.js",
+        "name": "validateAge",
+        "line": 39
+      },
+      {
+        "path": "frontend/src/services/validationService.js",
+        "name": "validateAge",
+        "line": 68
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/utils/core/URLQueryManager.js",
+        "name": "<anonymous>",
+        "line": 35
+      },
+      {
+        "path": "frontend/src/utils/core/URLQueryManager.js",
+        "name": "<anonymous>",
+        "line": 189
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/utils/table/tableFilterUtil.js",
+        "name": "getNestedValue",
+        "line": 68
+      },
+      {
+        "path": "frontend/src/utils/table/tableSortUtil.js",
+        "name": "getNestedValue",
+        "line": 113
+      }
+    ]
+  ],
+  "hotspots": [
+    {
+      "path": "backend/src/db/data/bookings.js",
+      "name": "generateBookings",
+      "line": 783,
+      "lines": 295,
+      "branches": 40,
+      "nodes": 917,
+      "maxLoopDepth": 1,
+      "bodyHash": "644d1b5bd86e123ee93e1d01a2877cba33076a86dfc93d9da980f0f6c1941040"
+    },
+    {
+      "path": "backend/src/services/bookingService.js",
+      "name": "<anonymous>",
+      "line": 488,
+      "lines": 128,
+      "branches": 34,
+      "nodes": 711,
+      "maxLoopDepth": 1,
+      "bodyHash": "a029118bc93cbf5bb91c685629b5644a7077d8018495707c9d6aef2a724a0d1b"
+    },
+    {
+      "path": "frontend/src/services/validationService.js",
+      "name": "getValidationErrors",
+      "line": 272,
+      "lines": 67,
+      "branches": 33,
+      "nodes": 268,
+      "maxLoopDepth": 1,
+      "bodyHash": "efa8c39249e703f596ec53bcd239160afa2ecfed8650f98010afa7f9b2063237"
+    },
+    {
+      "path": "frontend/src/pages/admin/performanceDetails/interaction.js",
+      "name": "<anonymous>",
+      "line": 45,
+      "lines": 58,
+      "branches": 33,
+      "nodes": 257,
+      "maxLoopDepth": 0,
+      "bodyHash": "de93b1cda3a9e9cd710adc7d743f9a417d640fa7089ff5bdf1a16827e67b74b6"
+    },
+    {
+      "path": "frontend/src/utils/booking/seatMapGenerator.js",
+      "name": "<anonymous>",
+      "line": 338,
+      "lines": 152,
+      "branches": 32,
+      "nodes": 638,
+      "maxLoopDepth": 2,
+      "bodyHash": "46cd31baf5500cf18fcfe3442b8d0fed09938ce019d2b88111c07ce6394c7be0"
+    },
+    {
+      "path": "frontend/src/utils/booking/seatMapGenerator.js",
+      "name": "<anonymous>",
+      "line": 204,
+      "lines": 120,
+      "branches": 30,
+      "nodes": 626,
+      "maxLoopDepth": 2,
+      "bodyHash": "bc3a183ce3360c982064a6aef68e0b607af01d13a0ac5a561b43bbe8bcb5cd79"
+    },
+    {
+      "path": "backend/src/utils/seatIdHelper.js",
+      "name": "validateSeatTicketStructure",
+      "line": 149,
+      "lines": 77,
+      "branches": 30,
+      "nodes": 274,
+      "maxLoopDepth": 1,
+      "bodyHash": "3d31e39821af1e712f83344d21fc50f3f759ab9a75d58273bbb47592463301fa"
+    },
+    {
+      "path": "frontend/src/pages/user/ProfilePage.js",
+      "name": "render",
+      "line": 52,
+      "lines": 374,
+      "branches": 29,
+      "nodes": 724,
+      "maxLoopDepth": 0,
+      "bodyHash": "bade4e77d25c35f83fd0d454a966ca856d91f41f8dd3d1ff4764baa54f5a5691"
+    },
+    {
+      "path": "backend/src/services/venueService.js",
+      "name": "<anonymous>",
+      "line": 179,
+      "lines": 231,
+      "branches": 28,
+      "nodes": 383,
+      "maxLoopDepth": 2,
+      "bodyHash": "23a8ea73c81b98f2f72906e46e38e3dc4592eaa249531c2321c5fd2f6e4a6f7c"
+    },
+    {
+      "path": "e2e-role-tests/scripts/monitorProduction.js",
+      "name": "runMonitoring",
+      "line": 322,
+      "lines": 146,
+      "branches": 26,
+      "nodes": 708,
+      "maxLoopDepth": 0,
+      "bodyHash": "fc3debbfaa69cd63157675bab0621cff3addead5180be3c7b585105f737708dc"
+    },
+    {
+      "path": "backend/src/services/performanceService.js",
+      "name": "<anonymous>",
+      "line": 391,
+      "lines": 46,
+      "branches": 26,
+      "nodes": 426,
+      "maxLoopDepth": 1,
+      "bodyHash": "010689dcdaae79fd738f0dd39775ff2fdd1d8b9c4fb2146806c1af5954b752fb"
+    },
+    {
+      "path": "frontend/src/components/VenueLayoutEditorSVG.js",
+      "name": "renderSVGPreview",
+      "line": 93,
+      "lines": 237,
+      "branches": 25,
+      "nodes": 819,
+      "maxLoopDepth": 2,
+      "bodyHash": "2586ae2d44cc5e32239110e02b72418b2cd42035f721d76243fc687d4c3ae33f"
+    },
+    {
+      "path": "frontend/src/services/storageService.js",
+      "name": "set",
+      "line": 204,
+      "lines": 84,
+      "branches": 25,
+      "nodes": 410,
+      "maxLoopDepth": 0,
+      "bodyHash": "39ed34b0e0d398d8e6e1552d917a8d988937601ea10c594c7deaedd653170f27"
+    },
+    {
+      "path": "frontend/src/utils/seatStatusCalculator.js",
+      "name": "buildSeatStatusMap",
+      "line": 22,
+      "lines": 50,
+      "branches": 25,
+      "nodes": 284,
+      "maxLoopDepth": 2,
+      "bodyHash": "f128b4cb1c713385674d21e075c1e99053c069791b4b8698e267852a208b9b94"
+    },
+    {
+      "path": "frontend/src/utils/reports/ticketGenerator.js",
+      "name": "generatePDFDefinition",
+      "line": 49,
+      "lines": 587,
+      "branches": 24,
+      "nodes": 1469,
+      "maxLoopDepth": 0,
+      "bodyHash": "c8527d49cdff31a00921b1ec9d5bfe15407a095414b3e71bae95b6874746359a"
+    },
+    {
+      "path": "backend/src/db/data/bookings.js",
+      "name": "generateSoldOutPerformance",
+      "line": 417,
+      "lines": 185,
+      "branches": 24,
+      "nodes": 562,
+      "maxLoopDepth": 1,
+      "bodyHash": "204feb848cb6a357191e8192e3c2f91e897cf3f97c1d26c5315816c44d031019"
+    },
+    {
+      "path": "frontend/src/pages/admin/performanceDetails/renderChrome.js",
+      "name": "<anonymous>",
+      "line": 523,
+      "lines": 94,
+      "branches": 24,
+      "nodes": 254,
+      "maxLoopDepth": 0,
+      "bodyHash": "3cc9d11038b5b84c4262a8c3b5a5199e967758fee58ee2b8de97ffde820c3cb6"
+    },
+    {
+      "path": "frontend/src/components/venueLayout/preview.js",
+      "name": "updatePreview",
+      "line": 71,
+      "lines": 186,
+      "branches": 23,
+      "nodes": 594,
+      "maxLoopDepth": 2,
+      "bodyHash": "917ab0d1768460a6bc65835f6d43fca8bfcadadc2eb37cb93f80c38437f1f5eb"
+    },
+    {
+      "path": "frontend/src/components/BookingCard.js",
+      "name": "renderGrid",
+      "line": 91,
+      "lines": 167,
+      "branches": 23,
+      "nodes": 401,
+      "maxLoopDepth": 0,
+      "bodyHash": "f9dddc755583704cd5b3d258a9ee11e5333d91ebc958d8e79b33a17884cc94ac"
+    },
+    {
+      "path": "backend/src/db/data/bookings.js",
+      "name": "selectSeatsForBooking",
+      "line": 226,
+      "lines": 140,
+      "branches": 23,
+      "nodes": 337,
+      "maxLoopDepth": 0,
+      "bodyHash": "06257ac28ed29c6f7fa2d4e9b5bed92e29c6dd4800575b8cc2c967b1c60700e1"
+    },
+    {
+      "path": "backend/src/services/bookingService.js",
+      "name": "<anonymous>",
+      "line": 159,
+      "lines": 180,
+      "branches": 22,
+      "nodes": 695,
+      "maxLoopDepth": 1,
+      "bodyHash": "68fd2b8d6e7ab567993015333f7123643ae0732cc50d79711ff55e2b6abfd858"
+    },
+    {
+      "path": "frontend/src/components/admin/PerformanceWizardHandler.js",
+      "name": "saveCurrentStep",
+      "line": 812,
+      "lines": 94,
+      "branches": 22,
+      "nodes": 474,
+      "maxLoopDepth": 0,
+      "bodyHash": "76e059e611f5324814633ea165079bc6ca71d8ed2fc11e65189a240ded50a9f5"
+    },
+    {
+      "path": "backend/src/utils/seatIdHelper.js",
+      "name": "<anonymous>",
+      "line": 262,
+      "lines": 69,
+      "branches": 22,
+      "nodes": 270,
+      "maxLoopDepth": 0,
+      "bodyHash": "293857e44a7a5387730d8164d4eb639f075ac443a5cf8d8fc8c4cdc1741c6537"
+    },
+    {
+      "path": "backend/src/services/performanceService.js",
+      "name": "calculateSeatPrice",
+      "line": 694,
+      "lines": 57,
+      "branches": 22,
+      "nodes": 267,
+      "maxLoopDepth": 1,
+      "bodyHash": "ed6ea1683fb43fedf97b1bceaeadb3cfd5718a66bd4036e38f96bcef8b2efcee"
+    },
+    {
+      "path": "frontend/src/utils/ui/seatMapTooltip.js",
+      "name": "<anonymous>",
+      "line": 60,
+      "lines": 42,
+      "branches": 22,
+      "nodes": 224,
+      "maxLoopDepth": 0,
+      "bodyHash": "245d26357d8786b7c56bd798bfec718d4a25540ffde72a72bfbdb6d3f78f7fa2"
+    },
+    {
+      "path": "backend/src/models/Booking.js",
+      "name": "<anonymous>",
+      "line": 100,
+      "lines": 35,
+      "branches": 22,
+      "nodes": 220,
+      "maxLoopDepth": 0,
+      "bodyHash": "c5a9a35830bfb0fd3027e105ad1b8328d5e0f6d01af7b6d853c88bcc52185757"
+    },
+    {
+      "path": "backend/src/db/data/mockDataValidator.js",
+      "name": "handleEdgeCases",
+      "line": 180,
+      "lines": 34,
+      "branches": 22,
+      "nodes": 262,
+      "maxLoopDepth": 0,
+      "bodyHash": "417f58c591a5263acf65d11676cd57c8659842a9d74904e3ae8ae1a8c22480c6"
+    },
+    {
+      "path": "frontend/src/pages/admin/SettingsPage.js",
+      "name": "showTicketTypeModal",
+      "line": 623,
+      "lines": 248,
+      "branches": 21,
+      "nodes": 280,
+      "maxLoopDepth": 0,
+      "bodyHash": "e2ba9672213463e1e208bbe26302e1de7b415d94cd71e84f40c2c8df124dd416"
+    },
+    {
+      "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",
+      "name": "loadBookingData",
+      "line": 337,
+      "lines": 112,
+      "branches": 21,
+      "nodes": 359,
+      "maxLoopDepth": 0,
+      "bodyHash": "4fdaa7b0fe6e0d531665de5ad661fb1761b168e50d9108a496ed549c4000194b"
+    },
+    {
+      "path": "backend/src/services/userService.js",
+      "name": "updateUser",
+      "line": 112,
+      "lines": 71,
+      "branches": 21,
+      "nodes": 257,
+      "maxLoopDepth": 0,
+      "bodyHash": "b2349f3d4357596441574a178939eb6443a15b867937fdd7ec0c22498f2003d3"
+    },
+    {
+      "path": "backend/src/utils/SeatNumberingSystem.js",
+      "name": "computeSeatLabel",
+      "line": 74,
+      "lines": 54,
+      "branches": 21,
+      "nodes": 235,
+      "maxLoopDepth": 1,
+      "bodyHash": "1d2113c081bca436ba98065d912543175a073fd24e26dd7181b42abc4265b857"
+    },
+    {
+      "path": "frontend/src/pages/user/BookingsPage.js",
+      "name": "viewBooking",
+      "line": 323,
+      "lines": 256,
+      "branches": 20,
+      "nodes": 324,
+      "maxLoopDepth": 0,
+      "bodyHash": "89ff141f4ccacc128dc394dd12691e06a8f323c65129a16523d28bc3a2d0dcdf"
+    },
+    {
+      "path": "frontend/src/pages/user/booking/interaction.js",
+      "name": "confirmBooking",
+      "line": 349,
+      "lines": 180,
+      "branches": 20,
+      "nodes": 475,
+      "maxLoopDepth": 0,
+      "bodyHash": "9924226b7228736f3fa7f66e5d3ce68487f121734efebddb1ba135e1d1bd6bba"
+    },
+    {
+      "path": "frontend/src/pages/admin/bookings/table.js",
+      "name": "parseSeatDetails",
+      "line": 478,
+      "lines": 54,
+      "branches": 20,
+      "nodes": 212,
+      "maxLoopDepth": 0,
+      "bodyHash": "98a20f55b88e761bfbe23393d49188e2e069438c369e92bdcd3d62d5afc35861"
+    },
+    {
+      "path": "frontend/src/utils/SeatNumberingSystem.js",
+      "name": "computeSeatLabel",
+      "line": 64,
+      "lines": 53,
+      "branches": 20,
+      "nodes": 212,
+      "maxLoopDepth": 1,
+      "bodyHash": "a181c8344f760245c197528954e62198fd7daee1dc497bacbf7621af4e32848d"
+    },
+    {
+      "path": "frontend/src/pages/auth/RegisterPage.js",
+      "name": "validateFormData",
+      "line": 396,
+      "lines": 49,
+      "branches": 20,
+      "nodes": 248,
+      "maxLoopDepth": 0,
+      "bodyHash": "259a01079505327664b1a8ae93e5c3f3ff771e537218ef06980b7c90ead11527"
+    },
+    {
+      "path": "frontend/src/utils/panzoomSeatMap.js",
+      "name": "<anonymous>",
+      "line": 497,
+      "lines": 48,
+      "branches": 20,
+      "nodes": 159,
+      "maxLoopDepth": 0,
+      "bodyHash": "f07685e98de7ccc7608520932defd0cf4a9596a3f17a857da755888f4cfe8312"
+    },
+    {
+      "path": "backend/src/db/data/venueConditions.js",
+      "name": "generateBrokenSeats",
+      "line": 12,
+      "lines": 48,
+      "branches": 15,
+      "nodes": 158,
+      "maxLoopDepth": 3,
+      "bodyHash": "33d326d36d56ca6f365c145757756646f62195c7eb8abcc7ff01b6c836411c0b"
+    },
+    {
+      "path": "backend/src/db/data/seatSelectionStrategy.js",
+      "name": "findAdjacentSeats",
+      "line": 86,
+      "lines": 47,
+      "branches": 14,
+      "nodes": 173,
+      "maxLoopDepth": 3,
+      "bodyHash": "ce34548e0aec5586602e149cff44bbf1cd07704953034f2faa807616b12cd275"
+    },
+    {
+      "path": "backend/src/db/data/venueConditions.js",
+      "name": "markSeatsAsUnavailable",
+      "line": 67,
+      "lines": 36,
+      "branches": 11,
+      "nodes": 140,
+      "maxLoopDepth": 3,
+      "bodyHash": "9373d7810f2e5933c98aed6354812a356db9dab098466453d6c7ab9bb93da7b9"
+    },
+    {
+      "path": "backend/src/db/data/seatSelectionStrategy.js",
+      "name": "getAvailableSeats",
+      "line": 55,
+      "lines": 24,
+      "branches": 9,
+      "nodes": 77,
+      "maxLoopDepth": 3,
+      "bodyHash": "df5453119985cf1d0794ca1640f36d97884f6a85d63c00d32cba20f9de6ffe6e"
+    }
+  ],
+  "limits": "Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory."
+}

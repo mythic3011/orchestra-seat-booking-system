@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 179 tests passed across 32 suites.
+- Latest isolated staged-source backend: 184 tests passed across 33 suites.
 - Latest isolated staged-source frontend: 71 tests passed across 16 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -211,3 +211,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - The all-file AST pass found object-style commas between class methods in the heat-map utility. The module could not be imported even though the active application bundle built successfully. Removed those commas and the unused color import; no application caller was found for the class.
 - The new import/render regression fails on the original parser error. Availability, pricing, and revenue maps now import and render in three DOM tests. The isolated frontend passes 71 tests in 16 suites and its production build. Focused lint has no errors and two existing unused callback-parameter warnings.
 - The legacy `utils/index.js` barrel also references missing modules and nonexistent exports, including obsolete heat-map names. It has no current application import identified in this pass and remains a separate direct-source review item. Passing the active bundle does not validate that barrel or every unused utility.
+
+## Reproducible structural inventory
+
+- [Source structure audit](SOURCE_STRUCTURE_AUDIT.md) records all 476 inventoried JavaScript/JSX/CJS/MJS files from the working tree, including tracked tests and unignored pending source. All parse after the heat-map correction. Its linked JSON records each file's SHA-256 digest, function count, and maximum branch/explicit-loop scores.
+- The scan enumerates 5,646 functions, 97 exact-body duplication groups above its size threshold, and 41 control-flow candidates. These are navigation candidates, not 97 confirmed refactoring defects or 41 proven performance problems. Callback work, database cost, runtime dispatch, and semantic equivalence require direct source/runtime checks. HTML, CSS, SQL, shell, dependencies, and ignored untracked files are excluded.
+- Five scanner regressions cover parse failure reporting, CommonJS/JSX syntax, independent nested-function scoring, nested loops/switch cases, spacing/name differences, and preserved string/regex/BigInt distinctions. All source hashes were independently cross-checked and an unchanged rerun produced identical output. The isolated delivered backend passes 184 tests in 33 suites; scanner lint passes.
+- Run `rtk proxy node backend/scripts/audit-source-structure.mjs` from the root after installing backend development dependencies. The inventory describes working-tree source and includes pending changes; it does not authorize or qualify shipping those changes. Full per-file semantic review remains open, with confirmed fixes and runtime limits documented above.
