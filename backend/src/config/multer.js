@@ -1,11 +1,10 @@
 import multer from "multer";
+import { MAX_FILE_SIZE, isSupportedImageMimeType } from "#utils/imageProcessor.js";
 
 const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
-  const allowedMimes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
-
-  if (allowedMimes.includes(file.mimetype)) {
+  if (isSupportedImageMimeType(file.mimetype)) {
     cb(null, true);
   } else {
     cb(
@@ -16,13 +15,13 @@ const fileFilter = (req, file, cb) => {
 };
 
 const limits = {
-  fileSize: 5 * 1024 * 1024,
+  fileSize: MAX_FILE_SIZE,
 };
 
 export const uploadSingle = multer({
   storage,
   fileFilter,
-  limits,
+  limits: { ...limits, files: 1, fields: 0 },
 }).single("image");
 
 export const uploadMultiple = multer({

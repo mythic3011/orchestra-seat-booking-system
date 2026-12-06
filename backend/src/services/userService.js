@@ -246,7 +246,7 @@ export const uploadProfileImage = async (file) => {
   const { fileURLToPath } = await import("url");
   const { dirname } = path;
 
-  validateImage(file);
+  await validateImage(file);
 
   const processedBuffer = await processProfileImage(file.buffer);
 

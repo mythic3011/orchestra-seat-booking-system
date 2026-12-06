@@ -14,31 +14,48 @@ import sharp from "sharp";
 import path from "path";
 import { v4 as uuidv4, validate as validateUuid } from "uuid";
 import fs from "fs/promises";
+import { BadRequestError } from "#utils/errors.js";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+export const MAX_INPUT_PIXELS = 40_000_000;
+export const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_FORMATS = new Set(["jpeg", "png", "webp"]);
+const ALLOWED_MIME_TYPES = new Set([
+  ...Array.from(ALLOWED_IMAGE_FORMATS, (format) => `image/${format}`),
+  "image/jpg",
+]);
+export const isSupportedImageMimeType = (value) => ALLOWED_MIME_TYPES.has(value);
+const imageInput = (buffer) => sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS });
 
 /**
  * @param {Object} file - Multer file object
  * @param {string} file.mimetype - MIME type of the file
  * @param {number} file.size - File size in bytes
- * @returns {boolean} True if validation passes
+ * @returns {Promise<void>}
  * @throws {Error} If file is missing, has invalid type, or exceeds size limit
  */
-export const validateImage = (file) => {
+export const validateImage = async (file) => {
   if (!file) {
-    throw new Error("No file provided");
+    throw new BadRequestError("No file provided");
   }
 
-  if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
-    throw new Error("Invalid file type. Only JPEG, PNG, and WebP are allowed");
+  if (!isSupportedImageMimeType(file.mimetype)) {
+    throw new BadRequestError("Invalid file type. Only JPEG, PNG, and WebP are allowed");
   }
 
-  if (file.size > MAX_FILE_SIZE) {
-    throw new Error("File size exceeds 5MB limit");
+  if (!Buffer.isBuffer(file.buffer) || !file.buffer.length) {
+    throw new BadRequestError("No image data provided");
   }
 
-  return true;
+  if (file.size > MAX_FILE_SIZE || file.buffer.length > MAX_FILE_SIZE) {
+    throw new BadRequestError("File size exceeds 5MB limit");
+  }
+
+  const { format, width, height } = await imageInput(file.buffer).metadata().catch(() => {
+    throw new BadRequestError("Invalid file type or image dimensions");
+  });
+  if (!ALLOWED_IMAGE_FORMATS.has(format) || !width || !height || width * height > MAX_INPUT_PIXELS) {
+    throw new BadRequestError("Invalid file type or image dimensions");
+  }
 };
 
 /**
@@ -48,7 +65,7 @@ export const validateImage = (file) => {
  */
 export const processProfileImage = async (buffer) => {
   try {
-    const processed = await sharp(buffer)
+    const processed = await imageInput(buffer)
       .resize(300, 300, {
         fit: "cover",
         position: "center",
@@ -69,7 +86,7 @@ export const processProfileImage = async (buffer) => {
  */
 export const processPerformanceImage = async (buffer) => {
   try {
-    const processed = await sharp(buffer)
+    const processed = await imageInput(buffer)
       .resize(800, 600, {
         fit: "cover",
         position: "center",
@@ -90,7 +107,7 @@ export const processPerformanceImage = async (buffer) => {
  */
 export const processVenueImage = async (buffer) => {
   try {
-    const processed = await sharp(buffer)
+    const processed = await imageInput(buffer)
       .resize(1200, 800, {
         fit: "cover",
         position: "center",
@@ -113,7 +130,7 @@ export const processVenueImage = async (buffer) => {
  */
 export const generateThumbnail = async (buffer, width = 150, height = 150) => {
   try {
-    const thumbnail = await sharp(buffer)
+    const thumbnail = await imageInput(buffer)
       .resize(width, height, {
         fit: "cover",
         position: "center",
@@ -134,7 +151,7 @@ export const generateThumbnail = async (buffer, width = 150, height = 150) => {
  */
 export const convertToWebP = async (buffer) => {
   try {
-    const converted = await sharp(buffer).webp({ quality: 85 }).toBuffer();
+    const converted = await imageInput(buffer).webp({ quality: 85 }).toBuffer();
 
     return converted;
   } catch (error) {
@@ -154,7 +171,7 @@ export const convertToWebP = async (buffer) => {
  */
 export const getImageMetadata = async (buffer) => {
   try {
-    const metadata = await sharp(buffer).metadata();
+    const metadata = await imageInput(buffer).metadata();
     return {
       width: metadata.width,
       height: metadata.height,
@@ -186,7 +203,7 @@ export const saveImage = async (buffer, directory, filename = null) => {
 
     await fs.mkdir(directory, { recursive: true });
 
-    await sharp(buffer).toFile(filepath);
+    await imageInput(buffer).toFile(filepath);
 
     return { filepath, filename: name };
   } catch (error) {
