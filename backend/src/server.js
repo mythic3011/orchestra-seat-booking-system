@@ -3,6 +3,7 @@ import app from "./app.js";
 import sequelize, { testConnection, syncDatabase } from "./config/database.js";
 import { autoSetupDatabase } from "./db/autoSetup.js";
 import EnvironmentValidator from "./config/EnvironmentValidator.js";
+import { initializeDatabase } from "./bootstrap/initializeDatabase.js";
 
 const validator = new EnvironmentValidator();
 const validationResult = validator.validate();
@@ -32,43 +33,7 @@ const NODE_ENV = env.NODE_ENV || "development";
 
 const startServer = async () => {
   try {
-    console.log("Connecting to database...");
-    const connected = await testConnection();
-
-    if (!connected) {
-      console.error("Failed to connect to database");
-      process.exit(1);
-    }
-
-    const FORCE_SYNC = env.DB_SYNC_FORCE === "true";
-    if (FORCE_SYNC) {
-      console.log("Force synchronizing database...");
-      await syncDatabase(true);
-    } else {
-      console.log("Skipping sync (using migrations)...");
-
-      if (NODE_ENV === "development") {
-        console.log("Running migrations...");
-        const { execSync } = await import("child_process");
-        try {
-          execSync("npm run db:migrate", {
-            cwd: process.cwd(),
-            stdio: "inherit"
-          });
-          console.log("Migrations completed");
-        } catch (error) {
-          console.error("Migration failed:", error.message);
-        }
-      }
-    }
-
-    const ENABLE_AUTOSETUP =
-      (env.DB_AUTOSETUP || "true") === "true" &&
-      NODE_ENV === "development";
-    if (ENABLE_AUTOSETUP) {
-      console.log("Checking database setup...");
-      await autoSetupDatabase();
-    }
+    await initializeDatabase({ env, testConnection, syncDatabase, autoSetupDatabase });
 
     const server = app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
