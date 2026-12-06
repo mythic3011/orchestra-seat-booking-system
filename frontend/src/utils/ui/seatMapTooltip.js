@@ -1,4 +1,5 @@
 import { formatBookingTooltip } from "@utils/seatStatusCalculator.js";
+import { escapeHtml } from "@utils/utils.js";
 
 export class SeatMapTooltip {
   constructor(tooltipId = "seat-tooltip") {
@@ -127,16 +128,16 @@ export class SeatMapTooltip {
         <div class="text-xs space-y-1">
           <div class="flex justify-between gap-3">
             <span class="text-gray-500">Seat ID:</span>
-            <span class="font-medium">${seatLabel}</span>
+            <span class="font-medium">${escapeHtml(seatLabel)}</span>
           </div>
           <div class="flex justify-between gap-3">
             <span class="text-gray-500">Section:</span>
-            <span class="font-medium">${zoneName}</span>
+            <span class="font-medium">${escapeHtml(zoneName)}</span>
           </div>
           ${tier ? `
           <div class="flex justify-between gap-3">
             <span class="text-gray-500">Tier:</span>
-            <span class="font-medium">${tier}</span>
+            <span class="font-medium">${escapeHtml(tier)}</span>
           </div>
           ` : ""}
           <div class="flex justify-between gap-3">
@@ -150,9 +151,9 @@ export class SeatMapTooltip {
 
   formatUnavailableTooltip(seatId, status, metadata = {}) {
     const seatLabel = seatId ? seatId.toUpperCase() : "Unknown";
-    
+
     let statusText, statusColor, statusIcon;
-    
+
     switch (status) {
       case "blocked":
         statusText = "Blocked by Admin";
@@ -207,7 +208,7 @@ export class SeatMapTooltip {
         <div class="text-xs space-y-1">
           <div class="flex justify-between gap-3">
             <span class="text-gray-500">Seat ID:</span>
-            <span class="font-medium">${seatLabel}</span>
+            <span class="font-medium">${escapeHtml(seatLabel)}</span>
           </div>
           ${timestampHtml}
         </div>

@@ -1,3 +1,5 @@
+import { escapeHtml } from "@utils/utils.js";
+
 /**
  * Seat Status Calculator Utility
  *
@@ -147,24 +149,24 @@ export function formatBookingTooltip(booking, seatTicket, displayStatus) {
     <div class="booking-tooltip text-left text-sm">
       <div class="flex items-center gap-2 mb-2">
         <div class="w-3 h-3 rounded-full bg-${statusColor}-500"></div>
-        <div class="font-semibold text-${statusColor}-700 capitalize">${displayStatus || bookingStatus}</div>
+        <div class="font-semibold text-${statusColor}-700 capitalize">${escapeHtml(displayStatus || bookingStatus)}</div>
       </div>
       <div class="text-xs space-y-1">
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Seat:</span>
-          <span class="font-medium">${seatLabel}</span>
+          <span class="font-medium">${escapeHtml(seatLabel)}</span>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Booking ID:</span>
-          <span class="font-mono text-xs font-medium">${bookingRef}</span>
+          <span class="font-mono text-xs font-medium">${escapeHtml(bookingRef)}</span>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Customer:</span>
-          <span class="font-medium">${customerName}</span>
+          <span class="font-medium">${escapeHtml(customerName)}</span>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Ticket Type:</span>
-          <span class="font-medium">${ticketType}</span>
+          <span class="font-medium">${escapeHtml(ticketType)}</span>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Price:</span>

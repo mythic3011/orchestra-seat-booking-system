@@ -79,8 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 82 tests passed across 17 suites; production build passed.
-- The workspace retains two additional frontend rendering tests outside this delivered slice.
+- Latest isolated staged-source frontend: 87 tests passed across 18 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -275,3 +274,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - Compact, grid, detailed, and summary cards now escape caller-controlled text and attributes with the existing HTML helper. This includes titles, venues, seat labels, ticket descriptions, booking references/IDs, and displayed raw prices. Grid cards also read the name from a nested venue record instead of rendering `[object Object]`.
 - Seven DOM regressions all fail on the baseline and pass with the fix, covering both ticket representations, literal punctuation/markup, nested venues, and preserved calendar/action attributes. The isolated frontend passes 82 tests in 17 suites and its production build; focused lint passes. The export build retains the previously documented font/import warnings.
 - This qualifies the card components and their direct dashboard caller. It does not establish safe rendering of every booking page, tooltip, exported ticket, or arbitrary image URL.
+
+## Avatar and seat-tooltip rendering
+
+- Avatar names, image attributes, IDs, CSS class attributes, upload labels, and initials now use the existing HTML escaping owner. The fixed image-error handler finds its sibling directly instead of interpolating a caller-controlled ID into JavaScript.
+- Booking tooltips escape status, seat labels, references, customer names, and ticket names. Available/unavailable seat tooltips also escape their seat, section, and tier labels. Literal quotes and markup remain readable text.
+- Five DOM regressions all fail against the baseline and pass after the fix. These include the two earlier uncommitted rendering checks, now delivered with three additional injection controls. The isolated frontend passes 87 tests in 18 suites and its production build. Focused lint has no errors and three existing console/unused-variable warnings.
+- Attribute escaping does not define an image-URL allowlist or qualify upload ownership. Tooltip listener/timer lifecycle and formatted price input validation remain separate review items.

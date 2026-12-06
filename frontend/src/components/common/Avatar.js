@@ -1,4 +1,5 @@
 import $ from "jquery";
+import { escapeHtml } from "@utils/utils.js";
 
 export const Avatar = {
     isBase64(value) {
@@ -61,30 +62,30 @@ export const Avatar = {
         }
 
         return `
-      <div class="avatar-container relative inline-block ${className}">
+      <div class="avatar-container relative inline-block ${escapeHtml(className)}">
         <div class="${sizeClass} ${roundedClass} overflow-hidden ${bgColor} flex items-center justify-center shadow-md border-2 border-white relative group">
           ${hasValidSrc
                 ? `<img 
-                  id="${avatarId}-img"
-                  src="${src}" 
-                  alt="${name}" 
+                  id="${escapeHtml(avatarId)}-img"
+                  src="${escapeHtml(src)}"
+                  alt="${escapeHtml(name)}"
                   class="w-full h-full object-cover"
-                  onerror="this.style.display='none'; const initialsDiv = this.parentElement.querySelector('#${avatarId}-initials'); if (initialsDiv) { initialsDiv.style.display='flex'; initialsDiv.classList.remove('hidden'); }"
+                  onerror="this.style.display='none'; const initialsDiv = this.nextElementSibling; if (initialsDiv) { initialsDiv.style.display='flex'; initialsDiv.classList.remove('hidden'); }"
                 />`
                 : ""
             }
           <div 
-            id="${avatarId}-initials"
+            id="${escapeHtml(avatarId)}-initials"
             class="w-full h-full flex items-center justify-center font-bold text-white ${hasValidSrc ? "hidden" : ""}"
             style="display: ${hasValidSrc ? "none" : "flex"};"
           >
-            ${initials || "<i class=\"fas fa-user\"></i>"}
+            ${escapeHtml(initials) || "<i class=\"fas fa-user\"></i>"}
           </div>
           
           ${editable || showUpload
                 ? `
             <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer">
-              <label for="${uploadId}" class="cursor-pointer text-white">
+              <label for="${escapeHtml(uploadId)}" class="cursor-pointer text-white">
                 <i class="fas fa-camera text-xl"></i>
               </label>
             </div>
@@ -97,17 +98,17 @@ export const Avatar = {
                 ? `
           <input 
             type="file" 
-            id="${uploadId}"
+            id="${escapeHtml(uploadId)}"
             class="hidden avatar-upload-input"
             accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
-            data-avatar-id="${avatarId}"
+            data-avatar-id="${escapeHtml(avatarId)}"
           />
           ${src
                     ? `
             <button 
               type="button"
               class="avatar-remove-btn absolute -top-1 -right-1 w-6 h-6 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors shadow-md opacity-0 group-hover:opacity-100"
-              data-avatar-id="${avatarId}"
+              data-avatar-id="${escapeHtml(avatarId)}"
               title="Remove avatar"
             >
               <i class="fas fa-times text-xs"></i>
