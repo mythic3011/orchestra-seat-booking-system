@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 219 tests passed across 37 suites.
+- Latest isolated staged-source backend: 221 tests passed across 37 suites.
 - Latest isolated staged-source frontend: 75 tests passed across 16 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -241,3 +241,9 @@ verification. The observed counts above describe the run, not preset compliance.
 - Deployment: set `CORS_ORIGIN` to the actual HTTPS frontend origin(s), and `TRUST_PROXY` to the actual ingress peer IP(s) only when a reverse proxy is used. The trusted ingress must overwrite forwarded headers and direct untrusted access to that peer must be prevented. Do not substitute a client address or an arbitrary hop count. Requests from nonbrowser write clients must explicitly supply an approved Origin over HTTPS.
 - Thirty-two regressions cover configuration validation, unsafe methods, Origin/Referer precedence, untrusted forwarding, intermediate proxy boundaries, and secure session cookies. Three import the actual application with isolated route/store fixtures; all three fail against the previous app wiring. The isolated delivered backend passes 219 tests in 37 suites; focused lint passes.
 - These are HTTP integration checks with controlled proxy headers and a memory session fixture. PostgreSQL sessions are qualified separately above. Live ingress/TLS, browser acceptance, and operator deployment remain open; no production acceptance is claimed. GitHub has no open pull requests at this check.
+
+## Public health response
+
+- The health endpoint previously copied a raw database exception into its public JSON response. It now returns the existing unhealthy status and HTTP 503 without the exception text, and records a fixed diagnostic message without connection details. Successful checks still return HTTP 200.
+- The outage regression fails against the previous implementation; outage and healthy controls pass with the fix. The isolated backend passes 221 tests in 37 suites. Focused lint has no errors and one existing unused route-import warning.
+- Refreshed working-tree structural evidence: 480/480 files parse, 5,692 functions, 97 duplicate-body groups, and 41 control-flow candidates. Pending source is still included; semantic review remains incomplete.

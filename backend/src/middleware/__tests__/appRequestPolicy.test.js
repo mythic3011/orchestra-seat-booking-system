@@ -6,6 +6,9 @@ const origin = "https://booking.example.invalid";
 const pass = (_req, _res, next) => next();
 const sanitize = jest.fn(pass);
 const limit = jest.fn(pass);
+const authenticate = jest.fn();
+const warn = jest.fn();
+jest.unstable_mockModule("#config/database.js", () => ({ default: { authenticate } }));
 jest.unstable_mockModule("#config/requestPolicy.js", () => ({
   requestPolicy: { production: true, origins: [origin], proxies: ["127.0.0.1", "::1"] },
 }));
@@ -14,7 +17,7 @@ jest.unstable_mockModule("#config/session.js", () => ({ sessionConfig: {
   saveUninitialized: false, cookie: { secure: true, httpOnly: true, sameSite: "strict" },
 } }));
 jest.unstable_mockModule("#utils/fileCleanup.js", () => ({ ensureUploadDirExists: jest.fn() }));
-jest.unstable_mockModule("#config/logger.js", () => ({ requestLogger: pass, default: { warn: jest.fn() } }));
+jest.unstable_mockModule("#config/logger.js", () => ({ requestLogger: pass, default: { warn } }));
 jest.unstable_mockModule("#config/openapi.js", () => ({ openApiSpec: {} }));
 jest.unstable_mockModule("@scalar/express-api-reference", () => ({ apiReference: () => pass }));
 jest.unstable_mockModule("../rateLimiter.js", () => ({ apiLimiter: limit }));
@@ -63,4 +66,23 @@ it("rejects foreign origins before parsing bodies in the actual app", async () =
   expect(response.body.code).toBe("UNTRUSTED_ORIGIN");
   expect(sanitize).not.toHaveBeenCalled();
   expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+});
+
+it("reports a database outage without exposing its internal error in the public health response or log", async () => {
+  const internalError = new Error("fixture database hostname and connection details");
+  authenticate.mockRejectedValueOnce(internalError);
+  const response = await request(app).get("/api/health");
+  expect(response.status).toBe(503);
+  expect(response.body).toMatchObject({ success: false, status: "unhealthy", services: { database: "unhealthy" } });
+  expect(response.body).not.toHaveProperty("error");
+  expect(response.text).not.toContain(internalError.message);
+  expect(warn).toHaveBeenCalledWith("Health check could not connect to the database");
+});
+
+it("keeps the successful database health response", async () => {
+  authenticate.mockResolvedValueOnce(undefined);
+  const response = await request(app).get("/api/health");
+  expect(response.status).toBe(200);
+  expect(response.body).toMatchObject({ success: true, status: "healthy", services: { database: "healthy" } });
+  expect(warn).not.toHaveBeenCalled();
 });

@@ -24,7 +24,7 @@ import { sessionConfig } from "./config/session.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { apiLimiter } from "./middleware/rateLimiter.js";
 import { openApiSpec } from "./config/openapi.js";
-import { requestLogger } from "./config/logger.js";
+import logger, { requestLogger } from "./config/logger.js";
 import { sanitizeAll } from "./middleware/sanitize.js";
 import { requireTrustedOrigin } from "./middleware/requestOrigin.js";
 import { requestId } from "./middleware/requestId.js";
@@ -153,11 +153,11 @@ app.get("/api/health", async (req, res) => {
     const sequelize = sequelizeModule.default;
     await sequelize.authenticate();
     health.services.database = "healthy";
-  } catch (error) {
+  } catch {
     health.success = false;
     health.status = "unhealthy";
     health.services.database = "unhealthy";
-    health.error = error.message;
+    logger.warn("Health check could not connect to the database");
   }
 
   const statusCode = health.success ? 200 : 503;
