@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 157 tests passed across 29 suites.
+- Latest isolated staged-source backend: 177 tests passed across 32 suites.
 - Latest isolated staged-source frontend: 68 tests passed across 15 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -108,8 +108,8 @@ The script requires the explicit reset variable and rejects other database names
 
 ## Still outside the delivered slice
 
-The workspace retains earlier MFA/security-store, deployment, database/seed,
-image handling, and other audit edits. They were not bulk-staged.
+The workspace retains earlier MFA/audit, deployment, database/seed,
+image-reference handling, and other audit edits. They were not bulk-staged.
 Their ownership, dependencies, migrations, and runtime behavior need separate
 review before delivery. Full consolidation of the duplicate seed entrypoints
 and a repository-wide remediation claim remain open.
@@ -193,3 +193,9 @@ verification. The observed counts above describe the run, not preset compliance.
 - The image operation owns the existing 5 MiB encoded-byte limit and the 40-million-pixel decoded limit. Multer imports its MIME check and byte limit. Every Sharp entry point in the utility uses the same pixel-bounded decoder; the single-image multipart parser accepts one file and no extra fields. Each upload endpoint applies the existing upload limiter before buffering the multipart body.
 - Twelve utility/HTTP regressions cover normal raster conversion, MIME disguises, real/declarative size discrepancies, invalid buffers, oversized JPEG dimensions, auxiliary decoders, and multipart file/field/byte limits. The isolated delivered backend passes 177 tests in 32 suites. Changed image modules/routes, user service, and tests pass lint. The performance service retains three pre-existing lint errors outside its changed `await` line.
 - HTTP tests use real multipart parsing and Sharp, with authorization/rate-limit middleware and storage mocked. They do not establish deployment throughput, file ownership, shared-reference cleanup, or complete upload authorization. Profile-file ownership and the incorrect legacy cleanup directory remain review items; they are not silently repaired in this commit.
+
+## Booking ticket reassignment complexity
+
+- Replaced repeated `Array.shift()` calls on the movable-ticket queue with an advancing index. Queue consumption is O(N) and avoids repeatedly compacting the remaining array. Retained seats keep their assigned ticket; moved tickets keep their original order; added seats use the existing default ticket type. This bounds queue consumption, not the complete database transaction or seat-resolution algorithm.
+- Extended the real PostgreSQL inventory harness to move mixed child/adult tickets, retain one seat, add a seat, shrink the booking, and reject a move to a broken seat. It verifies server prices, preserved ticket types, occupancy counts, two payment-adjustment records, and rollback after rejection. It passes against the isolated staged source, together with the prior inventory/race checks.
+- The isolated backend still passes 177 tests in 32 suites. Focused lint has no errors and one existing arrow-body-style warning in the booking service. Other pending booking permission edits remain unstaged.

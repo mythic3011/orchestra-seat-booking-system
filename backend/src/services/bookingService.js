@@ -552,8 +552,9 @@ export const updateBooking = async (id, updates, userId = null, isAdmin = false)
         }
       }
       const movable = [...bySeat].filter(([id]) => !assignedIds.has(id)).map(([, ticket]) => ticket);
+      let movableIndex = 0;
       const tickets = seats.map((seat) =>
-        getTicketAssignment(seat, bySeat.get(seat.fullId) || movable.shift() || DEFAULT_TICKET_TYPE)
+        getTicketAssignment(seat, bySeat.get(seat.fullId) || movable[movableIndex++] || DEFAULT_TICKET_TYPE)
       );
       const showtime = performance.showtimes?.find((entry) => entry.id === current.showtimeId);
       const priced = await priceTickets(tickets, performance, showtime, undefined, transaction);

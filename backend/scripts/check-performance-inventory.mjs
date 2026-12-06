@@ -7,7 +7,7 @@ assert.equal(process.env.ORCHESTRA_TEST_DATABASE_RESET, process.env.DB_NAME,
   "Explicitly authorize resetting this disposable database");
 
 const { default: sequelize } = await import("../src/config/database.js");
-const { User, Venue, Performance, Booking, SeatOccupancy, TicketType } = await import("../src/models/index.js");
+const { User, Venue, Performance, Booking, SeatOccupancy, TicketType, BookingPaymentAdjustment } = await import("../src/models/index.js");
 const performances = await import("../src/services/performanceService.js");
 const bookings = await import("../src/services/bookingService.js");
 const venues = await import("../src/services/venueService.js");
@@ -112,7 +112,33 @@ try {
     assert.equal((await Performance.findByPk(concurrentPerformance.id)).totalSeats, capacity);
     assert.equal((await Performance.findByPk(created.id)).totalSeats, capacity * 2);
   }
-  console.log("PostgreSQL inventory checks passed: booking/blocking races, legacy claims, broken seats, cancellation, aggregate counters, safe map rebuilds, showtime identity, and atomic venue propagation/rollback.");
+  const movePerformance = await performances.createPerformance({ title: "Ticket movement fixture", composer: "Test",
+    venueId: venue.id, date: "2099-01-01T12:00:00Z", status: "on_sale",
+    pricingSections: [{ sectionName: "Hall", basePrice: 10 }],
+    showtimes: [{ dateTime: "2099-01-01T12:00:00Z" }] });
+  await TicketType.create({ id: "child", name: "Child", discount: 0.5 });
+  const moving = await bookings.createBooking({ performanceId: movePerformance.id,
+    showtimeId: movePerformance.showtimes[0].id, paymentMethod: "cash",
+    seatTickets: [
+      { seatId: "hall-a1", seatLabel: "A1", ticketTypeId: "child", ticketTypeName: "Child" },
+      { seatId: "hall-a2", seatLabel: "A2", ticketTypeId: "adult", ticketTypeName: "Adult" },
+      { seatId: "hall-a3", seatLabel: "A3", ticketTypeId: "child", ticketTypeName: "Child" },
+    ] }, user.id);
+  const moved = await bookings.updateBooking(moving.id, { seats: ["hall-a2", "hall-a5", "hall-a6", "hall-a7"] }, null, true);
+  assert.deepEqual(moved.seatTickets.map(({ seatId, ticketTypeId, price }) => [seatId, ticketTypeId, price]), [
+    ["hall-a2", "adult", 10], ["hall-a5", "child", 5], ["hall-a6", "child", 5], ["hall-a7", "adult", 10],
+  ]);
+  assert.equal(Number(moved.totalAmount), 30);
+  assert.equal(await SeatOccupancy.count({ where: { bookingId: moving.id } }), 4);
+  const smaller = await bookings.updateBooking(moving.id, { seats: ["hall-a5", "hall-a6"] }, null, true);
+  assert.deepEqual(smaller.seatTickets.map(({ ticketTypeId }) => ticketTypeId), ["child", "child"]);
+  assert.equal(Number(smaller.totalAmount), 10);
+  assert.equal(await SeatOccupancy.count({ where: { bookingId: moving.id } }), 2);
+  assert.equal(await BookingPaymentAdjustment.count({ where: { bookingId: moving.id } }), 2);
+  await assert.rejects(bookings.updateBooking(moving.id, { seats: ["hall-a4"] }, null, true), /unavailable/);
+  assert.equal(Number((await Booking.findByPk(moving.id)).totalAmount), 10);
+  assert.equal(await SeatOccupancy.count({ where: { bookingId: moving.id } }), 2);
+  console.log("PostgreSQL inventory checks passed: booking/blocking races, legacy claims, broken seats, cancellation, aggregate counters, safe map rebuilds, showtime identity, atomic venue propagation/rollback, and seat moves preserving ticket types, prices, claims, and payment adjustments.");
 } finally {
   await sequelize.close();
 }
