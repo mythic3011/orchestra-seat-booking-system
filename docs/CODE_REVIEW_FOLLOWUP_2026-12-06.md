@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 203 tests passed across 29 suites; production build passed.
+- Latest isolated staged-source frontend: 209 tests passed across 30 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -369,3 +369,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - Booking calendar descriptions now use the shared ticket-row conversion, retaining legacy mapping-only seats and object display-label overrides. The private calendar-only seat conversion is removed. This conversion remains O(S) for S tickets; consolidating the owners is not an asymptotic improvement.
 - Eight added tests include click failure through both calendar paths, self-removing links, ordinary cleanup, owner routing, and three supported ticket representations. Six fail against the previous source. The isolated delivered frontend passes 203 tests in 29 suites and the production build. Scoped lint has no errors and two existing file-handler warnings. The build retains the documented font/import warnings; browser download acceptance remains unverified.
 - Updated structural evidence parses 496/496 files with 5,881 functions, 96 duplicate-body groups and 40 complexity candidates. Every inventory source hash was verified. Pending working-tree source remains included; complete semantic review and deployment acceptance remain open. Backend qualification remains 234 tests in 38 suites from the previous backend slice.
+
+
+## Admin booking-load error rendering
+
+- Both the performance details page and the reusable details component interpolated booking-load error messages directly into HTML. Their request failure handlers pass `error.message` to those renderers. Both now escape the message at the rendering boundary using the existing HTML helper.
+- Six DOM checks cover literal malicious/punctuated text, default messages, missing containers and retry state reset through both renderers. The two injection cases fail against the previous source. The isolated frontend passes 209 tests in 30 suites and the production build. The final test-only quote-style correction also passes the focused six-test rerun. Scoped lint has no errors and 20 existing console/unused-variable warnings in the page seat-map module.
+- This qualifies those controlled DOM paths, not the full provenance of API error strings or browser/server error acceptance. Direct review of `seatStatusCalculator.js` confirms expected O(B + S + I + K) status-map work for B bookings, S booking-seat entries, I indexed seats and K applicable blocked-seat entries, with O(U) map space for U distinct IDs. Its nested loops iterate different entry collections rather than multiplying all bookings by all seats. Its tooltip reservation timeout and every other renderer remain subject to broader contract review.

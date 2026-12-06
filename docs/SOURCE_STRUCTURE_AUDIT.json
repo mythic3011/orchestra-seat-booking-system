@@ -1,5 +1,5 @@
 {
-  "head": "338df83b08132f304b9cdf1b28801f700f7cba7e",
+  "head": "a6d4dd8b25a48e40554f5870b5bcd4a13f4c1547",
   "sourceState": "working tree",
   "files": [
     {
@@ -2204,7 +2204,7 @@
     },
     {
       "path": "frontend/src/components/admin/performanceDetailsView/chrome.js",
-      "sha256": "d789f3dcd939fe8b9da6c2b55af661cfd4d4583f509a060767ed4762aa5d9dfb",
+      "sha256": "21153f12c702b381d28cc3cd528c51018ba269689b2cae4eca1135a86a5da826",
       "lines": 127,
       "functionCount": 5,
       "maxBranchScore": 7,
@@ -2788,7 +2788,7 @@
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
-      "sha256": "9a9019cde6cb7192dbcce2de2d5b191f8fed1e6ab48c24c9f3d0029b2e812a7e",
+      "sha256": "4f66ef15e36e4e5dc991ea66f57b0396489921a0901deea5814d2fbc9e2f31fa",
       "lines": 1108,
       "functionCount": 54,
       "maxBranchScore": 17,
@@ -3359,6 +3359,14 @@
       "sha256": "e3d71d3f99e4c66bb328b2957636797afc303cbf4f65d122f5e4eed278349f13",
       "lines": 44,
       "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/seatMapErrors.test.js",
+      "sha256": "b9717bfa25a17c4337ea2535c1ece046074954a339c0cb820e848585dad19640",
+      "lines": 37,
+      "functionCount": 5,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
