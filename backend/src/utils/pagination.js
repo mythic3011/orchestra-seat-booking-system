@@ -16,7 +16,7 @@ export function pageWindow(filters = {}) {
   }
 
   const positiveInteger = (value, fallback, name) => {
-    if (value === undefined || value === "") return fallback;
+    if (value === undefined || value === "") {return fallback;}
     if ((typeof value !== "string" && typeof value !== "number") ||
         !/^\d+$/.test(String(value)) || !Number.isSafeInteger(Number(value)) || Number(value) < 1) {
       throw new BadRequestError(`${name} must be a positive safe integer`);
@@ -26,6 +26,6 @@ export function pageWindow(filters = {}) {
   const limit = Math.min(positiveInteger(filters.limit, 20, "limit"), MAX_PAGE_SIZE);
   const page = positiveInteger(filters.page, 1, "page");
   const offset = (page - 1) * limit;
-  if (!Number.isSafeInteger(offset)) throw new BadRequestError("Pagination offset is too large");
+  if (!Number.isSafeInteger(offset)) {throw new BadRequestError("Pagination offset is too large");}
   return { page, limit, offset };
 }

@@ -525,10 +525,10 @@ export const renderChromeMethods = {
             const time = dayjs(st.dateTime || st.datetime).format("h:mm A");
             const dayOfWeek = dayjs(st.dateTime || st.datetime).format("dddd");
 
-            const totalSeats = st.totalSeats || this._currentPerformance?.totalSeats || this.calculateTotalSeatsFromSeatMap() || 0;
+            const totalSeats = st.totalSeats ?? this._currentPerformance?.capacityPerShowtime ?? this.calculateTotalSeatsFromSeatMap() ?? 0;
             const bookedSeats = this._bookingsLoaded ? this.calculateBookedSeatsForShowtime(showtimeId) : null;
             const blockedSeats = this.calculateBlockedSeatsForShowtime(showtimeId);
-            const availableSeats = bookedSeats !== null ? Math.max(0, totalSeats - bookedSeats - blockedSeats) : st.availableSeats || totalSeats;
+            const availableSeats = bookedSeats !== null ? Math.max(0, totalSeats - bookedSeats - blockedSeats) : st.availableSeats ?? totalSeats;
             const occupancyPercentage = bookedSeats !== null && totalSeats > 0 ? Math.round(((bookedSeats + blockedSeats) / totalSeats) * 100) : 0;
 
             const isSelected = this._selectedShowtimeId === showtimeId;

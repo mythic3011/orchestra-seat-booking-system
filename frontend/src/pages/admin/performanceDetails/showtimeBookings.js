@@ -274,7 +274,7 @@ export const showtimeBookingMethods = {
 
       if (!showtime) {return;}
 
-      const totalSeats = showtime.totalSeats || this._currentPerformance?.totalSeats || this.calculateTotalSeatsFromSeatMap() || 0;
+      const totalSeats = showtime.totalSeats ?? this._currentPerformance?.capacityPerShowtime ?? this.calculateTotalSeatsFromSeatMap() ?? 0;
       const bookedSeats = this.calculateBookedSeatsForShowtime(showtimeId);
       const blockedSeats = this.calculateBlockedSeatsForShowtime(showtimeId);
       const availableSeats = Math.max(0, totalSeats - bookedSeats - blockedSeats);

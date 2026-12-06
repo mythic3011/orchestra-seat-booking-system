@@ -42,6 +42,7 @@ import {
   transformToSeatTickets
 } from "#utils/seatIdHelper.js";
 import logger from "#config/logger.js";
+import { blockedSeatIds } from "./helpers/performanceInventory.js";
 
 /**
  * @returns {string}
@@ -62,9 +63,7 @@ const assertSeatsAvailable = (seatIds, occupiedSeatIds) => {
 };
 
 const verifyUnblockedSeats = (seatIds, performance, showtimeId) => {
-  const blocked = new Set(
-    (performance.seatMap?.blockedSeats?.[showtimeId] || []).map((id) => id.toLowerCase())
-  );
+  const blocked = new Set(blockedSeatIds(performance, showtimeId));
   if (seatIds.some((id) => blocked.has(id))) {
     throw new BadRequestError("One or more selected seats are unavailable");
   }

@@ -14,9 +14,7 @@ import { Op } from "sequelize";
 import { Performance, Venue, Booking, SeatOccupancy } from "#models/index.js";
 import { normalizeShowtimeKey, OCCUPYING_BOOKING_STATUSES } from "./helpers/seatOccupancy.js";
 import {
-  collectOccupiedSeatIdsFromBookings,
   excludedSeatReviews,
-  mergeOccupiedSeatIds,
 } from "./helpers/occupiedSeats.js";
 import { buildSeatMapFromVenueLayout } from "#utils/seatMapBuilder.js";
 import { buildWhereClause } from "./helpers/filters.js";
@@ -24,9 +22,57 @@ import { pageWindow } from "#utils/pagination.js";
 import { findEntityOrThrow } from "./helpers/entityHelpers.js";
 import { buildPricingSectionsFromVenue } from "./helpers/pricingSectionBuilder.js";
 import logger from "#config/logger.js";
+import sequelize from "#config/database.js";
+import { BadRequestError } from "#utils/errors.js";
+import {
+  performanceInventory, inventoryForShowtime, inventoryCounts, withPerformanceInventory,
+} from "./helpers/performanceInventory.js";
 
 const availabilityCache = new Map();
 const CACHE_TTL = 30000;
+let availabilityGeneration = 0;
+
+const MAX_AVAILABILITY_CACHE_SIZE = 500;
+
+const loadInventorySources = async (performanceIds, { transaction, excludeBookingId } = {}) => {
+  if (!performanceIds.length) { return { bookings: [], occupancyRows: [] }; }
+  const where = { performanceId: { [Op.in]: performanceIds } };
+  const bookings = await Booking.findAll({
+    where: { ...where, status: { [Op.in]: OCCUPYING_BOOKING_STATUSES },
+      ...(excludeBookingId !== undefined && { id: { [Op.ne]: excludeBookingId } }) },
+    attributes: ["performanceId", "showtimeId", "seats", "seatTickets"],
+    include: [excludedSeatReviews], transaction,
+  });
+  const occupancyRows = await SeatOccupancy.findAll({
+    where: { ...where,
+      ...(excludeBookingId !== undefined && { bookingId: { [Op.ne]: excludeBookingId } }) },
+    attributes: ["performanceId", "showtimeKey", "seatId"], transaction,
+  });
+  return { bookings, occupancyRows };
+};
+
+const loadPerformanceInventory = async (performance, options) => {
+  const { bookings, occupancyRows } = await loadInventorySources([performance.id], options);
+  return performanceInventory(performance, bookings, occupancyRows);
+};
+
+const enrichPerformances = async (performances) => {
+  const sources = await loadInventorySources(performances.map((item) => item.id));
+  const group = (items) => {
+    const groups = new Map();
+    for (const item of items) {
+      const key = String(item.performanceId);
+      if (!groups.has(key)) { groups.set(key, []); }
+      groups.get(key).push(item);
+    }
+    return groups;
+  };
+  const bookings = group(sources.bookings);
+  const rows = group(sources.occupancyRows);
+  return performances.map((item) => withPerformanceInventory(
+    item.toJSON(), bookings.get(String(item.id)) || [], rows.get(String(item.id)) || [],
+  ));
+};
 
 /**
  * @param {string} performanceId
@@ -47,72 +93,27 @@ export const updatePerformanceStatusByAvailability = async (performanceId, { tra
       return null;
     }
 
-    const totalSeats = performance.totalSeats || 0;
-    if (totalSeats === 0) {
-      return performance;
-    }
-
-    const bookings = await Booking.findAll({
-      where: {
-        performanceId: performance.id,
-        status: { [Op.in]: OCCUPYING_BOOKING_STATUSES },
-      },
-      attributes: ["seats", "seatTickets"],
-      include: [excludedSeatReviews],
-      transaction,
-    });
-
-    const totalBookedSeats = bookings.reduce(
-      (total, booking) => total + collectOccupiedSeatIdsFromBookings([booking], performance.seatMap).length,
-      0
-    );
-
-    const blockedSeatsSet = new Set();
-    if (performance.seatMap?.blockedSeats) {
-      Object.values(performance.seatMap.blockedSeats).forEach(blockedList => {
-        if (Array.isArray(blockedList)) {
-          blockedList.forEach(seatId => blockedSeatsSet.add(seatId));
-        }
-      });
-    }
-    const totalBlockedSeats = blockedSeatsSet.size;
-
-    const availableSeats = Math.max(0, totalSeats - totalBookedSeats - totalBlockedSeats);
-    const occupancyPercentage = totalSeats > 0 ? (totalBookedSeats + totalBlockedSeats) / totalSeats : 0;
+    const inventory = await loadPerformanceInventory(performance, { transaction });
+    const { totalSeats, bookedSeats, blockedSeats, availableSeats } = inventory;
+    const everyShowtimeFull = availableSeats === 0;
 
     let newStatus = performance.status;
     const currentStatus = performance.status;
 
-    if (availableSeats === 0) {
-      newStatus = "sold_out";
-    } else if (currentStatus === "sold_out" && availableSeats > 0) {
-      newStatus = "on_sale";
-    } else if (occupancyPercentage >= 0.9 && currentStatus !== "sold_out") {
-      newStatus = "on_sale";
+    if (currentStatus === "on_sale" || currentStatus === "sold_out") {
+      if (everyShowtimeFull) {
+        newStatus = "sold_out";
+      } else if (currentStatus === "sold_out") {
+        newStatus = "on_sale";
+      }
     }
 
+    await performance.update({ ...inventoryCounts(inventory), status: newStatus }, { transaction });
     if (newStatus !== currentStatus) {
-      await performance.update({
-        status: newStatus,
-        availableSeats,
-        bookedSeats: totalBookedSeats,
-      }, { transaction });
-
-      logger.info(`Performance status auto-updated`, {
-        performanceId: performance.id,
-        oldStatus: currentStatus,
-        newStatus,
-        totalSeats,
-        bookedSeats: totalBookedSeats,
-        blockedSeats: totalBlockedSeats,
-        availableSeats,
-        occupancyPercentage: Math.round(occupancyPercentage * 100),
+      logger.info("Performance status auto-updated", {
+        performanceId: performance.id, oldStatus: currentStatus, newStatus,
+        totalSeats, bookedSeats, blockedSeats, availableSeats,
       });
-    } else {
-      await performance.update({
-        availableSeats,
-        bookedSeats: totalBookedSeats,
-      }, { transaction });
     }
 
     return performance;
@@ -158,60 +159,7 @@ export const getAllPerformances = async (filters = {}) => {
   const found = page ? await Performance.findAndCountAll(query) : null;
   const performances = found ? found.rows : await Performance.findAll(query);
 
-  const performancesWithAvailability = await Promise.all(
-    performances.map(async (performance) => {
-      const perfData = performance.toJSON();
-
-      if (perfData.showtimes && Array.isArray(perfData.showtimes)) {
-        const bookings = await Booking.findAll({
-          where: {
-            performanceId: performance.id,
-            status: { [Op.in]: OCCUPYING_BOOKING_STATUSES },
-          },
-          attributes: ["showtimeId", "seats", "seatTickets"],
-          include: [excludedSeatReviews],
-        });
-
-        const showtimeBookings = {};
-        for (const booking of bookings) {
-          const showtimeId = booking.showtimeId;
-          if (!showtimeId) {
-            continue;
-          }
-
-          if (!showtimeBookings[showtimeId]) {
-            showtimeBookings[showtimeId] = new Set();
-          }
-
-          for (const seatId of collectOccupiedSeatIdsFromBookings([booking], performance.seatMap)) {
-            showtimeBookings[showtimeId].add(seatId);
-          }
-        }
-
-        perfData.showtimes = perfData.showtimes.map((showtime) => {
-          const bookedSeats = showtimeBookings[showtime.id]?.size || 0;
-          const totalSeats = perfData.totalSeats || 0;
-          
-          let blockedSeats = 0;
-          if (perfData.seatMap?.blockedSeats?.[showtime.id]) {
-            blockedSeats = perfData.seatMap.blockedSeats[showtime.id].length;
-          }
-          
-          const availableSeats = Math.max(0, totalSeats - bookedSeats - blockedSeats);
-
-          return {
-            ...showtime,
-            totalSeats,
-            bookedSeats,
-            blockedSeats,
-            availableSeats,
-          };
-        });
-      }
-
-      return perfData;
-    })
-  );
+  const performancesWithAvailability = await enrichPerformances(performances);
 
   return {
     performances: performancesWithAvailability,
@@ -281,7 +229,7 @@ export const filterPerformances = async (filters = {}) => {
     order: [["date", "ASC"]],
   });
 
-  return performances.map((p) => p.toJSON());
+  return enrichPerformances(performances);
 };
 
 /**
@@ -332,7 +280,7 @@ export const getPerformanceById = async (id) => {
     throw new Error("Performance not found");
   }
 
-  return performance;
+  return (await enrichPerformances([performance]))[0];
 };
 
 /**
@@ -367,7 +315,8 @@ export const createPerformance = async (performanceData) => {
   const venue = await findEntityOrThrow(Venue, performanceData.venueId, "Venue not found");
 
   const seatMap = buildSeatMapFromVenueLayout(venue.layout || {});
-  const total = seatMap.total || 0;
+  const initialInventory = performanceInventory({ ...performanceData, seatMap });
+  const total = initialInventory.totalSeats;
 
   const { id: _id, ...dataWithoutId } = performanceData;
 
@@ -382,7 +331,7 @@ export const createPerformance = async (performanceData) => {
     seatMap,
     pricingSections,
     totalSeats: total,
-    availableSeats: total,
+    availableSeats: initialInventory.availableSeats,
     bookedSeats: 0,
     seatMapVersion: 1,
   });
@@ -424,7 +373,7 @@ export const createPerformance = async (performanceData) => {
     });
   }
 
-  return performance;
+  return withPerformanceInventory(performance.toJSON());
 };
 
 /**
@@ -568,12 +517,16 @@ export const deletePerformance = async (id) => {
  * @throws {Error}
  */
 export const getPerformanceAvailability = async (id, showtimeId = null, { transaction, excludeBookingId } = {}) => {
-  const cacheKey = `${id}-${showtimeId || "all"}`;
+  const generation = availabilityGeneration;
+  const cacheKey = `${id}-${JSON.stringify(showtimeId === null || showtimeId === undefined ? null : String(showtimeId))}`;
   const useCache = !transaction && excludeBookingId === undefined;
   const cached = useCache ? availabilityCache.get(cacheKey) : null;
 
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
-    return cached.data;
+    return globalThis.structuredClone(cached.data);
+  }
+  if (cached) {
+    availabilityCache.delete(cacheKey);
   }
 
   const performance = await Performance.findByPk(id, { transaction });
@@ -582,76 +535,15 @@ export const getPerformanceAvailability = async (id, showtimeId = null, { transa
     throw new Error("Performance not found");
   }
 
-  const bookingsWhere = {
-    performanceId: id,
-    status: { [Op.in]: OCCUPYING_BOOKING_STATUSES },
-  };
-  if (excludeBookingId !== undefined) {
-    bookingsWhere.id = { [Op.ne]: excludeBookingId };
-  }
+  const inventory = await loadPerformanceInventory(performance, { transaction, excludeBookingId });
+  const result = inventoryForShowtime(inventory, showtimeId);
 
-  if (showtimeId) {
-    bookingsWhere.showtimeId = showtimeId;
-  }
-
-  const bookings = await Booking.findAll({
-    where: bookingsWhere,
-    attributes: ["seats", "seatTickets"],
-    include: [excludedSeatReviews],
-    transaction,
-  });
-
-  const occupancyWhere = { performanceId: id };
-  if (excludeBookingId !== undefined) {
-    occupancyWhere.bookingId = { [Op.ne]: excludeBookingId };
-  }
-  if (showtimeId) {
-    occupancyWhere.showtimeKey = normalizeShowtimeKey(showtimeId);
-  }
-  const occupancyRows = await SeatOccupancy.findAll({
-    where: occupancyWhere,
-    attributes: ["seatId"],
-    transaction,
-  });
-
-  const occupiedSeatIds = mergeOccupiedSeatIds(
-    occupancyRows.map((row) => row.seatId),
-    collectOccupiedSeatIdsFromBookings(bookings, performance.seatMap)
-  );
-  const bookedSeatIds = new Set(occupiedSeatIds);
-
-  let blockedSeatsCount = 0;
-  if (performance.seatMap?.blockedSeats) {
-    if (showtimeId && performance.seatMap.blockedSeats[showtimeId]) {
-      blockedSeatsCount = performance.seatMap.blockedSeats[showtimeId].length;
-    } else if (!showtimeId) {
-      const blockedSeatsSet = new Set();
-      Object.values(performance.seatMap.blockedSeats).forEach(blockedList => {
-        if (Array.isArray(blockedList)) {
-          blockedList.forEach(seatId => blockedSeatsSet.add(seatId));
-        }
-      });
-      blockedSeatsCount = blockedSeatsSet.size;
+  if (useCache && generation === availabilityGeneration) {
+    if (availabilityCache.size >= MAX_AVAILABILITY_CACHE_SIZE) {
+      availabilityCache.delete(availabilityCache.keys().next().value);
     }
-  }
-
-  const bookedSeatsCount = bookedSeatIds.size;
-  const availableSeats = Math.max(0, performance.totalSeats - bookedSeatsCount - blockedSeatsCount);
-  const availabilityPercent =
-    performance.totalSeats > 0 ? (availableSeats / performance.totalSeats) * 100 : 0;
-
-  const result = {
-    totalSeats: performance.totalSeats,
-    bookedSeats: bookedSeatsCount,
-    blockedSeats: blockedSeatsCount,
-    availableSeats,
-    availabilityPercent: Math.round(availabilityPercent * 100) / 100,
-    occupiedSeatIds,
-  };
-
-  if (useCache) {
     availabilityCache.set(cacheKey, {
-      data: result,
+      data: globalThis.structuredClone(result),
       timestamp: Date.now(),
     });
   }
@@ -660,6 +552,8 @@ export const getPerformanceAvailability = async (id, showtimeId = null, { transa
 };
 
 export const invalidatePerformanceAvailability = (performanceId) => {
+  // A read begun before this mutation must not repopulate the cache afterward.
+  availabilityGeneration++;
   const cacheKeyPattern = `${performanceId}-`;
   for (const key of availabilityCache.keys()) {
     if (key.startsWith(cacheKeyPattern)) {
@@ -678,8 +572,7 @@ export const updatePerformanceAvailability = async (performanceId) => {
 
   await Performance.update(
     {
-      availableSeats: availability.availableSeats,
-      bookedSeats: availability.bookedSeats,
+      ...inventoryCounts(availability),
     },
     {
       where: { id: performanceId },
@@ -866,7 +759,15 @@ export const deletePerformanceImage = async (imageUrl) => {
  * @throws {Error}
  */
 export const batchUpdateSeatStatus = async (performanceId, showtimeId, seatIds, status) => {
-  const performance = await Performance.findByPk(performanceId);
+  if (status !== "blocked" && status !== "available") {
+    throw new BadRequestError("Seat status must be blocked or available");
+  }
+
+  const result = await sequelize.transaction(async (transaction) => {
+  const performance = await Performance.findByPk(performanceId, {
+    transaction,
+    lock: transaction.LOCK.UPDATE,
+  });
 
   if (!performance) {
     throw new Error("Performance not found");
@@ -875,30 +776,20 @@ export const batchUpdateSeatStatus = async (performanceId, showtimeId, seatIds, 
   const seatMap = performance.seatMap || {};
   const indexMap = seatMap.indexMap || {};
 
-  const normalizedSeatIds = seatIds.map(id => id.toLowerCase().trim());
+  if (!Array.isArray(seatIds) || !seatIds.length ||
+      seatIds.some((id) => typeof id !== "string" || !id.trim())) {
+    throw new BadRequestError("Invalid seat IDs: expected a non-empty array of seat IDs");
+  }
+  const normalizedSeatIds = [...new Set(seatIds.map((id) => id.toLowerCase().trim()))];
   const invalidSeats = [];
   const bookedSeats = [];
   const validSeats = [];
 
-  const bookings = await Booking.findAll({
-    where: {
-      performanceId,
-      showtimeId,
-      status: { [Op.in]: ["confirmed", "pending"] },
-    },
-    attributes: ["seatTickets"],
-  });
-
-  const bookedSeatIds = new Set();
-  for (const booking of bookings) {
-    const seats = booking.seatTickets || [];
-    for (const seat of seats) {
-      const bookedSeatId = (typeof seat === "string" ? seat : seat.seatId)?.toLowerCase();
-      if (bookedSeatId) {
-        bookedSeatIds.add(bookedSeatId);
-      }
-    }
-  }
+  const inventory = await loadPerformanceInventory(performance, { transaction });
+  // An unscoped block applies to every showtime, so check every claim.
+  const scopedInventory = inventoryForShowtime(inventory, showtimeId);
+  const bookedSeatIds = new Set(scopedInventory.occupiedSeatIds);
+  const showtimeKey = normalizeShowtimeKey(showtimeId);
 
   for (const seatId of normalizedSeatIds) {
     if (!indexMap[seatId]) {
@@ -921,17 +812,17 @@ export const batchUpdateSeatStatus = async (performanceId, showtimeId, seatIds, 
     throw new Error(`Cannot modify booked seats: ${bookedSeats.join(", ")}`);
   }
 
-  const updatedSeatMap = JSON.parse(JSON.stringify(seatMap));
+  const updatedSeatMap = globalThis.structuredClone(seatMap);
 
   if (!updatedSeatMap.blockedSeats) {
     updatedSeatMap.blockedSeats = {};
   }
 
-  if (!updatedSeatMap.blockedSeats[showtimeId]) {
-    updatedSeatMap.blockedSeats[showtimeId] = [];
+  if (!updatedSeatMap.blockedSeats[showtimeKey]) {
+    updatedSeatMap.blockedSeats[showtimeKey] = [];
   }
 
-  const blockedSeatsForShowtime = new Set(updatedSeatMap.blockedSeats[showtimeId]);
+  const blockedSeatsForShowtime = new Set(updatedSeatMap.blockedSeats[showtimeKey]);
 
   if (status === "blocked") {
     for (const seatId of validSeats) {
@@ -943,14 +834,14 @@ export const batchUpdateSeatStatus = async (performanceId, showtimeId, seatIds, 
     }
   }
 
-  updatedSeatMap.blockedSeats[showtimeId] = Array.from(blockedSeatsForShowtime);
+  updatedSeatMap.blockedSeats[showtimeKey] = Array.from(blockedSeatsForShowtime);
 
   await performance.update({
     seatMap: updatedSeatMap,
     seatMapVersion: (performance.seatMapVersion || 0) + 1,
-  });
+  }, { transaction });
 
-  await updatePerformanceStatusByAvailability(performanceId);
+  await updatePerformanceStatusByAvailability(performanceId, { transaction });
 
   const updatedSeats = validSeats.map(seatId => ({
     seatId,
@@ -964,4 +855,7 @@ export const batchUpdateSeatStatus = async (performanceId, showtimeId, seatIds, 
     failed: 0,
     seats: updatedSeats,
   };
+  });
+  invalidatePerformanceAvailability(performanceId);
+  return result;
 };
