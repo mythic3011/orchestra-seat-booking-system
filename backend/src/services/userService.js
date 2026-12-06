@@ -9,6 +9,7 @@
  */
 
 import { User } from "#models/index.js";
+import { createWithBusinessUserId } from "./helpers/businessUserId.js";
 import { hashPassword, comparePassword } from "#utils/hash.js";
 import { USER_ROLES, USER_STATUSES } from "#config/constants.js";
 import { ForbiddenError } from "#utils/errors.js";
@@ -72,12 +73,8 @@ export const createUser = async (userData) => {
 
   const hashedPassword = await hashPassword(password);
 
-  const userCount = await User.count();
-  const userId = String(userCount + 1).padStart(6, "0");
-
-  const user = await User.create({
+  const user = await createWithBusinessUserId(User, {
     ...rest,
-    userId,
     username,
     email,
     password: hashedPassword,

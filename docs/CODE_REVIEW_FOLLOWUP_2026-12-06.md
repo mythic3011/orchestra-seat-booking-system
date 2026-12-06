@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 139 tests passed across 25 suites.
+- Latest isolated staged-source backend: 144 tests passed across 26 suites.
 - Latest isolated staged-source frontend: 66 tests passed across 14 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -142,3 +142,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - Six additional utility/DOM regressions pass. The isolated delivered frontend passes 66 tests in 14 suites and a production build. Lint on the changed display modules passes with existing warnings.
 - Building one showtime status map is O(B + C + S + K), with B bookings, C booking seat entries, S physical seats and K block entries. Rendering T showtime cards still repeats that work T times; this pass removes duplicate counting passes but does not claim all-showtime batching.
 - The backend remains the authority for table-only claims and admission. These browser utilities consume booking rows and map blocks; they cannot reconstruct a claim whose booking row is absent.
+
+## Business user ID allocation follow-up
+
+- Confirmed the delivered count-plus-one allocator fails with a uniqueness error after a deletion gap (`000001`, `000003`). Both public registration and admin creation now use one shared allocator.
+- A PostgreSQL transaction advisory lock covers reading the numeric high-water ID and inserting the account. Concurrent requests wait for the committed allocation rather than competing through five retries. Legacy nonnumeric IDs remain valid. Out-of-range six-digit allocation fails explicitly with `USER_ID_EXHAUSTED`; unrelated insert errors are not retried.
+- Five allocator unit cases pass. The complete isolated backend passes 144 tests in 26 suites. A disposable pinned PostgreSQL run passes gaps, legacy IDs, 20 concurrent mixed registrations/admin creates, uniqueness handling, and exhaustion. The baseline export fails the gap case. All containers are removed after the runs.
+- The high-water query scans numeric IDs, O(U) per account creation. Allocation correctness is fixed; replacing the scan with a migrated persistent counter remains a measured-performance follow-up. IDs above the current maximum can be reused after the highest account is deleted; the existing schema does not promise never-reused business IDs.
+- Account deletion currently differs between committed source and pending edits. The retention choice is awaiting the user's lifecycle decision; it is not included in this allocation commit.
