@@ -28,7 +28,7 @@ export const getAdminStats = asyncHandler(async (req, res) => {
  * @returns {Promise<Object>}
  */
 export const getUserStats = asyncHandler(async (req, res) => {
-  const userId = req.user.id;
+  const userId = req.session.userId;
   const stats = await statsService.getUserStats(userId);
   return successResponse(res, stats, "User statistics retrieved successfully");
 });

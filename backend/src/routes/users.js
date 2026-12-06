@@ -393,6 +393,7 @@ router.get(
 router.get(
   "/:id",
   isAuthenticated,
+  isOwnerOrAdminByParam,
   getUserValidator,
   validate,
   userController.getUserById
@@ -847,6 +848,7 @@ router.post(
 router.get(
   "/:id/bookings",
   isAuthenticated,
+  isOwnerOrAdminByParam,
   getUserValidator,
   validate,
   userController.getUserBookings
