@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 139 tests passed across 25 suites.
-- Latest isolated staged-source frontend: 53 tests passed across 10 suites; production build passed.
+- Latest isolated staged-source frontend: 60 tests passed across 12 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
@@ -129,3 +129,9 @@ verification. The observed counts above describe the run, not preset compliance.
 - Session ownership stays in the query; query-string actor fields cannot elevate access.
 - Ticket-type JSON containment now uses Sequelize structured operators instead of interpolated SQL. The helper has no current HTTP caller; this is a latent unsafe-query fix, not a reproduced remote exploit.
 - Eight focused service/controller tests cover paging, bounds, owner scope, response metadata, and quoted ticket IDs. Full isolated backend verification passes; focused ESLint passes.
+
+## Seat-view loading follow-up
+
+- Seat management and performance polling now call the implemented booking fetch methods. Showtime fetching reuses the supported performance query rather than sending the rejected comma-separated status filter. It keeps active legacy bookings without a showtime assignment.
+- Availability fetch failures and malformed responses propagate to the caller. Seat management keeps actions hidden and displays a retry message instead of rendering an empty, available hall.
+- Seven service/page regressions pass, including numeric zero showtime IDs, retries, client rejection, malformed data, and failed-load rendering. The full isolated frontend suite and build pass. Focused lint has existing console/unused warnings; no new lint errors remain.

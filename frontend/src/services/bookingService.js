@@ -377,6 +377,9 @@ export const bookingService = {
    */
   async fetchBookingsByPerformance(performanceId, options = {}) {
     const { maxRetries = 3, retryDelay = 1000 } = options;
+    if (!Number.isSafeInteger(maxRetries) || maxRetries < 1) {
+      throw new Error("maxRetries must be a positive safe integer");
+    }
     let lastError = null;
 
     for (let attempt = 0; attempt < maxRetries; attempt++) {
@@ -384,6 +387,9 @@ export const bookingService = {
         const response = await bookingAPI.getAll({
           performanceId,
         });
+        if (!response?.success || !Array.isArray(response.data?.bookings)) {
+          throw new Error("Invalid booking response");
+        }
         const allBookings = ResponseExtractor.extract(response, "bookings");
         return allBookings.filter(b => b.status === "confirmed" || b.status === "pending");
       } catch (error) {
@@ -409,7 +415,7 @@ export const bookingService = {
       lastError,
       `Failed to fetch bookings for performance ${performanceId}`
     );
-    return [];
+    throw lastError;
   },
 
   /**
@@ -420,43 +426,11 @@ export const bookingService = {
    * @returns {Promise<Array>} Array of bookings for the showtime
    */
   async fetchBookingsByShowtime(performanceId, showtimeId, options = {}) {
-    const { maxRetries = 3, retryDelay = 1000 } = options;
-    let lastError = null;
-
-    for (let attempt = 0; attempt < maxRetries; attempt++) {
-      try {
-        const response = await bookingAPI.getAll({
-          performanceId,
-          showtimeId,
-          status: "confirmed,pending",
-        });
-        return ResponseExtractor.extract(response, "bookings");
-      } catch (error) {
-        lastError = error;
-        console.warn(
-          `Attempt ${attempt + 1}/${maxRetries} failed for getBookingsByShowtime:`,
-          error.message
-        );
-
-        // Don't retry on client errors (4xx), only on network/server errors
-        if (error.status && error.status >= 400 && error.status < 500) {
-          break;
-        }
-
-        // Wait before retrying (exponential backoff)
-        if (attempt < maxRetries - 1) {
-          await new Promise((resolve) =>
-            setTimeout(resolve, retryDelay * Math.pow(2, attempt))
-          );
-        }
-      }
-    }
-
-    // All retries failed
-    handleApiError(
-      lastError,
-      `Failed to fetch bookings for showtime ${showtimeId}`
-    );
-    return [];
+    const bookings = await this.fetchBookingsByPerformance(performanceId, options);
+    return bookings.filter((booking) => {
+      const assignedShowtime = booking.showtimeId ?? booking.showtime?.id;
+      return assignedShowtime === undefined || assignedShowtime === null || assignedShowtime === "" ||
+        String(assignedShowtime) === String(showtimeId);
+    });
   },
 };

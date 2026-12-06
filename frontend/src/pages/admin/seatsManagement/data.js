@@ -293,7 +293,7 @@ export const seatDataMethods = {
 
     this.selectedShowtime = this.selectedPerformance.showtimes[showtimeIndex];
 
-    await this.loadBookingDataForShowtime();
+    if (!await this.loadBookingDataForShowtime()) {return;}
 
     this.renderSeatMap();
     this.updateStats();
@@ -311,14 +311,16 @@ export const seatDataMethods = {
     if (!this.selectedPerformance || !this.selectedShowtime) {
       this.seatStatusMap = new Map();
       this.bookingsData = [];
-      this.bookingsLoaded = true;
-      return;
+      this.bookingsLoaded = false;
+      return false;
     }
 
     const performanceId = this.selectedPerformance.id;
-    const showtimeId = this.selectedShowtime.id || this.selectedShowtime.showtimeId;
+    const showtimeId = this.selectedShowtime.id ?? this.selectedShowtime.showtimeId;
 
     this.bookingsLoading = true;
+    this.bookingsLoaded = false;
+    $("#statsContainer, #actionsContainer, #legendContainer").addClass("hidden");
 
     $("#seatMapContainer").html(`
       <div class="flex flex-col items-center justify-center min-h-[400px]">
@@ -328,23 +330,26 @@ export const seatDataMethods = {
     `);
 
     try {
-      const bookings = await bookingService.getBookingsByShowtime(
+      const bookings = await bookingService.fetchBookingsByShowtime(
         performanceId,
         showtimeId
       );
 
       this.bookingsData = bookings;
       const seatMap = this.selectedPerformance.seatMap;
-      this.seatStatusMap = buildSeatStatusMap(bookings, seatMap);
+      this.seatStatusMap = buildSeatStatusMap(bookings, seatMap, showtimeId);
       this.bookingsLoaded = true;
       this.bookingsLoading = false;
+      return true;
     } catch (error) {
       console.error("Error loading booking data:", error);
       this.bookingsData = [];
       this.seatStatusMap = new Map();
-      this.bookingsLoaded = true;
+      this.bookingsLoaded = false;
       this.bookingsLoading = false;
-      notify.warning("Failed to load booking data. Showing all seats as available.");
+      $("#seatMapContainer").html(`<p class="text-red-700 p-6">Failed to load booking data. Select the showtime again to retry.</p>`);
+      notify.error("Failed to load booking data");
+      return false;
     }
   },
 

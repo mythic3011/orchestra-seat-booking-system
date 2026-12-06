@@ -916,7 +916,7 @@ export const seatMapMethods = {
       }
 
       try {
-        const bookings = await bookingService.getBookingsByPerformance(
+        const bookings = await bookingService.fetchBookingsByPerformance(
           this._currentPerformance.id,
           { maxRetries: 1, retryDelay: 500 }
         );
