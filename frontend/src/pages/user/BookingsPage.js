@@ -159,16 +159,16 @@ export default {
   },
 
   attachEventListeners() {
-    $("#searchBookings").on("input", () => {
+    $("#searchBookings").off("input.userBookings").on("input.userBookings", () => {
       this.filterBookings();
     });
 
-    $("#statusFilter").on("change", (e) => {
+    $("#statusFilter").off("change.userBookings").on("change.userBookings", (e) => {
       this.currentFilter = e.target.value;
       this.filterBookings();
     });
 
-    $("#clearFilters").on("click", () => {
+    $("#clearFilters").off("click.userBookings").on("click.userBookings", () => {
       $("#searchBookings").val("");
       $("#statusFilter").val("all");
       this.currentFilter = "all";
@@ -176,17 +176,18 @@ export default {
       this.renderBookingsList();
     });
 
-    $("#browsePerformances").on("click", () => {
+    $("#browsePerformances").off("click.userBookings").on("click.userBookings", () => {
       window.location.href = "/performances";
     });
 
-    $(document).on("click", ".view-booking-btn", (e) => {
+    $(document).off("click.userBookings");
+    $(document).on("click.userBookings", ".view-booking-btn", (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       this.viewBooking(bookingId);
     });
 
     $(document).on(
-      "click",
+      "click.userBookings",
       ".download-ticket-btn, .download-ticket-btn-modal",
       async (e) => {
         const bookingId = $(e.currentTarget).attr("data-id");
@@ -194,17 +195,17 @@ export default {
       }
     );
 
-    $(document).on("click", ".print-ticket-btn", async (e) => {
+    $(document).on("click.userBookings", ".print-ticket-btn", async (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       await this.printTicket(bookingId);
     });
 
-    $(document).on("click", ".download-invoice-btn", async (e) => {
+    $(document).on("click.userBookings", ".download-invoice-btn", async (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       await this.downloadInvoice(bookingId);
     });
 
-    $(document).on("click", ".print-invoice-btn", async (e) => {
+    $(document).on("click.userBookings", ".print-invoice-btn", async (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       await this.printInvoice(bookingId);
     });
@@ -216,7 +217,7 @@ export default {
     });
 
     // Calendar download buttons
-    $(document).on("click", ".add-to-calendar-btn", (e) => {
+    $(document).on("click.userBookings", ".add-to-calendar-btn", (e) => {
       e.preventDefault();
       const btn = $(e.currentTarget);
       const bookingData = {
@@ -234,6 +235,11 @@ export default {
         notify.error("Failed to download calendar event");
       }
     });
+  },
+
+  cleanup() {
+    $(document).off(".userBookings").off(".bookingCancellation");
+    $("#searchBookings, #statusFilter, #clearFilters, #browsePerformances").off(".userBookings");
   },
 
   filterBookings() {
