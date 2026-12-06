@@ -716,6 +716,7 @@ export default {
 
     if (newPassword) {
       updates.password = newPassword;
+      updates.currentPassword = currentPassword;
     }
 
     try {

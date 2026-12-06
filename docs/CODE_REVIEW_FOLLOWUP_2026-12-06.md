@@ -78,8 +78,8 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 144 tests passed across 26 suites.
-- Latest isolated staged-source frontend: 66 tests passed across 14 suites; production build passed.
+- Latest isolated staged-source backend: 151 tests passed across 28 suites.
+- Latest isolated staged-source frontend: 68 tests passed across 15 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
@@ -150,3 +150,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - Five allocator unit cases pass. The complete isolated backend passes 144 tests in 26 suites. A disposable pinned PostgreSQL run passes gaps, legacy IDs, 20 concurrent mixed registrations/admin creates, uniqueness handling, and exhaustion. The baseline export fails the gap case. All containers are removed after the runs.
 - The high-water query scans numeric IDs, O(U) per account creation. Allocation correctness is fixed; replacing the scan with a migrated persistent counter remains a measured-performance follow-up. IDs above the current maximum can be reused after the highest account is deleted; the existing schema does not promise never-reused business IDs.
 - Account deletion currently differs between committed source and pending edits. The retention choice is awaiting the user's lifecycle decision; it is not included in this allocation commit.
+
+## Profile password follow-up
+
+- Confirmed through baseline service regressions that self updates accepted missing/incorrect current-password proof. Password changes now require the current password for regular users, administrator self changes, and calls lacking an administrator actor ID. A session-identified administrator can still reset another account. The proof field is removed before persistence.
+- Profile edits now send the new password directly to the server's hashing owner. The browser previously hashed it first, making the stored value a hash of a hash. Password bytes and the current-password proof are preserved, and the browser no longer writes the server-owned update timestamp.
+- The profile form passes its current-password input. The controller already derives actor ID/role from the session; its regression test confirms body data cannot substitute an actor.
+- Seven backend and two frontend focused regressions pass. The isolated source passes 151 backend tests, 68 frontend tests, and the frontend build. A separate disposable PostgreSQL run proves rejected missing/wrong proof, a normal profile edit, successful login with the changed password, rejection of the old password, administrator self protection, and an authorized reset.
+- The change was separately re-read against the controller, route ownership guard, model hooks, and client call sites. Arbitrary account-field assignment, concurrent administrator membership changes, session revocation after password reset, and the pending deletion lifecycle remain separate review items. No full account-security closure is claimed.

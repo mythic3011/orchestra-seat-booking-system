@@ -114,6 +114,16 @@ export const updateUser = async (id, updates, actor = {}) => {
     }
   }
 
+  const changingOwnPassword = String(actor.id) === String(user.id);
+  if (safeUpdates.password && (!actorIsAdmin || !actor.id || changingOwnPassword)) {
+    const matches = typeof updates.currentPassword === "string" &&
+      await comparePassword(updates.currentPassword, user.password);
+    if (!matches) {
+      throw new ForbiddenError("Current password is incorrect");
+    }
+  }
+  delete safeUpdates.currentPassword;
+
   if (safeUpdates.password) {
     safeUpdates.password = await hashPassword(safeUpdates.password);
   }
