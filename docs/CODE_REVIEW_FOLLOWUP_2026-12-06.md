@@ -25,6 +25,8 @@ It does not establish that every earlier uncommitted change is ready to ship.
 | Availability cache | Entries could exceed the nominal limit, callers could mutate cached values, and old in-flight reads could repopulate invalidated entries. Bound entries, clone results, and guard insertion with an invalidation generation. | Fresh-entry eviction, mutation, key-collision, and delayed-read tests. |
 | Listing complexity | Performance listing fetched bookings separately for every performance. Batch booking and occupancy queries and group claims before calculating inventories. | Two claim queries for a multi-performance list. |
 | Pagination | Partial integer parsing accepted malformed input and permitted unsafe offsets. Validate positive safe integers, cap page size at 100, and reject offset overflow. | Eleven input and boundary tests. |
+| Map lifecycle | Layout propagation, reassignment, and rebuilds could discard blocks or booked seats, partially commit linked maps, and publish stale layouts during creation. Use venue-before-performance lock ordering, preserve manual blocks, reject removal of claimed seats/showtimes, and propagate all linked maps in one transaction. | Pure guard tests and PostgreSQL rollback, rebuild, reassignment, and concurrent creation/layout checks. |
+| Showtime identity | The edit wizard removed existing IDs when parsing and saving showtimes. Preserve IDs through the edit payload and generate IDs only for new entries. | Two wizard tests plus PostgreSQL showtime-removal controls. |
 
 ## Inventory contract
 
@@ -36,12 +38,21 @@ showtimes counts twice in the summary. Counts are server-derived; client
 showtime counters do not override them. Booked seats take precedence over
 blocked seats when both describe the same seat/showtime pair.
 
-Listing, filtering, details, creation, availability, booking status refresh,
-and administrative blocking use the shared inventory calculation. Records
+Listing, filtering, details, creation, edits, map rebuilds, venue propagation,
+availability, booking status refresh, and administrative blocking use the shared inventory calculation. Records
 without showtimes retain one inventory. Legacy records without a seat map use
 their existing capacity until a map is created. An unassigned legacy claim
 protects its seat in every showtime. Cancelled/completed performance statuses
 are not reopened by availability updates.
+
+Layout updates must run in a transaction. The venue service and both seed
+entrypoints supply it; direct model callers must also pass one. Removing an
+active claimed seat, manually blocked seat, or claimed/blocked showtime fails
+with a conflict. Changing venues while active claims or manual blocks exist
+also fails. Rebuilds preserve manual blocks. Layout propagation locks linked
+performances in ID order and invalidates caches only after commit. Creation,
+editing, and rebuilds lock the venue before locking a performance; a concurrent
+venue reassignment detected during a rebuild requires reload/retry.
 
 ## Structural review
 
@@ -62,13 +73,14 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 112 tests passed across 20 suites.
-- Committed frontend: 51 tests passed; production build passed.
-- The dirty workspace has two additional frontend rendering tests; its 53 tests also passed.
+- Latest isolated staged-source backend: 117 tests passed across 21 suites.
+- Latest isolated staged-source frontend: 53 tests passed across 10 suites; production build passed.
+- The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
-- The PostgreSQL inventory check passed against both the workspace and an isolated staged-source export, using an ephemeral container pinned to `postgres@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d`. It covers persisted summaries, independent showtimes, concurrent duplicate booking, booking/blocking races, legacy claims, broken seats, and cancellation. Both containers were stopped and removed afterward.
+- The PostgreSQL inventory check passed against both the workspace and isolated staged-source exports, using ephemeral containers pinned to `postgres@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d`. It covers persisted summaries, independent showtimes, concurrent duplicate booking, booking/blocking races, legacy claims, broken seats, cancellation, safe rebuilds, showtime protection, venue propagation rollback, and three concurrent creation/layout rounds. All test containers were stopped and removed afterward.
+- One disposable-container attempt reached the temporary bootstrap server before PostgreSQL restarted its final listener. The harness was corrected to wait for TCP readiness; the subsequent full database check passed.
 - This database check creates model tables with `sync`; it does not qualify the migration chain or seeds. Migration, seed, browser E2E, and deployment acceptance remain unverified.
 
 To repeat the destructive database check, supply connection variables for a
@@ -91,14 +103,12 @@ The script requires the explicit reset variable and rejects other database names
 ## Still outside the delivered slice
 
 The workspace retains earlier MFA/security-store, deployment, database/seed,
-map-replacement lifecycle, image handling, and other audit edits. They were not bulk-staged.
+image handling, and other audit edits. They were not bulk-staged.
 Their ownership, dependencies, migrations, and runtime behavior need separate
 review before delivery. Full consolidation of the duplicate seed entrypoints
 and a repository-wide remediation claim remain open.
 
-In particular, venue reassignment, venue layout propagation, and explicit map
-rebuilds still need transaction/claim-preservation review. Their stored counters
-and seed counters need conversion to the same aggregate contract; public reads
-already derive counters from the map and claims. Administrative UI code that
+In particular, seed counters need conversion to the same aggregate contract;
+public reads already derive counters from the map and claims. Administrative UI code that
 recalculates occupancy locally also needs alignment with legacy claims and
 permanent blocks. These are tracked follow-ups, not completed remediation.

@@ -9,6 +9,7 @@
  */
 
 import { Venue, Performance } from "#models/index.js";
+import sequelize from "#config/database.js";
 import { ValidationError } from "#utils/errors.js";
 import { toNumber, toLetters } from "#utils/venueUtils.js";
 import { buildWhereClause } from "./helpers/filters.js";
@@ -95,13 +96,22 @@ export const createVenue = async (venueData) => {
  * @returns {Promise<Object>}
  * @throws {Error|ValidationError}
  */
-export const updateVenue = async (id, updates) => {
-  const venue = await findEntityOrThrow(Venue, id, "Venue not found");
+const VENUE_FIELDS = ["name", "address", "capacity", "facilities", "contact", "status", "image", "layout"];
 
-  if (updates.layout) {
+export const updateVenue = async (id, updates) => sequelize.transaction(async (transaction) => {
+  const venue = await Venue.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
+  if (!venue) {throw new Error("Venue not found");}
+  const safeUpdates = {};
+  for (const field of VENUE_FIELDS) {
+    if (updates[field] !== undefined) {
+      safeUpdates[field] = updates[field];
+    }
+  }
+
+  if (safeUpdates.layout) {
     const semantic = validateLayoutSemantics(
-      updates.layout,
-      updates.capacity ?? venue.capacity
+      safeUpdates.layout,
+      safeUpdates.capacity ?? venue.capacity
     );
     if (!semantic.valid) {
       throw new ValidationError(
@@ -111,10 +121,10 @@ export const updateVenue = async (id, updates) => {
       );
     }
   }
-  await venue.update(updates);
+  await venue.update(safeUpdates, { transaction });
 
   return venue;
-};
+});
 
 /**
  * @param {string} id

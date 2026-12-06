@@ -353,7 +353,7 @@ export const seedMockData = async (options = {}) => {
             venueConditionsMap.set(venue.id, brokenSeats);
 
             const updatedLayout = updateVenueWithConditions(venue, brokenSeats);
-            await venue.update({ layout: updatedLayout });
+            await sequelize.transaction((transaction) => venue.update({ layout: updatedLayout }, { transaction }));
 
             logProgress(`Venue ${venue.id} (${venue.name}): ${brokenSeats.length} broken seats`);
           }

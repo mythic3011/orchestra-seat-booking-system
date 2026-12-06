@@ -72,7 +72,7 @@ const seedDatabase = async () => {
 
         // Update venue with conditions metadata
         const updatedVenue = updateVenueWithConditions(venue, brokenSeats);
-        await venue.update({ layout: updatedVenue.layout });
+        await sequelize.transaction((transaction) => venue.update({ layout: updatedVenue }, { transaction }));
 
         console.log(`Venue ${venue.id} (${venue.name}): ${brokenSeats.length} broken seats`);
       }
