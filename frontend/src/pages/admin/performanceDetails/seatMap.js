@@ -1,3 +1,4 @@
+import { hasShowtimeId } from "@utils/bookingInventory.js";
 import dayjs from "dayjs";
 import { SeatMap } from "@components/SeatMap.js";
 import { buildSeatStatusMap, getSeatColor } from "@utils/seatStatusCalculator.js";
@@ -903,7 +904,7 @@ export const seatMapMethods = {
     }
 
     this._pollingInterval = setInterval(async () => {
-      if (!this._selectedShowtimeId) {
+      if (!hasShowtimeId(this._selectedShowtimeId)) {
         return;
       }
 

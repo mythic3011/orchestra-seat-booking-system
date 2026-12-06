@@ -1,3 +1,4 @@
+import { hasShowtimeId } from "@utils/bookingInventory.js";
 import { buildSeatStatusMap, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
 import dayjs from "dayjs";
 import { getPerformanceImageUrl, getImageFallbackSvg } from "@utils/imageUtils.js";
@@ -535,7 +536,7 @@ export const renderChromeMethods = {
             const occupancyPercentage = stats?.occupancyPercentage ?? (totalSeats > 0
               ? Math.round(((totalSeats - availableSeats) / totalSeats) * 100) : 0);
 
-            const isSelected = this._selectedShowtimeId === showtimeId;
+            const isSelected = hasShowtimeId(this._selectedShowtimeId) && String(this._selectedShowtimeId) === String(showtimeId);
             const selectedClass = isSelected
               ? "border-indigo-500 bg-gradient-to-r from-indigo-50 to-purple-50 shadow-md"
               : "border-gray-200 hover:border-indigo-300 hover:shadow-md";
@@ -550,7 +551,7 @@ export const renderChromeMethods = {
               <button
                 role="listitem"
                 class="showtime-item w-full text-left bg-white border-2 ${selectedClass} rounded-xl p-4 lg:p-5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 group"
-                data-showtime-id="${showtimeId}"
+                data-showtime-id="${escapeHtml(showtimeId)}"
                 data-showtime-index="${index}"
                 aria-label="Select showtime for ${date} at ${time}, ${availableSeats} of ${totalSeats} seats available, ${occupancyPercentage}% occupancy"
                 aria-pressed="${isSelected}"
@@ -573,12 +574,10 @@ export const renderChromeMethods = {
                       </div>
                     </div>
                   </div>
-                  ${isSelected ? `
-                    <div class="flex items-center gap-2 px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-full text-sm font-semibold">
-                      <i class="fas fa-check-circle"></i>
-                      <span>Selected</span>
-                    </div>
-                  ` : ""}
+                  <div data-showtime-selection class="flex items-center gap-2 px-3 py-1.5 bg-indigo-100 text-indigo-700 rounded-full text-sm font-semibold ${isSelected ? "" : "hidden"}">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                    <span>Selected</span>
+                  </div>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">

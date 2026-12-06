@@ -1,6 +1,8 @@
+import { hasShowtimeId } from "@utils/bookingInventory.js";
 import { buildSeatStatusMap, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
 import dayjs from "dayjs";
 import { bookingService } from "@services/bookingService.js";
+import { escapeHtml } from "@utils/utils.js";
 
 export const detailsBookingMethods = {
   renderShowtimeSelector() {
@@ -36,14 +38,14 @@ export const detailsBookingMethods = {
               buildSeatStatusMap(this._bookingsData, this._currentPerformance?.seatMap, showtimeId), totalSeats,
             );
 
-            const isSelected = this._selectedShowtimeId === showtimeId;
+            const isSelected = hasShowtimeId(this._selectedShowtimeId) && String(this._selectedShowtimeId) === String(showtimeId);
             const selectedClass = isSelected ? "border-indigo-500 bg-indigo-50" : "border-gray-200 hover:border-indigo-300";
             const occupancyColor = occupancyPercentage > 80 ? "text-red-600" : occupancyPercentage > 50 ? "text-yellow-600" : "text-green-600";
 
             return `
               <button
                 class="showtime-item w-full text-left bg-white border-2 ${selectedClass} rounded-lg p-4 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                data-showtime-id="${showtimeId}"
+                data-showtime-id="${escapeHtml(showtimeId)}"
                 data-showtime-index="${index}"
               >
                 <div class="flex items-center justify-between mb-2">
@@ -51,7 +53,7 @@ export const detailsBookingMethods = {
                     <i class="fas fa-calendar-day mr-2 text-indigo-600"></i>
                     ${date} at ${time}
                   </div>
-                  ${isSelected ? "<i class=\"fas fa-check-circle text-indigo-600\"></i>" : ""}
+                  <i data-showtime-selection class="fas fa-check-circle text-indigo-600 ${isSelected ? "" : "hidden"}" aria-hidden="true"></i>
                 </div>
                 <div class="flex items-center gap-4 text-xs text-gray-600">
                   <div>
@@ -204,7 +206,7 @@ export const detailsBookingMethods = {
     // Render seat map viewer placeholder
     const seatMapPlaceholder = `
       <div id="seat-map-viewer-container">
-        ${this._selectedShowtimeId
+        ${hasShowtimeId(this._selectedShowtimeId)
           ? this.renderSeatMapForShowtime(this._selectedShowtimeId)
           : `<div class="text-center py-8 text-gray-500">
               <i class="fas fa-hand-pointer text-4xl mb-4"></i>
@@ -272,15 +274,7 @@ export const detailsBookingMethods = {
           btn.classList.toggle("border-gray-200", !isSelected);
           btn.classList.toggle("hover:border-indigo-300", !isSelected);
 
-          // Update check icon
-          const existingCheck = btn.querySelector(".fa-check-circle");
-          if (isSelected && !existingCheck) {
-            const checkIcon = document.createElement("i");
-            checkIcon.className = "fas fa-check-circle text-indigo-600";
-            btn.querySelector(".flex.items-center.justify-between").appendChild(checkIcon);
-          } else if (!isSelected && existingCheck) {
-            existingCheck.remove();
-          }
+          btn.querySelector("[data-showtime-selection]")?.classList.toggle("hidden", !isSelected);
         });
 
         // Render seat map for selected showtime

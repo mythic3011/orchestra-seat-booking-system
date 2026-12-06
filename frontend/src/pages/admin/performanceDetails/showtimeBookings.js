@@ -1,3 +1,4 @@
+import { hasShowtimeId } from "@utils/bookingInventory.js";
 import { buildSeatStatusMap, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
 import page from "page";
 import { bookingService } from "@services/bookingService.js";
@@ -225,16 +226,7 @@ export const showtimeBookingMethods = {
       // Update aria-pressed attribute
       btn.setAttribute("aria-pressed", isSelected);
 
-      // Update check icon
-      const existingCheck = btn.querySelector(".fa-check-circle");
-      if (isSelected && !existingCheck) {
-        const checkIcon = document.createElement("i");
-        checkIcon.className = "fas fa-check-circle text-indigo-600";
-        checkIcon.setAttribute("aria-hidden", "true");
-        btn.querySelector(".flex.items-center.justify-between")?.appendChild(checkIcon);
-      } else if (!isSelected && existingCheck) {
-        existingCheck.remove();
-      }
+      btn.querySelector("[data-showtime-selection]")?.classList.toggle("hidden", !isSelected);
     });
 
     const toolbar = document.getElementById("edit-mode-toolbar");
@@ -390,7 +382,7 @@ export const showtimeBookingMethods = {
 
       this.updateShowtimeStats();
 
-      if (contentContainer && !this._selectedShowtimeId) {
+      if (contentContainer && !hasShowtimeId(this._selectedShowtimeId)) {
         contentContainer.innerHTML = `
           <div class="text-center py-16">
             <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-indigo-50 to-purple-50 mb-6">
