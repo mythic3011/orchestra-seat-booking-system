@@ -11,13 +11,11 @@ import { CALENDAR_CONFIG } from "@config/config.js";
  * @returns {string} Escaped text
  */
 function escapeICalText(text) {
-    if (!text) {return "";}
-    return text
+    return String(text ?? "")
         .replace(/\\/g, "\\\\")
         .replace(/;/g, "\\;")
         .replace(/,/g, "\\,")
-        .replace(/\n/g, "\\n")
-        .replace(/\r/g, "");
+        .replace(/\r\n|\r|\n/g, "\\n");
 }
 
 /**
@@ -25,19 +23,29 @@ function escapeICalText(text) {
  * @param {string} line - Line to fold
  * @returns {string} Folded line
  */
+const ICAL_LINE_OCTETS = 75;
+
 function foldLine(line) {
-    if (line.length <= 75) {return line;}
-
     const result = [];
-    let currentLine = line;
-
-    while (currentLine.length > 75) {
-        result.push(currentLine.substring(0, 75));
-        currentLine = " " + currentLine.substring(75);
+    let currentLine = "";
+    let currentOctets = 0;
+    for (const character of line) {
+        const point = character.codePointAt(0);
+        const octets = point <= 0x7f ? 1 : point <= 0x7ff ? 2 : point <= 0xffff ? 3 : 4;
+        if (currentOctets + octets > ICAL_LINE_OCTETS) {
+            result.push(currentLine);
+            currentLine = " ";
+            currentOctets = 1;
+        }
+        currentLine += character;
+        currentOctets += octets;
     }
     result.push(currentLine);
-
     return result.join("\r\n");
+}
+
+function quoteICalParameter(value) {
+    return `"${String(value).replace(/\^/g, "^^").replace(/\r\n|\r|\n/g, "^n").replace(/"/g, "^'")}"`;
 }
 
 /**
@@ -58,6 +66,11 @@ export function generateICalendar(event) {
         alarmMinutes = CALENDAR_CONFIG.alarm.minutesBefore,
         categories = CALENDAR_CONFIG.categories
     } = event;
+
+    // eslint-disable-next-line no-control-regex -- Reject raw URI delimiters and forbidden control bytes.
+    if (/[\u0000-\u0020\u007f]/u.test(url)) {
+        throw new TypeError("Calendar URL must not contain whitespace or control characters");
+    }
 
     // Format dates to iCalendar format (YYYYMMDDTHHMMSSZ)
     const formatDate = (date) => {
@@ -85,17 +98,17 @@ export function generateICalendar(event) {
         `DTSTAMP:${formatDate(new Date())}`,
         `DTSTART:${formatDate(start)}`,
         `DTEND:${formatDate(end)}`,
-        foldLine(`SUMMARY:${escapeICalText(title)}`),
+        `SUMMARY:${escapeICalText(title)}`,
     ];
 
     // Add description with proper formatting
     if (description) {
-        lines.push(foldLine(`DESCRIPTION:${escapeICalText(description)}`));
+        lines.push(`DESCRIPTION:${escapeICalText(description)}`);
     }
 
     // Add location
     if (location) {
-        lines.push(foldLine(`LOCATION:${escapeICalText(location)}`));
+        lines.push(`LOCATION:${escapeICalText(location)}`);
     }
 
     // Add URL
@@ -105,7 +118,7 @@ export function generateICalendar(event) {
 
     // Add organizer
     if (organizer) {
-        lines.push(`ORGANIZER;CN=${escapeICalText(organizer)}:${CALENDAR_CONFIG.getOrganizerMailto()}`);
+        lines.push(`ORGANIZER;CN=${quoteICalParameter(organizer)}:${CALENDAR_CONFIG.getOrganizerMailto()}`);
     }
 
     // Add categories
@@ -127,14 +140,14 @@ export function generateICalendar(event) {
             "BEGIN:VALARM",
             `TRIGGER:${CALENDAR_CONFIG.getAlarmTrigger()}`,
             `ACTION:${CALENDAR_CONFIG.alarm.action}`,
-            foldLine(`DESCRIPTION:Reminder: ${escapeICalText(title)}`),
+            `DESCRIPTION:Reminder: ${escapeICalText(title)}`,
             "END:VALARM"
         );
     }
 
     lines.push("END:VEVENT", "END:VCALENDAR");
 
-    return lines.join("\r\n");
+    return lines.map(foldLine).join("\r\n") + "\r\n";
 }
 
 /**
