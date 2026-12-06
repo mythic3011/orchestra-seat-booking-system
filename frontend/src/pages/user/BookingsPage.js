@@ -138,7 +138,7 @@ export default {
     ];
 
     return `
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div id="bookingStats" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         ${stats.map((stat) => FormComponents.statCard(stat)).join("")}
       </div>
     `;
@@ -151,12 +151,12 @@ export default {
 
   async refreshBookings() {
     await this.loadBookings();
-    $("#bookingsList")
-      .closest("main")
-      .find(".grid.grid-cols-1.md\\:grid-cols-4")
-      .first()
-      .replaceWith(this.renderStats());
+    this.updateStats();
     this.renderBookingsList();
+  },
+
+  updateStats() {
+    $("#bookingStats").replaceWith(this.renderStats());
   },
 
   attachEventListeners() {
@@ -576,7 +576,7 @@ export default {
     const result = await Swal.fire({
       title: "Cancel Booking?",
       html: `
-        <p>Are you sure you want to cancel booking <strong>${bookingId}</strong>?</p>
+        <p>Are you sure you want to cancel booking <strong>${escapeHtml(bookingId)}</strong>?</p>
         <div class="mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
           <p class="text-sm text-yellow-800">
             <i class="fas fa-exclamation-triangle mr-1"></i>
@@ -599,6 +599,7 @@ export default {
       await bookingAPI.cancel(booking.id);
       booking.status = "cancelled";
       this.filterBookings();
+      this.updateStats();
 
       notify.success("Booking cancelled successfully");
     } catch (error) {
