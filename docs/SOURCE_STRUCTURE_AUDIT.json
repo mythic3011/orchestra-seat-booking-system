@@ -1,5 +1,5 @@
 {
-  "head": "e479ea4468eeaafbcd555f7601b513944cd544d7",
+  "head": "786c67fc704827f93f16e791e798b081f70f7a9f",
   "sourceState": "working tree",
   "files": [
     {
@@ -84,9 +84,9 @@
     },
     {
       "path": "backend/src/app.js",
-      "sha256": "7587c060139b8c5cf128e314e7b6216f6964dacfd75c2aa54d613bde585028d8",
-      "lines": 196,
-      "functionCount": 8,
+      "sha256": "cec1b20351f980f32e1901b3657c80e4b3df6639b79ffdfe9f8523a03923a8b6",
+      "lines": 194,
+      "functionCount": 6,
       "maxBranchScore": 3,
       "maxLoopDepth": 0
     },
@@ -131,6 +131,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "backend/src/config/__tests__/requestPolicy.test.js",
+      "sha256": "6a9c16016ac447d78b892df9692badb3304fbd85e75dcd434b2336862041c8f4",
+      "lines": 34,
+      "functionCount": 9,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "backend/src/config/__tests__/securityStore.test.js",
       "sha256": "48f74deaaa10c0eab392c3542ce6208e561168aacc10d029446a55e817215c5b",
       "lines": 40,
@@ -156,10 +164,10 @@
     },
     {
       "path": "backend/src/config/cors.js",
-      "sha256": "f12306287dcadc8463a132a3c8e77dec26ecab3739f4c8e155f2ded1072bc64c",
-      "lines": 27,
-      "functionCount": 1,
-      "maxBranchScore": 10,
+      "sha256": "8ab89e8cb4ef2535fdbe91832b68a54711882ed398fceda90138c0bbea5e46e0",
+      "lines": 11,
+      "functionCount": 0,
+      "maxBranchScore": 0,
       "maxLoopDepth": 0
     },
     {
@@ -224,6 +232,14 @@
       "lines": 1234,
       "functionCount": 0,
       "maxBranchScore": 0,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/config/requestPolicy.js",
+      "sha256": "1e41452851dd8a78bdbdbd0c4fb4e0f8e723714a635bfab7abca812eb05b0506",
+      "lines": 39,
+      "functionCount": 5,
+      "maxBranchScore": 11,
       "maxLoopDepth": 0
     },
     {
@@ -715,6 +731,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "backend/src/middleware/__tests__/appRequestPolicy.test.js",
+      "sha256": "ad9efd9de465be991ac8820c7ca3a44db1cfa15766057161bda6db0c8e0fee4e",
+      "lines": 89,
+      "functionCount": 22,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "backend/src/middleware/__tests__/errorHandler.test.js",
       "sha256": "90d9871053ef8a7e0a06fed872737b9391737df560a51aebfec4b0f58b6d9715",
       "lines": 31,
@@ -724,9 +748,9 @@
     },
     {
       "path": "backend/src/middleware/__tests__/requestOrigin.test.js",
-      "sha256": "03e8163fd07444b8f129689e8c9155d3fbf381c6328e882aebf6db30edc1b9a8",
-      "lines": 41,
-      "functionCount": 8,
+      "sha256": "3e4c66d148b76f03ba50c4b2f5f544079e85151597b139d8f30b3d3cc43faecc",
+      "lines": 84,
+      "functionCount": 14,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
@@ -780,9 +804,9 @@
     },
     {
       "path": "backend/src/middleware/requestOrigin.js",
-      "sha256": "bda9394d05d9d342045de816c3ae5bdf1496277e2a6410df822e02787f6b0db0",
-      "lines": 31,
-      "functionCount": 1,
+      "sha256": "6fc4a81ca347cd1294fdf384ea157c6775f5d7ae5e881cef2d48c91c239dce18",
+      "lines": 39,
+      "functionCount": 2,
       "maxBranchScore": 8,
       "maxLoopDepth": 0
     },
