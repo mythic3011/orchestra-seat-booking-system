@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import QRCode from "qrcode";
 
 import { COMPANY_INFO } from "@config/config.js";
-import { parseFullId, getDisplayLabel } from "@utils/seatIdHelper.js";
+import { getBookingTicketRows } from "@utils/booking/ticketSummary.js";
 import { formatCurrency } from "@utils/utils.js";
 import { loadPdfMake } from "./pdfUtils.js";
 
@@ -66,74 +66,29 @@ export const TicketGenerator = {
     const performanceVenue =
       performance?.venueName ||
       performance?.location ||
-      performance?.venue ||
+      (typeof performance?.venue === "string" ? performance.venue : performance?.venue?.name) ||
       "TBA";
+
+    const ticketRows = getBookingTicketRows(booking);
 
     const qrData = {
       verificationCode,
       bookingId: booking.id || booking.bookingReference,
       performanceId: booking.performanceId,
       date: performanceDate,
-      seats: booking.seats,
+      seats: ticketRows.map((ticket) => ticket.seatId),
       customerName: customerInfo?.name,
       amount: booking.amount,
     };
 
     const qrCodeUrl = await this.generateQRCode(qrData);
 
-    const seatTableBody = booking.seatTicketTypes
-      ? Object.entries(booking.seatTicketTypes).map(([seatId, ticket]) => {
-        const parsed = parseFullId(seatId);
-        const seatNumber = parsed
-          ? parsed.displayLabel
-          : getDisplayLabel(seatId);
-        const section = parsed
-          ? parsed.sectionSlug
-            .replace(/-/g, " ")
-            .replace(/\b\w/g, (l) => l.toUpperCase())
-          : "N/A";
-        const tier = ticket.tier || ticket.section || "Standard";
-
-        return [
-          { text: seatNumber, style: "seatCell" },
-          { text: section, style: "ticketCell" },
-          { text: tier, style: "ticketCell" },
-          {
-            text: formatCurrency(ticket.price),
-            style: "priceCell",
-            alignment: "right",
-          },
-        ];
-      })
-      : (booking.seats && Array.isArray(booking.seats) ? booking.seats : []).map((seatId) => {
-        const seatIdStr =
-          typeof seatId === "string"
-            ? seatId
-            : seatId.fullId || seatId.seatId || "";
-        const parsed = parseFullId(seatIdStr);
-        const seatNumber = parsed
-          ? parsed.displayLabel
-          : getDisplayLabel(seatIdStr);
-        const section = parsed
-          ? parsed.sectionSlug
-            .replace(/-/g, " ")
-            .replace(/\b\w/g, (l) => l.toUpperCase())
-          : "N/A";
-        const tier = booking.ticketType || "Standard";
-
-        return [
-          { text: seatNumber, style: "seatCell" },
-          { text: section, style: "ticketCell" },
-          { text: tier, style: "ticketCell" },
-          {
-            text: formatCurrency(
-              booking.amount / booking.seats.length
-            ),
-            style: "priceCell",
-            alignment: "right",
-          },
-        ];
-      });
+    const seatTableBody = ticketRows.map((ticket) => [
+      { text: ticket.label, style: "seatCell" },
+      { text: ticket.section || "N/A", style: "ticketCell" },
+      { text: ticket.tier ? `${ticket.ticketName} (${ticket.tier})` : ticket.ticketName, style: "ticketCell" },
+      { text: formatCurrency(ticket.price), style: "priceCell", alignment: "right" },
+    ]);
 
     return {
       pageSize: "A4",
@@ -279,7 +234,7 @@ export const TicketGenerator = {
               [
                 { text: "Seat", style: "tableHeader" },
                 { text: "Section/Zone", style: "tableHeader" },
-                { text: "Tier", style: "tableHeader" },
+                { text: "Ticket / Tier", style: "tableHeader" },
                 { text: "Price", style: "tableHeader", alignment: "right" },
               ],
               ...seatTableBody,

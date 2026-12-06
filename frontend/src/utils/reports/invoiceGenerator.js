@@ -2,7 +2,7 @@
 import dayjs from "dayjs";
 
 import { COMPANY_INFO } from "@config/config.js";
-import { getDisplayLabel } from "@utils/seatIdHelper.js";
+import { getBookingTicketRows } from "@utils/booking/ticketSummary.js";
 import { formatCurrency } from "@utils/utils.js";
 import { loadPdfMake } from "./pdfUtils.js";
 
@@ -20,61 +20,16 @@ export const InvoiceGenerator = {
     const performanceVenue =
       performance?.venueName ||
       performance?.location ||
-      performance?.venue ||
+      (typeof performance?.venue === "string" ? performance.venue : performance?.venue?.name) ||
       "TBA";
 
-    const seatTableBody = booking.seatTicketTypes
-      ? Object.entries(booking.seatTicketTypes).map(([seat, ticket]) => [
-        {
-          text: getDisplayLabel(seat),
-          style: "tableCell",
-          alignment: "center",
-        },
-        { text: ticket.name, style: "tableCell" },
-        { text: "1", style: "tableCell", alignment: "center" },
-        {
-          text: formatCurrency(ticket.price),
-          style: "tableCell",
-          alignment: "right",
-        },
-        {
-          text: formatCurrency(ticket.price),
-          style: "tableCell",
-          alignment: "right",
-          bold: true,
-        },
-      ])
-      : (booking.seats && Array.isArray(booking.seats) ? booking.seats : []).map((seat) => {
-        const seatId =
-          typeof seat === "string" ? seat : seat.fullId || seat.seatId || "";
-        return [
-          {
-            text: getDisplayLabel(seatId),
-            style: "tableCell",
-            alignment: "center",
-          },
-          {
-            text: booking.ticketType || "Standard",
-            style: "tableCell",
-          },
-          { text: "1", style: "tableCell", alignment: "center" },
-          {
-            text: formatCurrency(
-              booking.amount / booking.seats.length
-            ),
-            style: "tableCell",
-            alignment: "right",
-          },
-          {
-            text: formatCurrency(
-              booking.amount / booking.seats.length
-            ),
-            style: "tableCell",
-            alignment: "right",
-            bold: true,
-          },
-        ];
-      });
+    const seatTableBody = getBookingTicketRows(booking).map((ticket) => [
+      { text: ticket.label, style: "tableCell", alignment: "center" },
+      { text: ticket.ticketName, style: "tableCell" },
+      { text: "1", style: "tableCell", alignment: "center" },
+      { text: formatCurrency(ticket.price), style: "tableCell", alignment: "right" },
+      { text: formatCurrency(ticket.price), style: "tableCell", alignment: "right", bold: true },
+    ]);
 
     const subtotal = booking.amount;
     const tax = 0;
