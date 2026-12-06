@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 
 import { COMPANY_INFO } from "@config/config.js";
 import { getBookingTicketRows } from "@utils/booking/ticketSummary.js";
+import { getStatusConfig } from "@utils/status.js";
 import { formatCurrency } from "@utils/utils.js";
 import { loadPdfMake } from "./pdfUtils.js";
 
@@ -35,8 +36,8 @@ export const InvoiceGenerator = {
     const tax = 0;
     const total = subtotal + tax;
 
-    const paymentMethod = booking.paymentMethod || "Credit Card";
-    const paymentStatus = booking.status === "confirmed" ? "PAID" : "PENDING";
+    const paymentMethod = booking.paymentMethod || "Unknown";
+    const paymentStatus = getStatusConfig(booking.paymentStatus || "unknown", "payment").text.toUpperCase();
 
     const companyAddress = [
       COMPANY_INFO.businessAddress.line1,

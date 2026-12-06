@@ -86,3 +86,28 @@ test("both definitions produce actual PDF buffers with the installed fonts", asy
     expect(buffer.length).toBeGreaterThan(1000);
   }
 }, 15000);
+
+function documentNodes(value) {
+  if (!value || typeof value !== "object") { return []; }
+  return [value, ...Object.values(value).flatMap(documentNodes)];
+}
+
+test.each([
+  ["confirmed", "pending", "PENDING"],
+  ["confirmed", "refunded", "REFUNDED"],
+  ["confirmed", "failed", "FAILED"],
+  ["cancelled", "paid", "PAID"],
+  ["confirmed", "paid", "PAID"],
+  ["pending", "pending", "PENDING"],
+  ["confirmed", undefined, "UNKNOWN"],
+])("invoice booking status %s retains payment status %s as %s", (status, paymentStatus, expected) => {
+  const definition = InvoiceGenerator.generatePDFDefinition({ ...base, status, paymentStatus }, performance, customer);
+  const payment = documentNodes(definition.content).find((node) => ["statusPaid", "statusPending"].includes(node.style));
+  expect(payment.text).toBe(expected);
+});
+
+test("invoice does not invent a payment method for a record without one", () => {
+  const definition = InvoiceGenerator.generatePDFDefinition(base, performance, customer);
+  const paymentValues = documentNodes(definition.content).filter((node) => node.style === "paymentValue");
+  expect(paymentValues[0].text).toBe("Unknown");
+});
