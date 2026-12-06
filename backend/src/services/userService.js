@@ -10,6 +10,7 @@
 
 import { User } from "#models/index.js";
 import { createWithBusinessUserId } from "./helpers/businessUserId.js";
+import { assertUserWriteFields } from "./helpers/userWriteFields.js";
 import { hashPassword, comparePassword } from "#utils/hash.js";
 import { USER_ROLES, USER_STATUSES } from "#config/constants.js";
 import { ForbiddenError } from "#utils/errors.js";
@@ -67,6 +68,7 @@ export const getUserById = async (id) => {
  * @throws {Error}
  */
 export const createUser = async (userData) => {
+  assertUserWriteFields(userData);
   const { email, username, password, ...rest } = userData;
 
   await checkUniqueFields(User, { email, username });
@@ -98,6 +100,7 @@ export const createUser = async (userData) => {
  * @throws {ForbiddenError} when an admin update would remove the last active admin
  */
 export const updateUser = async (id, updates, actor = {}) => {
+  assertUserWriteFields(updates, { update: true });
   const user = await findEntityOrThrow(User, id, "User not found");
 
   const actorIsAdmin = actor.role === USER_ROLES.ADMIN;

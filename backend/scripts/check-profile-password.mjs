@@ -26,7 +26,24 @@ try {
   await assert.rejects(updateUser(admin.id, { password }, { id: admin.id, role: "admin" }), /Current password is incorrect/);
   await updateUser(user.id, { password: "operator-reset" }, { id: admin.id, role: "admin" });
   assert.equal((await login(user.username, "operator-reset")).id, user.id);
+  const before = (await User.findByPk(user.id)).toJSON();
+  for (const field of ["id", "userId", "createdAt", "updatedAt", "lastLoginAt", "bookings", "unknownField"]) {
+    for (const role of ["user", "admin"]) {
+      await assert.rejects(updateUser(user.id, { name: "Must not persist", [field]: "caller supplied" },
+        { id: role === "admin" ? admin.id : user.id, role }), { code: "INVALID_USER_FIELDS" });
+    }
+    await assert.rejects(createUser({ username: "rejected-fields", name: "Must not persist", email: "rejected@example.invalid",
+      password: "fixture-password", [field]: "caller supplied" }), { code: "INVALID_USER_FIELDS" });
+  }
+  assert.deepEqual((await User.findByPk(user.id)).toJSON(), before);
+  assert.equal(await User.count({ where: { username: "rejected-fields" } }), 0);
+  await updateUser(user.id, { title: "Dr", address: "Fixture address", phone: "123", gender: "prefer_not_to_say" }, actor);
+  await updateUser(user.id, { status: "suspended" }, { id: admin.id, role: "admin" });
+  assert.equal((await User.findByPk(user.id)).status, "suspended");
+  await updateUser(user.id, { status: "active" }, { id: admin.id, role: "admin" });
+  assert.equal((await login(user.username, "operator-reset")).id, user.id);
   console.log("PostgreSQL password checks passed: old-password proof, unchanged control, password change/login, byte preservation, admin self-change, and authorized reset.");
+  console.log("PostgreSQL account field checks passed: rejected create/owner/admin metadata writes, no partial mutations, allowed profile fields, and admin status controls.");
 } catch (error) {
   console.error("CHECK_FAILURE", error.name, error.message);
   process.exitCode = 1;

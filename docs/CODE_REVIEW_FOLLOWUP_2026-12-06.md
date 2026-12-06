@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 221 tests passed across 37 suites.
+- Latest isolated staged-source backend: 234 tests passed across 38 suites.
 - Latest isolated staged-source frontend: 75 tests passed across 16 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -247,3 +247,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - The health endpoint previously copied a raw database exception into its public JSON response. It now returns the existing unhealthy status and HTTP 503 without the exception text, and records a fixed diagnostic message without connection details. Successful checks still return HTTP 200.
 - The outage regression fails against the previous implementation; outage and healthy controls pass with the fix. The isolated backend passes 221 tests in 37 suites. Focused lint has no errors and one existing unused route-import warning.
 - Refreshed working-tree structural evidence: 480/480 files parse, 5,692 functions, 97 duplicate-body groups, and 41 control-flow candidates. Pending source is still included; semantic review remains incomplete.
+
+## Account mutation field ownership
+
+- User creation and updates previously passed arbitrary fields into model writes. Both service entry points now validate one shared field contract before reading or writing accounts. IDs, business IDs, creation/update/login timestamps, associations, and unknown fields fail with HTTP 422 / `INVALID_USER_FIELDS`, including when supplied by an administrator. A rejected payload cannot partially apply otherwise valid profile changes.
+- Documented account/profile fields remain writable. Current-password proof is accepted only for updates and remains excluded from persistence. Existing non-admin role/status stripping and administrator role/status controls remain unchanged. This change does not decide the pending account-deletion lifecycle or close concurrent last-admin protection.
+- Thirteen regressions cover unsupported fields, payload shape, and accepted fields. Seven service regressions fail against the baseline. The isolated backend passes 234 tests in 38 suites; focused lint passes.
+- A disposable pinned PostgreSQL check verifies creation, owner/admin metadata rejection, unchanged persisted records after rejection, normal profile changes, administrator suspension/reactivation, and the existing password-proof/login controls. The container is removed afterward. Run the guarded `backend/scripts/check-profile-password.mjs` with the disposable-database environment described above.
