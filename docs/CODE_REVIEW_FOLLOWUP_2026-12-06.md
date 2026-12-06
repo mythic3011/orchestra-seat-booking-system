@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 87 tests passed across 18 suites; production build passed.
+- Latest isolated staged-source frontend: 95 tests passed across 19 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -281,3 +281,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - Booking tooltips escape status, seat labels, references, customer names, and ticket names. Available/unavailable seat tooltips also escape their seat, section, and tier labels. Literal quotes and markup remain readable text.
 - Five DOM regressions all fail against the baseline and pass after the fix. These include the two earlier uncommitted rendering checks, now delivered with three additional injection controls. The isolated frontend passes 87 tests in 18 suites and its production build. Focused lint has no errors and three existing console/unused-variable warnings.
 - Attribute escaping does not define an image-URL allowlist or qualify upload ownership. Tooltip listener/timer lifecycle and formatted price input validation remain separate review items.
+
+## Seat-detail pricing lookup complexity
+
+- `buildSeatDetails` scanned the complete pricing list for each seat, O(SP) for S seats and P rules. It now indexes the earliest rule for each normalized section name and tier, then compares rule positions to retain the original first-name-or-tier match. Construction takes expected O(P + S) lookup work with O(P) temporary index space, in addition to the O(S) result. Indexes are rebuilt per call so subsequent pricing edits are reflected.
+- Status lookup now reuses the existing seat-ID normalizer. Mixed-case seat-map IDs previously missed normalized booking claims and displayed an available seat instead of its booked status.
+- Eight tests cover name/tier precedence, duplicate rules, unmatched controls, status identity, fresh pricing edits, and bounded rule reads. The work-bound and normalized-status regressions fail on the baseline; the other six preserve existing behavior. For 2,000 seats and 64 rules, name-property reads fall from 256,000 to 64; tier reads are also 64 after the fix.
+- The isolated frontend passes 95 tests in 19 suites and its production build; focused lint passes. The utility is used by seat management and the seat-map viewer. These tests qualify lookup work and output, not measured browser frame rate or malformed pricing input.

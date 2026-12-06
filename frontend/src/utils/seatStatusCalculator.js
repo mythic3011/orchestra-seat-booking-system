@@ -284,20 +284,33 @@ export function buildSeatDetails(seatMap, statusMap, pricingSections) {
   }
 
   const pricingArray = Array.isArray(pricingSections) ? pricingSections : [];
+  const pricingByName = new Map();
+  const pricingByTier = new Map();
+  pricingArray.forEach((pricing, index) => {
+    const { sectionName, tier } = pricing;
+    const entry = { pricing, index };
+    if (sectionName) {
+      const name = sectionName.toLowerCase();
+      if (!pricingByName.has(name)) {pricingByName.set(name, entry);}
+    }
+    if (tier) {
+      const key = tier.toLowerCase();
+      if (!pricingByTier.has(key)) {pricingByTier.set(key, entry);}
+    }
+  });
 
   Object.entries(seatMap.indexMap).forEach(([fullId, seatData]) => {
-    const seatStatus = statusMap?.get(fullId);
+    const seatStatus = getSeatStatus(statusMap, fullId);
     const sectionName = seatData.sectionName || seatData.section;
     const tier = seatData.tier;
 
     let price = 0;
-    const pricing = pricingArray.find(ps => {
-      const byName = ps.sectionName && sectionName &&
-        ps.sectionName.toLowerCase() === sectionName.toLowerCase();
-      const byTier = ps.tier && tier &&
-        ps.tier.toLowerCase() === tier.toLowerCase();
-      return byName || byTier;
-    });
+    const byName = sectionName ? pricingByName.get(sectionName.toLowerCase()) : undefined;
+    const byTier = tier ? pricingByTier.get(tier.toLowerCase()) : undefined;
+    // Array.find previously chose the first matching name OR tier, not name first.
+    let match = byName;
+    if (!match || (byTier && byTier.index < match.index)) {match = byTier;}
+    const pricing = match?.pricing;
 
     if (pricing) {
       price = parseFloat(pricing.basePrice) || 0;
