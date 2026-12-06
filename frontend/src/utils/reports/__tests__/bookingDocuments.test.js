@@ -2,7 +2,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import QRCode from "qrcode";
 import { InvoiceGenerator } from "../invoiceGenerator.js";
-import { TicketGenerator } from "../ticketGenerator.js";
+import { TicketGenerator, downloadTickets } from "../ticketGenerator.js";
 import { loadPdfMake } from "../pdfUtils.js";
 import * as pdfUtils from "../pdfUtils.js";
 import { formatCurrency } from "@utils/utils.js";
@@ -128,4 +128,21 @@ test.each(["downloadAsPDF", "printTicket", "openTicket"])("ticket %s stops befor
   await expect(TicketGenerator[method]({ ...base, seatTickets: tickets }, performance, customer)).rejects.toBe(failure);
   expect(loader).not.toHaveBeenCalled();
   for (const action of Object.values(output)) { expect(action).not.toHaveBeenCalled(); }
+});
+
+test("bulk ticket output resolves showtime zero with the same identity rule", async () => {
+  vi.useFakeTimers();
+  try {
+    const showtime = { id: 0, dateTime: "2031-04-10T12:00:00Z" };
+    const perf = { ...performance, showtimes: [showtime] };
+    const booking = { ...base, showtimeId: 0, userId: "12" };
+    const currentCustomer = { ...customer, id: 12 };
+    const output = vi.spyOn(TicketGenerator, "downloadAsPDF").mockResolvedValue();
+    const pending = downloadTickets([booking], [perf], [currentCustomer]);
+    await vi.runAllTimersAsync();
+    await pending;
+    expect(output).toHaveBeenCalledExactlyOnceWith(booking, perf, currentCustomer, showtime);
+  } finally {
+    vi.useRealTimers();
+  }
 });

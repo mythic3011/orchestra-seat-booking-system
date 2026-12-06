@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 
 import { COMPANY_INFO } from "@config/config.js";
 import { getBookingTicketRows } from "@utils/booking/ticketSummary.js";
+import { findBookingShowtime } from "@utils/bookingInventory.js";
 import { formatCurrency } from "@utils/utils.js";
 import { loadPdfMake } from "./pdfUtils.js";
 
@@ -629,12 +630,7 @@ export const downloadTickets = async (bookings, performances, customers) => {
       (c) => String(c.id) === String(booking.userId)
     );
 
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const showtime = findBookingShowtime(booking, performance);
 
     await TicketGenerator.downloadAsPDF(
       booking,

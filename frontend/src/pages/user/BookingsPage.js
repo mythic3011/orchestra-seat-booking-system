@@ -9,6 +9,7 @@ import { bookingAPI, handleApiError } from "@services/apiClient.js";
 import { bookingService } from "@services/bookingService.js";
 import { performanceService } from "@services/performanceService.js";
 import { downloadBookingCalendar } from "@utils/calendar.js";
+import { findBookingShowtime } from "@utils/bookingInventory.js";
 import { SwalColors } from "@utils/colors.js";
 import { getCurrentUser } from "@utils/core/auth.js";
 import { InvoiceGenerator } from "@utils/reports/invoiceGenerator.js";
@@ -279,12 +280,7 @@ export default {
         ${this.filteredBookings
         .map((booking) => {
           const performance = this.performanceById?.get(String(booking.performanceId));
-          let showtime = null;
-          if (booking.showtimeId && performance?.showtimes) {
-            showtime = performance.showtimes.find(
-              (s) => String(s.id) === String(booking.showtimeId)
-            );
-          }
+          const showtime = findBookingShowtime(booking, performance);
           return BookingCard.renderGrid(booking, performance, showtime);
         })
         .join("")}
@@ -299,22 +295,17 @@ export default {
     $("#bookingsList").html(bookingsHTML);
   },
 
+  getBookingContext(bookingId) {
+    const booking = this.bookings.find((record) => String(record.id) === String(bookingId));
+    if (!booking) { return null; }
+    const performance = this.performances.find((record) => String(record.id) === String(booking.performanceId));
+    return { booking, performance, showtime: findBookingShowtime(booking, performance) };
+  },
+
   viewBooking(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId !== null && booking.showtimeId !== undefined && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const performanceDate = showtime
       ? new Date(showtime.dateTime || showtime.datetime)
@@ -489,21 +480,9 @@ export default {
   },
 
   async downloadTicket(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const currentUser = getCurrentUser();
 
@@ -523,21 +502,9 @@ export default {
   },
 
   async printTicket(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const currentUser = getCurrentUser();
 
@@ -557,21 +524,9 @@ export default {
   },
 
   async downloadInvoice(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const currentUser = getCurrentUser();
 
@@ -591,21 +546,9 @@ export default {
   },
 
   async printInvoice(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const currentUser = getCurrentUser();
 
