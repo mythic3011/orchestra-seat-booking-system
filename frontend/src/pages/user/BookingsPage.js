@@ -13,10 +13,10 @@ import { SwalColors } from "@utils/colors.js";
 import { getCurrentUser } from "@utils/core/auth.js";
 import { InvoiceGenerator } from "@utils/reports/invoiceGenerator.js";
 import { TicketGenerator } from "@utils/reports/ticketGenerator.js";
-import { getDisplayLabel } from "@utils/seatIdHelper.js";
+import { getBookingTicketRows } from "@utils/booking/ticketSummary.js";
 import { getStatusConfig } from "@utils/status.js";
 import { notify } from "@utils/ui/notification.js";
-import { formatCurrency } from "@utils/utils.js";
+import { escapeHtml, formatCurrency } from "@utils/utils.js";
 
 export default {
   title: "My Bookings | User",
@@ -310,7 +310,7 @@ export default {
     );
 
     let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
+    if (booking.showtimeId !== null && booking.showtimeId !== undefined && performance?.showtimes) {
       showtime = performance.showtimes.find(
         (s) => String(s.id) === String(booking.showtimeId)
       );
@@ -321,6 +321,8 @@ export default {
       : performance
         ? new Date(performance.date)
         : null;
+
+    const ticketRows = getBookingTicketRows(booking);
 
     const statusConfig = getStatusConfig(
       booking.status || "pending",
@@ -343,7 +345,7 @@ export default {
             <div class="flex justify-between items-start mb-2">
               <div>
                 <p class="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">Booking Reference</p>
-                <p class="text-lg font-mono font-bold">${booking.bookingReference || booking.id}</p>
+                <p class="text-lg font-mono font-bold">${escapeHtml(booking.bookingReference || booking.id)}</p>
               </div>
               <span class="px-3 py-1.5 rounded-lg text-xs font-bold ${statusStyle.bg
         } ${statusStyle.text} shadow-md">
@@ -352,7 +354,7 @@ export default {
             </div>
             <div class="flex items-center gap-2 text-xs opacity-90">
               <i class="fas fa-calendar-check"></i>
-              <span>Booked: ${dayjs(booking.date).format(
+              <span>Booked: ${dayjs(booking.bookingDate || booking.date).format(
           "MMM D, YYYY h:mm A"
         )}</span>
             </div>
@@ -364,8 +366,7 @@ export default {
                 <i class="fas fa-music text-indigo-600"></i>
               </div>
               <div class="flex-1 min-w-0">
-                <h3 class="font-bold text-gray-900 text-base leading-tight mb-2">${performance?.title || "Unknown"
-        }</h3>
+                <h3 class="font-bold text-gray-900 text-base leading-tight mb-2">${escapeHtml(performance?.title || "Unknown")}</h3>
                 <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                   <div class="flex items-center gap-1.5 text-gray-600">
                     <i class="fas fa-calendar w-3"></i>
@@ -383,17 +384,14 @@ export default {
                   </div>
                   <div class="flex items-center gap-1.5 text-gray-600 col-span-2">
                     <i class="fas fa-map-marker-alt w-3"></i>
-                    <span class="truncate">${performance?.venueName ||
-        performance?.location ||
-        performance?.venue ||
-        "N/A"
-        }</span>
+                    <span class="truncate">${escapeHtml(performance?.venueName || performance?.location ||
+        (typeof performance?.venue === "string" ? performance.venue : performance?.venue?.name) || "N/A")}</span>
                   </div>
                   ${performance?.conductor
           ? `
                   <div class="flex items-center gap-1.5 text-gray-600 col-span-2">
                     <i class="fas fa-user-tie w-3"></i>
-                    <span class="truncate">${performance.conductor}</span>
+                    <span class="truncate">${escapeHtml(performance.conductor)}</span>
                   </div>
                   `
           : ""
@@ -408,93 +406,27 @@ export default {
               <i class="fas fa-couch text-purple-600"></i>
               <h3 class="font-semibold text-gray-900 text-sm">Seats & Tickets</h3>
               <span class="ml-auto text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-                ${booking.seats.length} seat${booking.seats.length > 1 ? "s" : ""
-        }
+                ${ticketRows.length} seat${ticketRows.length === 1 ? "" : "s"}
               </span>
             </div>
             <div class="space-y-1.5 max-h-44 overflow-y-auto">
-              ${booking.seatTicketTypes
-          ? Object.entries(booking.seatTicketTypes)
-            .map(([seatId, ticket]) => {
-              const seatParts = seatId.split("-");
-              const seatNumber =
-                seatParts[seatParts.length - 1] || seatId;
-              const section =
-                seatParts.length >= 3 ? seatParts[2] : "";
-              const tier = ticket.tier || ticket.category || "";
-              return `
+              ${ticketRows.map((ticket) => `
                 <div class="bg-white rounded-lg border border-purple-200 p-2 hover:border-purple-300 transition-colors">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg font-bold text-xs min-w-[3rem] text-center">${seatNumber}</span>
+                      <span class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg font-bold text-xs min-w-[3rem] text-center">${escapeHtml(ticket.label)}</span>
                       <div class="flex flex-col gap-0.5">
-                        ${section
-                  ? `<span class="text-gray-700 font-medium text-xs">${section}</span>`
-                  : ""
-                }
+                        ${ticket.section ? `<span class="text-gray-700 font-medium text-xs">${escapeHtml(ticket.section)}</span>` : ""}
                         <div class="flex items-center gap-1.5">
-                          ${tier
-                  ? `<span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-semibold">${tier}</span>`
-                  : ""
-                }
-                          <span class="text-gray-600 text-[10px]">${ticket.name
-                }</span>
+                          ${ticket.tier ? `<span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-semibold">${escapeHtml(ticket.tier)}</span>` : ""}
+                          <span class="text-gray-600 text-[10px]">${escapeHtml(ticket.ticketName)}</span>
                         </div>
                       </div>
                     </div>
-                    <span class="font-bold text-gray-900 text-xs whitespace-nowrap">${formatCurrency(
-                  ticket.price
-                )}</span>
+                    <span class="font-bold text-gray-900 text-xs whitespace-nowrap">${formatCurrency(ticket.price)}</span>
                   </div>
                 </div>
-              `;
-            })
-            .join("")
-          : booking.seats
-            .map((seat) => {
-              const seatId =
-                typeof seat === "string"
-                  ? seat
-                  : seat.fullId || seat.seatId || seat;
-              const seatParts =
-                typeof seatId === "string" ? seatId.split("-") : [];
-              const seatNumber =
-                typeof seat === "string"
-                  ? seatParts[seatParts.length - 1] || seatId
-                  : seat.displayLabel ||
-                  seat.seatNumber ||
-                  seatParts[seatParts.length - 1] ||
-                  seatId;
-              const section =
-                typeof seat === "string"
-                  ? seatParts.length >= 3
-                    ? seatParts[2]
-                    : ""
-                  : seat.sectionName ||
-                  (seatParts.length >= 3 ? seatParts[2] : "");
-              return `
-                <div class="bg-white rounded-lg border border-purple-200 p-2 hover:border-purple-300 transition-colors">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg font-bold text-xs min-w-[3rem] text-center">${seatNumber}</span>
-                      <div class="flex flex-col gap-0.5">
-                        ${section
-                  ? `<span class="text-gray-700 font-medium text-xs">${section}</span>`
-                  : ""
-                }
-                        <span class="text-gray-600 text-[10px]">${booking.ticketType || "Standard"
-                }</span>
-                      </div>
-                    </div>
-                    <span class="font-bold text-gray-900 text-xs whitespace-nowrap">${formatCurrency(
-                  booking.amount / booking.seats.length
-                )}</span>
-                  </div>
-                </div>
-              `;
-            })
-            .join("")
-        }
+              `).join("")}
             </div>
           </div>
 
@@ -531,10 +463,10 @@ export default {
               <i class="fas fa-file-download mr-1"></i>Download Documents
             </p>
             <div class="grid grid-cols-2 gap-2">
-              <button class="download-ticket-btn-modal px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium text-xs shadow-sm hover:shadow-md" data-id="${booking.id}">
+              <button class="download-ticket-btn-modal px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium text-xs shadow-sm hover:shadow-md" data-id="${escapeHtml(booking.id)}">
                 <i class="fas fa-ticket-alt mr-1.5"></i>E-Ticket
               </button>
-              <button class="download-invoice-btn px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium text-xs shadow-sm hover:shadow-md" data-id="${booking.id}">
+              <button class="download-invoice-btn px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium text-xs shadow-sm hover:shadow-md" data-id="${escapeHtml(booking.id)}">
                 <i class="fas fa-file-invoice-dollar mr-1.5"></i>Invoice
               </button>
             </div>
