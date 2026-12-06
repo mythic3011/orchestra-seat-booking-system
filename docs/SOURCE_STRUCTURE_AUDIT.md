@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `786c67fc704827f93f16e791e798b081f70f7a9f`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `ffa53e5327242a87a052aed5cd3d4975e2d02836`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 480/480 JavaScript/JSX/CJS/MJS files; 5692 functions; 97 duplicate-body groups above the size threshold.
+Parsed 484/484 JavaScript/JSX/CJS/MJS files; 5710 functions; 97 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -45,7 +45,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
 | frontend/src/pages/admin/SettingsPage.js:623 | showTicketTypeModal | 21 | 0 |
 | frontend/src/pages/admin/performanceDetails/showtimeBookings.js:337 | loadBookingData | 21 | 0 |
-| backend/src/services/userService.js:112 | updateUser | 21 | 0 |
+| backend/src/services/userService.js:114 | updateUser | 21 | 0 |
 
 ## Exact body duplication candidates
 

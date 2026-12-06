@@ -1,5 +1,5 @@
 {
-  "head": "786c67fc704827f93f16e791e798b081f70f7a9f",
+  "head": "ffa53e5327242a87a052aed5cd3d4975e2d02836",
   "sourceState": "working tree",
   "files": [
     {
@@ -43,6 +43,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "backend/scripts/check-booking-payment-schema.mjs",
+      "sha256": "2381b995d487ea7d69c8e328a8f03a7172193b7837a4cbe62a370ff6d8315173",
+      "lines": 31,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "backend/scripts/check-init-schema.mjs",
       "sha256": "70e77c1cc1532be0d372948a913bc2522cf17dd1cbb7f61ec5ab5032876f2d82",
       "lines": 27,
@@ -60,8 +68,8 @@
     },
     {
       "path": "backend/scripts/check-profile-password.mjs",
-      "sha256": "7235bcaf9b6a7937cfcf5bee758a8b059d403066a46a83e5a3719ee626895ff4",
-      "lines": 36,
+      "sha256": "83525c86d729cbe7fc5995297635bc10c9381d63262dbd14ec884ca32a365a1e",
+      "lines": 53,
       "functionCount": 0,
       "maxBranchScore": 0,
       "maxLoopDepth": 0
@@ -651,6 +659,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "backend/src/db/migrations/20261206000018-add-debit-card-payment-method.cjs",
+      "sha256": "02ff26edf15633489d00553dee86be3423e1a02dedc43fdfe250f7b14e438197",
+      "lines": 16,
+      "functionCount": 2,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "backend/src/db/resetAdminMfa.js",
       "sha256": "699c2195b22054fe71422dd1185a70b5209371c00d8f82653e554050442b27b5",
       "lines": 18,
@@ -1083,6 +1099,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "backend/src/services/__tests__/userWriteFields.test.js",
+      "sha256": "d6e8ab2f288da60b63a4ba1380953c837ed40155f7ab118e98c14b8b4205890d",
+      "lines": 43,
+      "functionCount": 12,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "backend/src/services/adminMfa.js",
       "sha256": "aacef5881302fc41da33a431af7d3531e4c39de4da54a08f1ed637e1e6c47031",
       "lines": 171,
@@ -1267,6 +1291,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "backend/src/services/helpers/userWriteFields.js",
+      "sha256": "72b27d7b9a07f948ab32f929b9039bbbb5d161253c1986125ccc41613f24b3b8",
+      "lines": 15,
+      "functionCount": 2,
+      "maxBranchScore": 5,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "backend/src/services/performanceService.js",
       "sha256": "6256a18e8d67a8664cd827a7baec6b4db4dbb2f483a7f58adb9bcd72a4e405f4",
       "lines": 910,
@@ -1300,8 +1332,8 @@
     },
     {
       "path": "backend/src/services/userService.js",
-      "sha256": "bc92eeb2dde79d92e2ad8fc4272dd2b595010262dc6c797119c35ff08730a62e",
-      "lines": 289,
+      "sha256": "94e9dd0d17001014457381fdf42ff04b25dc7e5354f1115704b2565499bcedab",
+      "lines": 292,
       "functionCount": 16,
       "maxBranchScore": 21,
       "maxLoopDepth": 0
@@ -5343,12 +5375,12 @@
     {
       "path": "backend/src/services/userService.js",
       "name": "updateUser",
-      "line": 112,
-      "lines": 71,
+      "line": 114,
+      "lines": 72,
       "branches": 21,
-      "nodes": 257,
+      "nodes": 265,
       "maxLoopDepth": 0,
-      "bodyHash": "b2349f3d4357596441574a178939eb6443a15b867937fdd7ec0c22498f2003d3"
+      "bodyHash": "cf8d8181315b9d9ad1741aaed5037d10718e635b23a75e66a32da9005e0020bb"
     },
     {
       "path": "backend/src/utils/SeatNumberingSystem.js",

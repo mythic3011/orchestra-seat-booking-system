@@ -260,6 +260,7 @@ verification. The observed counts above describe the run, not preset compliance.
 - A database created solely through migrations rejected `debit_card`, which is accepted by the booking model, request validators, UI, and mock-data generator. An additive migration now adds that enum value without removing the historical `ailpay` or `wechat` values. Existing migrations are unchanged.
 - `backend/scripts/check-booking-payment-schema.mjs` reproduces the old PostgreSQL enum rejection, applies the upgrade twice, persists a debit-card value alongside legacy values, and checks the documented rollback behavior. PostgreSQL cannot remove a single enum value safely without rebuilding its type, so this migration intentionally retains the additive value on downgrade.
 - The enum check and the full fresh-migration/shared-security-state PostgreSQL harness pass against the isolated source. Focused lint passes. These checks do not qualify other possible model/migration drift.
+- The final isolated delivered backend passes 234 tests in 38 suites. Refreshed working-tree structural evidence parses 484/484 files with 5,710 functions, 97 duplicate-body groups, and 41 control-flow candidates; all recorded source hashes were checked. This remains structural coverage, including pending source.
 
 ## Standalone seed/reset investigation — pending policy
 
