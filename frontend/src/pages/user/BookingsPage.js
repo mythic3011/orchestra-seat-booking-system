@@ -25,31 +25,31 @@ export default {
   filteredBookings: [],
   currentFilter: "all",
 
-  async render() {
+  async loadBookings() {
     const currentUser = getCurrentUser();
+    let bookings = [];
+    let performances = [];
 
-    if (!currentUser) {
-      this.bookings = [];
-      this.performances = [];
-      this.filteredBookings = [];
-    } else {
+    if (currentUser) {
       try {
-        const [userBookings, allPerformances] = await Promise.all([
+        [bookings, performances] = await Promise.all([
           bookingService.getUserBookings(currentUser.id),
           performanceService.getAll(),
         ]);
-
-        this.bookings = userBookings;
-        this.performances = allPerformances;
-        this.filteredBookings = [...this.bookings];
       } catch (error) {
         console.error("Error loading bookings:", error);
         handleApiError(error);
-        this.bookings = [];
-        this.performances = [];
-        this.filteredBookings = [];
       }
     }
+
+    this.bookings = bookings;
+    this.performances = performances;
+    this.performanceById = new Map(performances.map((performance) => [String(performance.id), performance]));
+    this.filteredBookings = [...bookings];
+  },
+
+  async render() {
+    await this.loadBookings();
 
     return `
       <main class="container mx-auto px-4 py-8 max-w-7xl">
@@ -94,7 +94,7 @@ export default {
   renderStats() {
     const total = this.bookings.length;
     const upcoming = this.bookings.filter((b) => {
-      const perf = this.performances.find((p) => p.id === b.performanceId);
+      const perf = this.performanceById?.get(String(b.performanceId));
       return (
         perf && new Date(perf.date) > new Date() && b.status !== "cancelled"
       );
@@ -144,35 +144,18 @@ export default {
   },
 
   async afterRender() {
-    this.refreshBookings();
+    this.renderBookingsList();
     this.attachEventListeners();
   },
 
   async refreshBookings() {
-    const currentUser = getCurrentUser();
-
-    if (!currentUser) {
-      this.bookings = [];
-      this.filteredBookings = [];
-      this.renderBookingsList();
-      return;
-    }
-
-    try {
-      this.bookings = await bookingService.getUserBookings(currentUser.id);
-
-      this.filteredBookings = [...this.bookings];
-
-      $("#bookingsList")
-        .closest("main")
-        .find(".grid.grid-cols-1.md\\:grid-cols-4")
-        .first()
-        .replaceWith(this.renderStats());
-      this.renderBookingsList();
-    } catch (error) {
-      console.error("Error refreshing bookings:", error);
-      handleApiError(error);
-    }
+    await this.loadBookings();
+    $("#bookingsList")
+      .closest("main")
+      .find(".grid.grid-cols-1.md\\:grid-cols-4")
+      .first()
+      .replaceWith(this.renderStats());
+    this.renderBookingsList();
   },
 
   attachEventListeners() {
@@ -289,9 +272,7 @@ export default {
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         ${this.filteredBookings
         .map((booking) => {
-          const performance = this.performances.find(
-            (p) => String(p.id) === String(booking.performanceId)
-          );
+          const performance = this.performanceById?.get(String(booking.performanceId));
           let showtime = null;
           if (booking.showtimeId && performance?.showtimes) {
             showtime = performance.showtimes.find(
