@@ -1,5 +1,5 @@
 {
-  "head": "a7ab57a47cfc3fbd9b223d6319df2b7baebd4111",
+  "head": "338df83b08132f304b9cdf1b28801f700f7cba7e",
   "sourceState": "working tree",
   "files": [
     {
@@ -2540,10 +2540,10 @@
     },
     {
       "path": "frontend/src/config/config.js",
-      "sha256": "db4bb16859701023831b64a0adcd57dda3dfa3c3de1a4c68620959355791051e",
-      "lines": 152,
+      "sha256": "30e1c60942a9bd738ca81723f2106bd08bb6781596eaf5b5b16112450b569480",
+      "lines": 155,
       "functionCount": 4,
-      "maxBranchScore": 2,
+      "maxBranchScore": 3,
       "maxLoopDepth": 0
     },
     {
@@ -3323,6 +3323,22 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/calendarDownload.test.js",
+      "sha256": "c5ce12dcbbbd7ba198d345746b1f0641cf014a9eced0bafcd5d5358f89972c4c",
+      "lines": 77,
+      "functionCount": 15,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/calendarFormat.test.js",
+      "sha256": "1cfed89e9e719f1f104730ee85337ae9bbfda62bdc3e63fae1885058aff03150",
+      "lines": 75,
+      "functionCount": 18,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "frontend/src/utils/__tests__/layoutSeatId.test.js",
       "sha256": "694bd95f4d4a39d347a42f6bdd66b0213efc0730e3b5d5f2b8b8c3b6b8155124",
       "lines": 28,
@@ -3508,10 +3524,10 @@
     },
     {
       "path": "frontend/src/utils/calendar.js",
-      "sha256": "36579e587e4a657cf695cd2e446204ed83f5c568fd4fc44d606047f1d1965427",
-      "lines": 252,
+      "sha256": "aab1984b8b6dcae26ff27c0f24958d2f531a97b50ad4e1b7659541d33d5653aa",
+      "lines": 240,
       "functionCount": 10,
-      "maxBranchScore": 9,
+      "maxBranchScore": 13,
       "maxLoopDepth": 1
     },
     {
@@ -3556,8 +3572,8 @@
     },
     {
       "path": "frontend/src/utils/core/fileHandler.js",
-      "sha256": "6462a8fe76bdff99f927557813ec2eebaa3c75b18be445b6b8ad2c357eb3c60f",
-      "lines": 363,
+      "sha256": "343d1463dd07a31d6ad6adfdbd1ca60cfcd74367ca0627d1c158c89266ba4b3e",
+      "lines": 364,
       "functionCount": 38,
       "maxBranchScore": 5,
       "maxLoopDepth": 0

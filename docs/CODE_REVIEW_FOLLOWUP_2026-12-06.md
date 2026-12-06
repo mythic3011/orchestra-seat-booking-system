@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 168 tests passed across 27 suites; production build passed.
+- Latest isolated staged-source frontend: 203 tests passed across 29 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -354,3 +354,18 @@ verification. The observed counts above describe the run, not preset compliance.
 - Showtimes are still scanned per booking, so date/statistics and list joins can require O(BT) work in addition to the performance index. This remains a potential batching refinement, not a measured browser bottleneck. No unbounded cross-render cache was introduced.
 - Latest structural evidence parses 494/494 files with 5,848 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending source is included; the all-code semantic review remains incomplete. Backend qualification remains at the previously recorded 234 tests in 38 suites because these slices change frontend source only.
 - The next direct-source review target is `utils/calendar.js`: it has its own seat-label conversion, repeated download setup, a character-based line-folding loop, and an `alarmMinutes` argument that is not used in the trigger. These are investigation leads; interoperability and failure behavior still require reproduction and specification checks.
+
+
+## Calendar serialization, reminders and dates
+
+- Content folding previously counted UTF-16 code units, allowed oversized UTF-8 lines and split surrogate pairs. The serializer now folds all content lines in one pass over Unicode code points, including continuation-space bytes, and ends the file with CRLF. Processing requires O(N) work and O(N) output space for N serialized characters; each physical-line accumulator is bounded by 75 octets. This avoids repeatedly slicing a shrinking suffix.
+- CR, LF and CRLF in text values are normalized to escaped text. Organizer names use quoted parameter encoding, including caret/newline/quote escapes. Raw URL whitespace/control characters are rejected before serialization. The encoding follows [RFC 5545 section 3.1](https://www.rfc-editor.org/rfc/rfc5545#section-3.1) and [RFC 6868 section 3](https://www.rfc-editor.org/rfc/rfc6868#section-3).
+- Explicit reminder minutes were ignored. The configuration owner now accepts nonnegative safe-integer overrides, including zero, and rejects invalid values when an alarm is enabled. Missing/invalid starts, invalid explicit ends and non-increasing event ranges fail before output, following [RFC 5545 section 3.8.2.2](https://www.rfc-editor.org/rfc/rfc5545#section-3.8.2.2). Default duration and reminder behavior remain covered by controls.
+- The 27-test format suite covers Unicode boundaries and round trips, parameter and newline escaping, raw URL injection, reminder overrides and date failures. Eight initial format regressions and twelve added reminder/date regressions fail against their respective prior sources. Native Date parsing remains in use; this is not a strict ISO input schema or qualification in Apple, Google or Outlook clients.
+
+## Calendar download and seat-label ownership
+
+- Generic and booking calendar exports duplicated blob/link setup and left attached links and object URLs behind if clicking failed. Both now delegate generated text to the existing file-download owner. That owner's blob output uses finalization to remove its link and schedule URL revocation, preserving the original error and existing delayed successful-download cleanup. Removing the link during click is also safe.
+- Booking calendar descriptions now use the shared ticket-row conversion, retaining legacy mapping-only seats and object display-label overrides. The private calendar-only seat conversion is removed. This conversion remains O(S) for S tickets; consolidating the owners is not an asymptotic improvement.
+- Eight added tests include click failure through both calendar paths, self-removing links, ordinary cleanup, owner routing, and three supported ticket representations. Six fail against the previous source. The isolated delivered frontend passes 203 tests in 29 suites and the production build. Scoped lint has no errors and two existing file-handler warnings. The build retains the documented font/import warnings; browser download acceptance remains unverified.
+- Updated structural evidence parses 496/496 files with 5,881 functions, 96 duplicate-body groups and 40 complexity candidates. Every inventory source hash was verified. Pending working-tree source remains included; complete semantic review and deployment acceptance remain open. Backend qualification remains 234 tests in 38 suites from the previous backend slice.
