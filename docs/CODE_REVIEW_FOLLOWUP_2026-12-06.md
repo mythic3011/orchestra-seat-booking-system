@@ -254,3 +254,16 @@ verification. The observed counts above describe the run, not preset compliance.
 - Documented account/profile fields remain writable. Current-password proof is accepted only for updates and remains excluded from persistence. Existing non-admin role/status stripping and administrator role/status controls remain unchanged. This change does not decide the pending account-deletion lifecycle or close concurrent last-admin protection.
 - Thirteen regressions cover unsupported fields, payload shape, and accepted fields. Seven service regressions fail against the baseline. The isolated backend passes 234 tests in 38 suites; focused lint passes.
 - A disposable pinned PostgreSQL check verifies creation, owner/admin metadata rejection, unchanged persisted records after rejection, normal profile changes, administrator suspension/reactivation, and the existing password-proof/login controls. The container is removed afterward. Run the guarded `backend/scripts/check-profile-password.mjs` with the disposable-database environment described above.
+
+## Migrated booking payment methods
+
+- A database created solely through migrations rejected `debit_card`, which is accepted by the booking model, request validators, UI, and mock-data generator. An additive migration now adds that enum value without removing the historical `ailpay` or `wechat` values. Existing migrations are unchanged.
+- `backend/scripts/check-booking-payment-schema.mjs` reproduces the old PostgreSQL enum rejection, applies the upgrade twice, persists a debit-card value alongside legacy values, and checks the documented rollback behavior. PostgreSQL cannot remove a single enum value safely without rebuilding its type, so this migration intentionally retains the additive value on downgrade.
+- The enum check and the full fresh-migration/shared-security-state PostgreSQL harness pass against the isolated source. Focused lint passes. These checks do not qualify other possible model/migration drift.
+
+## Standalone seed/reset investigation — pending policy
+
+- The standalone script force-synchronizes current models before running old migrations, causing a real duplicate-index failure; it then swallows migration errors and continues seeding. It also duplicates mock generation already owned by `seedMockData`.
+- A draft using the existing migration undo/apply flow and shared mock-data seeder passes a fresh PostgreSQL run after the payment enum correction. Its second reset fails because migration `20261130000015-create-booking-review-workflows.cjs` intentionally refuses to undo booking history. Earlier undo steps may already have executed. Do not use `db:migrate:undo:all` as an atomic reset or bypass this protection silently.
+- The draft is not committed or installed in runnable source. It is preserved under `/Users/mythic3014/project/orchestra-worktree-backups/20261206T225136Z-seed-refactor-draft/`. The user has been asked whether resets should be limited to explicitly named disposable databases, refused when retained booking history exists, or allowed through an explicit unrestricted reset flag. This is an unresolved data-loss policy under AGENTS.md.
+- Full seed/reset consolidation remains open. The separate account-deletion lifecycle decision also remains pending. Fresh migration checks do not establish safe reset or existing-data upgrade acceptance.
