@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 209 tests passed across 30 suites; production build passed.
+- Latest isolated staged-source frontend: 225 tests passed across 32 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -376,3 +376,18 @@ verification. The observed counts above describe the run, not preset compliance.
 - Both the performance details page and the reusable details component interpolated booking-load error messages directly into HTML. Their request failure handlers pass `error.message` to those renderers. Both now escape the message at the rendering boundary using the existing HTML helper.
 - Six DOM checks cover literal malicious/punctuated text, default messages, missing containers and retry state reset through both renderers. The two injection cases fail against the previous source. The isolated frontend passes 209 tests in 30 suites and the production build. The final test-only quote-style correction also passes the focused six-test rerun. Scoped lint has no errors and 20 existing console/unused-variable warnings in the page seat-map module.
 - This qualifies those controlled DOM paths, not the full provenance of API error strings or browser/server error acceptance. Direct review of `seatStatusCalculator.js` confirms expected O(B + S + I + K) status-map work for B bookings, S booking-seat entries, I indexed seats and K applicable blocked-seat entries, with O(U) map space for U distinct IDs. Its nested loops iterate different entry collections rather than multiplying all bookings by all seats. Its tooltip reservation timeout and every other renderer remain subject to broader contract review.
+
+
+## Admin showtime selection ownership
+
+- Both admin showtime handlers located a generic check-circle icon as their selection indicator. On deselection this could remove the availability icon; selecting a new page showtime could also fail to create a visible selection indicator. Each template now owns a persistent, explicitly marked selection indicator, and handlers toggle only its visibility. This replaces duplicated icon creation/removal branches without changing the O(T) button update for T showtimes.
+- Numeric IDs are compared consistently after DOM string conversion, showtime IDs are escaped in their data attributes, and numeric zero remains valid during content rendering and polling. The existing booking-inventory utility owns the empty-ID predicate; null, undefined and empty legacy IDs still do not select a single showtime. Legacy inventory wildcard behavior is unchanged.
+- Nine tests cover both indicator paths, availability-icon preservation, selected numeric-zero rerenders, attribute boundaries, selected content, booking-load behavior and polling. Eight fail before the fix; the page-load preservation case is a control. The isolated frontend passes 218 tests in 31 suites and its production build. Scoped lint has no errors and 28 existing warnings. These are DOM/timer checks, not live keyboard or browser/server acceptance.
+
+## Seat-map polling request ownership
+
+- A slow booking request allowed every interval tick to start another fetch. Responses could overwrite state after cleanup or after a showtime/performance switch, and cleanup could be followed by a null-performance dereference. Each polling interval now permits one outstanding request, captures the target performance/showtime, and verifies both its interval ownership and target after awaiting. Finalization releases the request guard on success or failure. Superseded failures no longer log errors for the replacement view.
+- Seven async timer tests cover overlap, cleanup, showtime changes, performance changes, restart, failure recovery and unchanged-data controls. Five fail against the previous implementation. The isolated frontend passes 225 tests in 32 suites and its production build; scoped lint has no errors and 20 existing page-module warnings. In-flight HTTP requests are ignored when stale rather than cancelled; this is a state-ownership fix, not proof of network cancellation or live navigation acceptance.
+- Follow-up source leads remain: `detectBookingChanges` compares booking IDs/status only, so seat reassignment or metadata changes may stay invisible; tooltip expiry is calculated from a local 15-minute constant, and a search of backend source found no corresponding booking-expiration implementation. These leads require contract/source confirmation and regressions before correction. They are not covered by the passing lifecycle tests.
+
+- Refreshed working-tree AST inventory parses 499/499 files, 5,911 functions, 96 duplicate-body groups and 40 complexity candidates. All recorded source hashes match. Pending source remains included; complete semantic review is still unproven.

@@ -1,5 +1,5 @@
 {
-  "head": "a6d4dd8b25a48e40554f5870b5bcd4a13f4c1547",
+  "head": "8a26bcbf4f881800c2a2e15df8b7aba1ba30f0f2",
   "sourceState": "working tree",
   "files": [
     {
@@ -2196,8 +2196,8 @@
     },
     {
       "path": "frontend/src/components/admin/performanceDetailsView/bookings.js",
-      "sha256": "271553d2b1d415996ad5cee57263e604226d924dfeefef177504ef897dfca018",
-      "lines": 321,
+      "sha256": "aed5ab65360ae014c5f065beb073dc829a67574d5dd973cd39b5bdf9ad18bfcd",
+      "lines": 315,
       "functionCount": 14,
       "maxBranchScore": 15,
       "maxLoopDepth": 0
@@ -2780,24 +2780,24 @@
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/renderChrome.js",
-      "sha256": "76ca670fc1846180d826f405b9a1cccfb9ff8115c8b93599186a3f50d03640cf",
-      "lines": 917,
+      "sha256": "492baf323029455e8785065d0e7a0b35e0d284b991c083059b0ca7feb0a42ddd",
+      "lines": 916,
       "functionCount": 21,
-      "maxBranchScore": 24,
+      "maxBranchScore": 25,
       "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
-      "sha256": "4f66ef15e36e4e5dc991ea66f57b0396489921a0901deea5814d2fbc9e2f31fa",
-      "lines": 1108,
-      "functionCount": 54,
+      "sha256": "4a59850d63c1b10319bd469f23109019460a7388f2b2d5bb837cdb42b327a784",
+      "lines": 1109,
+      "functionCount": 55,
       "maxBranchScore": 17,
       "maxLoopDepth": 2
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",
-      "sha256": "3213643fc3cc360bddeb24a43ab9fbb9951067434055bf0f30d6ee808892f7b1",
-      "lines": 450,
+      "sha256": "73f55b35e09a803b486e925190feeae2e86125ecb292c53f2f5705191ef39f2b",
+      "lines": 442,
       "functionCount": 20,
       "maxBranchScore": 21,
       "maxLoopDepth": 0
@@ -3307,6 +3307,14 @@
       "maxLoopDepth": 1
     },
     {
+      "path": "frontend/src/utils/__tests__/adminShowtimeSelection.test.js",
+      "sha256": "9ccbea740a9dfd79bcefce4f371b4bc8f4f83b46e043c1807ce27281506ae1e8",
+      "lines": 90,
+      "functionCount": 11,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "frontend/src/utils/__tests__/bookingCards.test.js",
       "sha256": "867683d7ba389aec817d8e5b40a1a40e878d84a4b7660012c7cfcba0f7a087e9",
       "lines": 66,
@@ -3368,6 +3376,14 @@
       "lines": 37,
       "functionCount": 5,
       "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/seatMapPolling.test.js",
+      "sha256": "9f41856a8839bdc50a709e3ed4e69c5c9c3651bdc809f4c3aa178989fae42077",
+      "lines": 84,
+      "functionCount": 12,
+      "maxBranchScore": 4,
       "maxLoopDepth": 0
     },
     {
@@ -3516,10 +3532,10 @@
     },
     {
       "path": "frontend/src/utils/bookingInventory.js",
-      "sha256": "d7dad443bcdfc0a38435112bc9421d80de6cf8aa537bf1f1b090b552c214a492",
-      "lines": 17,
-      "functionCount": 4,
-      "maxBranchScore": 6,
+      "sha256": "f6c295afe2f988587643c04ac6ca2df6ffdbb2c274d3666012d4db0b4feec2be",
+      "lines": 22,
+      "functionCount": 5,
+      "maxBranchScore": 4,
       "maxLoopDepth": 0
     },
     {
@@ -4952,12 +4968,12 @@
       {
         "path": "frontend/src/components/admin/performanceDetailsView/bookings.js",
         "name": "calculateTotalSeatsFromSeatMap",
-        "line": 82
+        "line": 84
       },
       {
         "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",
         "name": "calculateTotalSeatsFromSeatMap",
-        "line": 307
+        "line": 299
       }
     ],
     [
@@ -4969,7 +4985,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "computeRowLabel",
-        "line": 382
+        "line": 383
       },
       {
         "path": "frontend/src/pages/user/booking/interaction.js",
@@ -4991,7 +5007,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "getSectionName",
-        "line": 501
+        "line": 502
       }
     ],
     [
@@ -5003,7 +5019,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "renderTierBadge",
-        "line": 518
+        "line": 519
       }
     ],
     [
@@ -5305,6 +5321,16 @@
       "bodyHash": "0997d368c3260bfb0d6ab8530959761e38bd5d4f6ff68a4eb6c67087ea4dc5f3"
     },
     {
+      "path": "frontend/src/pages/admin/performanceDetails/renderChrome.js",
+      "name": "<anonymous>",
+      "line": 524,
+      "lines": 92,
+      "branches": 25,
+      "nodes": 265,
+      "maxLoopDepth": 0,
+      "bodyHash": "24e9080d974df941b9c68c835a4c270d1dc57a66d4aa7db866e09945f30c3947"
+    },
+    {
       "path": "frontend/src/services/storageService.js",
       "name": "set",
       "line": 204,
@@ -5333,16 +5359,6 @@
       "nodes": 562,
       "maxLoopDepth": 1,
       "bodyHash": "204feb848cb6a357191e8192e3c2f91e897cf3f97c1d26c5315816c44d031019"
-    },
-    {
-      "path": "frontend/src/pages/admin/performanceDetails/renderChrome.js",
-      "name": "<anonymous>",
-      "line": 523,
-      "lines": 94,
-      "branches": 24,
-      "nodes": 254,
-      "maxLoopDepth": 0,
-      "bodyHash": "3cc9d11038b5b84c4262a8c3b5a5199e967758fee58ee2b8de97ffde820c3cb6"
     },
     {
       "path": "frontend/src/components/venueLayout/preview.js",
@@ -5457,12 +5473,12 @@
     {
       "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",
       "name": "loadBookingData",
-      "line": 337,
+      "line": 329,
       "lines": 112,
       "branches": 21,
-      "nodes": 359,
+      "nodes": 361,
       "maxLoopDepth": 0,
-      "bodyHash": "4fdaa7b0fe6e0d531665de5ad661fb1761b168e50d9108a496ed549c4000194b"
+      "bodyHash": "8e8b4a2da1403afce98029df7ed1bc7b5864ab2a8caa8e2504734f8979b0e947"
     },
     {
       "path": "backend/src/services/userService.js",
