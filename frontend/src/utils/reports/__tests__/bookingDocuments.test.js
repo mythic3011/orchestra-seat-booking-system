@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { afterEach, expect, test, vi } from "vitest";
+import QRCode from "qrcode";
 import { InvoiceGenerator } from "../invoiceGenerator.js";
 import { TicketGenerator } from "../ticketGenerator.js";
 import { loadPdfMake } from "../pdfUtils.js";
+import * as pdfUtils from "../pdfUtils.js";
 import { formatCurrency } from "@utils/utils.js";
 
 const base = { id: "b1", performanceId: 7, bookingDate: "2026-01-02T12:00:00Z", amount: "40.00", status: "confirmed" };
@@ -110,4 +112,20 @@ test("invoice does not invent a payment method for a record without one", () => 
   const definition = InvoiceGenerator.generatePDFDefinition(base, performance, customer);
   const paymentValues = documentNodes(definition.content).filter((node) => node.style === "paymentValue");
   expect(paymentValues[0].text).toBe("Unknown");
+});
+
+test("oversized QR data rejects instead of returning an unusable image", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  await expect(TicketGenerator.generateQRCode({ value: "x".repeat(100000) })).rejects.toThrow();
+});
+
+test.each(["downloadAsPDF", "printTicket", "openTicket"])("ticket %s stops before PDF output when QR encoding fails", async (method) => {
+  const failure = new Error("fixture QR encoder failure");
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(QRCode, "toDataURL").mockRejectedValue(failure);
+  const output = { download: vi.fn(), print: vi.fn(), open: vi.fn() };
+  const loader = vi.spyOn(pdfUtils, "loadPdfMake").mockResolvedValue({ createPdf: vi.fn(() => output) });
+  await expect(TicketGenerator[method]({ ...base, seatTickets: tickets }, performance, customer)).rejects.toBe(failure);
+  expect(loader).not.toHaveBeenCalled();
+  for (const action of Object.values(output)) { expect(action).not.toHaveBeenCalled(); }
 });

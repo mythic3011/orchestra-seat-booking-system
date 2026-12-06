@@ -29,21 +29,14 @@ export const TicketGenerator = {
   },
 
   async generateQRCode(data) {
-    try {
-      const qrData = JSON.stringify(data);
-      const qrCodeDataUrl = await QRCode.toDataURL(qrData, {
-        width: 400,
-        margin: 2,
-        color: {
-          dark: "#1e293b",
-          light: "#ffffff",
-        },
-      });
-      return qrCodeDataUrl;
-    } catch (error) {
-      console.error("QR Code generation error:", error);
-      return "";
-    }
+    return QRCode.toDataURL(JSON.stringify(data), {
+      width: 400,
+      margin: 2,
+      color: {
+        dark: "#1e293b",
+        light: "#ffffff",
+      },
+    });
   },
 
   async generatePDFDefinition(
