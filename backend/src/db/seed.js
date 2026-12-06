@@ -1,6 +1,7 @@
 import sequelize, { syncDatabase } from "#config/database.js";
 import { User, Performance, Venue, TicketType, Booking } from "#models/index.js";
-import { buildSeatMapFromVenueLayout, countSeats } from "#utils/seatMapBuilder.js";
+import { buildSeatMapFromVenueLayout } from "#utils/seatMapBuilder.js";
+import { performanceInventory, inventoryCounts } from "#services/helpers/performanceInventory.js";
 import { generateUsers } from "./data/users.js";
 import { performancesData } from "./data/performances.js";
 import { ticketTypesData } from "./data/ticketTypes.js";
@@ -125,11 +126,10 @@ const seedDatabase = async () => {
         console.log(`Applied ${brokenSeats.length} broken seats to performance ${perf.id}`);
       }
 
-      const total = seatMap.total || countSeats(seatMap) || 0;
+      const inventory = performanceInventory({ ...perf.toJSON(), seatMap });
       await perf.update({
         seatMap,
-        totalSeats: total,
-        availableSeats: total,
+        ...inventoryCounts(inventory),
         seatMapVersion: 1,
       });
     }
@@ -169,12 +169,13 @@ const seedDatabase = async () => {
         console.log(`Created ${generatedBookings.length} bookings`);
 
         console.log("Updating performance seat availability...");
+        const performanceById = new Map(performances.map((performance) => [performance.id, performance]));
         for (const update of performanceUpdates) {
-          const performance = performances.find(p => p.id === update.id);
+          const performance = performanceById.get(update.id);
           if (performance) {
             await performance.update({
-              bookedSeats: update.bookedSeats,
-              availableSeats: update.availableSeats,
+              ...inventoryCounts(update),
+              status: update.status,
             });
 
             console.log(`Performance ${update.id}: ${update.bookedSeats} booked, ${update.availableSeats} available`);
@@ -187,7 +188,7 @@ const seedDatabase = async () => {
       }
     } catch (error) {
       console.error("Error generating bookings:", error);
-      console.warn("Continuing setup without bookings...");
+      throw error;
     }
 
     console.log("Database seeding completed successfully");

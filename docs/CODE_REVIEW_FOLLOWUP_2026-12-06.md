@@ -27,6 +27,9 @@ It does not establish that every earlier uncommitted change is ready to ship.
 | Pagination | Partial integer parsing accepted malformed input and permitted unsafe offsets. Validate positive safe integers, cap page size at 100, and reject offset overflow. | Eleven input and boundary tests. |
 | Map lifecycle | Layout propagation, reassignment, and rebuilds could discard blocks or booked seats, partially commit linked maps, and publish stale layouts during creation. Use venue-before-performance lock ordering, preserve manual blocks, reject removal of claimed seats/showtimes, and propagate all linked maps in one transaction. | Pure guard tests and PostgreSQL rollback, rebuild, reassignment, and concurrent creation/layout checks. |
 | Showtime identity | The edit wizard removed existing IDs when parsing and saving showtimes. Preserve IDs through the edit payload and generate IDs only for new entries. | Two wizard tests plus PostgreSQL showtime-removal controls. |
+| Seed counters | Seeds counted `seatCount` across incompatible statuses and showtimes, ignored broken seats, and used a validator that treated blocks as corruption. Reuse runtime inventory/status rules and compare stored counters with actual seed claims. | Nine calculation/generation tests and a real PostgreSQL seed with every summary cross-checked against runtime availability. |
+| Seed termination | Regular booking generation could loop indefinitely on a full catalogue; an earlier cap still preferred exhausted candidates over usable alternatives. Bound attempts, remove exhausted candidates from selection, validate counts, and report failure. | Full-catalogue and mixed-status regression cases. |
+| Seed identity and failure | Auto-setup passed uninserted user fixtures without database UUIDs into booking generation and swallowed the resulting failure. Pass inserted records, propagate generation/inspection errors, and reject inconsistent inventories. | Five startup safety tests; reproduced PostgreSQL `userId` constraint failure, then successful seed rerun. |
 
 ## Inventory contract
 
@@ -53,6 +56,8 @@ also fails. Rebuilds preserve manual blocks. Layout propagation locks linked
 performances in ID order and invalidates caches only after commit. Creation,
 editing, and rebuilds lock the venue before locking a performance; a concurrent
 venue reassignment detected during a rebuild requires reload/retry.
+Both seed entrypoints use the same aggregate counters. Availability-derived
+status transitions have one owner; explicit terminal statuses remain unchanged.
 
 ## Structural review
 
@@ -73,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 117 tests passed across 21 suites.
+- Latest isolated staged-source backend: 131 tests passed across 23 suites.
 - Latest isolated staged-source frontend: 53 tests passed across 10 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -81,7 +86,8 @@ rtk npm run build
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
 - The PostgreSQL inventory check passed against both the workspace and isolated staged-source exports, using ephemeral containers pinned to `postgres@sha256:e18480a22d6e48f4d816a6696769b1ec09ac73a824c5649e49c7d8b684913f3d`. It covers persisted summaries, independent showtimes, concurrent duplicate booking, booking/blocking races, legacy claims, broken seats, cancellation, safe rebuilds, showtime protection, venue propagation rollback, and three concurrent creation/layout rounds. All test containers were stopped and removed afterward.
 - One disposable-container attempt reached the temporary bootstrap server before PostgreSQL restarted its final listener. The harness was corrected to wait for TCP readiness; the subsequent full database check passed.
-- This database check creates model tables with `sync`; it does not qualify the migration chain or seeds. Migration, seed, browser E2E, and deployment acceptance remain unverified.
+- A separate isolated PostgreSQL seed run with `MOCK_DATA_MODE=minimal` passed after fixing the missing inserted-user IDs: 20 users, 8 venues, 12 performances, 7 ticket types, 84 bookings, and 40 broken venue seats. Every stored performance total/booked/available count matched a fresh runtime availability calculation.
+- These database checks create model tables with `sync`; they do not qualify the migration chain. The standalone destructive seed CLI, migrations, browser E2E, and deployment acceptance remain unverified.
 
 To repeat the destructive database check, supply connection variables for a
 **new disposable database** whose name starts with `orchestra_inventory_test_`:
@@ -108,7 +114,11 @@ Their ownership, dependencies, migrations, and runtime behavior need separate
 review before delivery. Full consolidation of the duplicate seed entrypoints
 and a repository-wide remediation claim remain open.
 
-In particular, seed counters need conversion to the same aggregate contract;
-public reads already derive counters from the map and claims. Administrative UI code that
+Administrative UI code that
 recalculates occupancy locally also needs alignment with legacy claims and
 permanent blocks. These are tracked follow-ups, not completed remediation.
+
+The seed run also confirmed that `minimal` mode does not constrain all fixture
+collections to the advertised preset volumes. The shared seed entrypoints still
+need consolidation, coherent fixture-volume handling, and migration-based
+verification. The observed counts above describe the run, not preset compliance.

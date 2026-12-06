@@ -1,6 +1,7 @@
 import { collectOccupiedSeatIdsFromBookings, mergeOccupiedSeatIds } from "./occupiedSeats.js";
 import { normalizeSeatId, normalizeShowtimeKey } from "./seatOccupancy.js";
 import { ValidationError } from "#utils/errors.js";
+import { PERFORMANCE_STATUSES } from "#config/constants.js";
 
 // Capacity belongs to the physical seat map. Persisted performance counters are
 // summaries and must never be multiplied to recover a showtime's capacity.
@@ -100,6 +101,14 @@ export const inventoryCounts = (inventory) => ({
   bookedSeats: inventory.bookedSeats,
   availableSeats: inventory.availableSeats,
 });
+
+export const inventoryStatus = (performance, inventory) => {
+  const { ON_SALE, SOLD_OUT } = PERFORMANCE_STATUSES;
+  if (performance.status === ON_SALE || performance.status === SOLD_OUT) {
+    return inventory.availableSeats === 0 ? SOLD_OUT : ON_SALE;
+  }
+  return performance.status;
+};
 
 export const withPerformanceInventory = (performance, bookings = [], occupancyRows = []) => {
   const inventory = performanceInventory(performance, bookings, occupancyRows);

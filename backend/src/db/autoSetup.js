@@ -3,12 +3,13 @@ import logger from "#config/logger.js";
 import sequelize from "#config/database.js";
 import { User, Performance, Venue, TicketType, Booking } from "#models/index.js";
 import { buildSeatMapFromVenueLayout, countSeats } from "#utils/seatMapBuilder.js";
+import { performanceInventory, inventoryCounts } from "#services/helpers/performanceInventory.js";
 import { generateUsers } from "./data/users.js";
 import { performancesData } from "./data/performances.js";
 import { ticketTypesData } from "./data/ticketTypes.js";
 import { venuesData } from "./data/venues.js";
 import { getMockDataConfig } from "#config/mockDataConfig.js";
-import { generateBookings } from "./data/bookings.js";
+import { generateBookings, calculatePerformanceAvailability } from "./data/bookings.js";
 import { generateBrokenSeats, markSeatsAsUnavailable, updateVenueWithConditions } from "./data/venueConditions.js";
 import { faker } from "@faker-js/faker";
 
@@ -236,7 +237,7 @@ const isDatabaseEmpty = async () => {
     return userCount === 0 && ticketTypeCount === 0 && venueCount === 0 && performanceCount === 0;
   } catch (error) {
     logger.error("Error checking database:", error);
-    return true;
+    throw error;
   }
 };
 
@@ -371,9 +372,9 @@ export const seedMockData = async (options = {}) => {
     const users = await measureTime("Users", async () => {
       try {
         const generatedUsers = await generateUsers();
-        await User.bulkCreate(generatedUsers);
+        const createdUsers = await User.bulkCreate(generatedUsers, { returning: true });
         logger.info(`Created ${generatedUsers.length} users`);
-        return generatedUsers;
+        return createdUsers;
       } catch (error) {
         logger.error("Failed to seed users:", error);
         logger.error("Suggested fix: Check generateUsers function in data/users.js");
@@ -428,11 +429,10 @@ export const seedMockData = async (options = {}) => {
           logProgress(`Applied ${brokenSeats.length} broken seats to performance ${perf.id}`);
         }
 
+        const inventory = performanceInventory({ ...perf.toJSON(), seatMap });
         await perf.update({
           seatMap,
-          totalSeats: total,
-          availableSeats: total,
-          bookedSeats: 0,
+          ...inventoryCounts(inventory),
           seatMapVersion: 1,
         });
       }
@@ -480,12 +480,13 @@ export const seedMockData = async (options = {}) => {
           logProgress(`Created ${generatedBookings.length} bookings`);
 
           logProgress("Updating performance seat availability...");
+          const performanceById = new Map(performances.map((performance) => [performance.id, performance]));
           for (const update of performanceUpdates) {
-            const performance = performances.find(p => p.id === update.id);
+            const performance = performanceById.get(update.id);
             if (performance) {
               await performance.update({
-                bookedSeats: update.bookedSeats,
-                availableSeats: update.availableSeats,
+                ...inventoryCounts(update),
+                status: update.status,
               });
 
               logProgress(`Performance ${update.id}: ${update.bookedSeats} booked, ${update.availableSeats} available`);
@@ -498,8 +499,7 @@ export const seedMockData = async (options = {}) => {
         return generatedBookings;
       } catch (error) {
         logger.error("Error generating bookings:", error);
-        logger.warn("Continuing setup without bookings...");
-        return [];
+        throw error;
       }
     });
 
@@ -509,39 +509,18 @@ export const seedMockData = async (options = {}) => {
       const allPerformances = await Performance.findAll();
       const inconsistencies = [];
 
+      const expected = calculatePerformanceAvailability(await Booking.findAll(), allPerformances);
+      const expectedById = new Map(expected.map((inventory) => [inventory.id, inventory]));
       for (const perf of allPerformances) {
-        // Validation 1: bookedSeats + availableSeats === totalSeats
-        const sumMatches = (perf.bookedSeats + perf.availableSeats) === perf.totalSeats;
-
-        // Validation 2: bookedSeats <= totalSeats
-        const bookedNotExceeding = perf.bookedSeats <= perf.totalSeats;
-
-        if (!sumMatches || !bookedNotExceeding) {
-          inconsistencies.push({
-            performanceId: perf.id,
-            totalSeats: perf.totalSeats,
-            bookedSeats: perf.bookedSeats,
-            availableSeats: perf.availableSeats,
-            sumMatches,
-            bookedNotExceeding
-          });
-
-          logger.error(`Seat inventory inconsistency detected for performance ${perf.id}:`);
-          logger.error(`  Total: ${perf.totalSeats}, Booked: ${perf.bookedSeats}, Available: ${perf.availableSeats}`);
-          if (!sumMatches) {
-            logger.error(`  ERROR: bookedSeats + availableSeats (${perf.bookedSeats + perf.availableSeats}) !== totalSeats (${perf.totalSeats})`);
-          }
-          if (!bookedNotExceeding) {
-            logger.error(`  ERROR: bookedSeats (${perf.bookedSeats}) > totalSeats (${perf.totalSeats})`);
-          }
+        const values = inventoryCounts(expectedById.get(perf.id));
+        if (Object.entries(values).some(([key, value]) => perf[key] !== value)) {
+          inconsistencies.push(perf.id);
         }
       }
-
-      if (inconsistencies.length === 0) {
-        logger.info("✓ All performances have consistent seat inventory");
-      } else {
-        logger.warn(`✗ Found ${inconsistencies.length} performances with seat inventory inconsistencies`);
+      if (inconsistencies.length) {
+        throw new Error(`Seed inventory does not match seat claims for performances: ${inconsistencies.join(", ")}`);
       }
+      logger.info("All performances have consistent seat inventory");
     });
 
     logProgress("Fixing database sequences...");

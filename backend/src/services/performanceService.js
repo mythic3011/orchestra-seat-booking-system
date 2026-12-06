@@ -26,7 +26,7 @@ import sequelize from "#config/database.js";
 import { BadRequestError, ConflictError } from "#utils/errors.js";
 import { prepareSeatMapReplacement, assertShowtimeClaimsRetained } from "./helpers/performanceSeatMap.js";
 import {
-  performanceInventory, inventoryForShowtime, inventoryCounts, withPerformanceInventory,
+  performanceInventory, inventoryForShowtime, inventoryCounts, inventoryStatus, withPerformanceInventory,
 } from "./helpers/performanceInventory.js";
 
 const availabilityCache = new Map();
@@ -97,18 +97,8 @@ export const updatePerformanceStatusByAvailability = async (performanceId, { tra
 
     const inventory = await loadPerformanceInventory(performance, { transaction });
     const { totalSeats, bookedSeats, blockedSeats, availableSeats } = inventory;
-    const everyShowtimeFull = availableSeats === 0;
-
-    let newStatus = performance.status;
+    const newStatus = inventoryStatus(performance, inventory);
     const currentStatus = performance.status;
-
-    if (currentStatus === "on_sale" || currentStatus === "sold_out") {
-      if (everyShowtimeFull) {
-        newStatus = "sold_out";
-      } else if (currentStatus === "sold_out") {
-        newStatus = "on_sale";
-      }
-    }
 
     await performance.update({ ...inventoryCounts(inventory), status: newStatus }, { transaction });
     if (newStatus !== currentStatus) {
@@ -440,6 +430,7 @@ export const updatePerformance = async (id, updates) => {
     const projected = { ...performance.toJSON(), ...safeUpdates };
     const inventory = performanceInventory(projected, sources.bookings, sources.occupancyRows);
     Object.assign(safeUpdates, inventoryCounts(inventory));
+    if (safeUpdates.status === undefined) { safeUpdates.status = inventoryStatus(performance, inventory); }
     await performance.update(safeUpdates, { transaction });
     if (preservedFields.length) {logger.info("Time fields preserved during update", { performanceId: id, preservedFields });}
     return withPerformanceInventory(performance.toJSON(), sources.bookings, sources.occupancyRows);
@@ -640,7 +631,7 @@ export const rebuildSeatMap = async (id) => {
     const newSeatIds = new Set(Object.keys(newSeatMap.indexMap || {}));
     const added = [...newSeatIds].filter((seatId) => !oldSeatIds.has(seatId));
     const removed = [...oldSeatIds].filter((seatId) => !newSeatIds.has(seatId));
-    await performance.update({ seatMap: newSeatMap, ...inventoryCounts(inventory),
+    await performance.update({ seatMap: newSeatMap, ...inventoryCounts(inventory), status: inventoryStatus(performance, inventory),
       seatMapVersion: (performance.seatMapVersion || 0) + 1 }, { transaction });
     return { beforeTotal: oldInventory.totalSeats, afterTotal: inventory.totalSeats,
       addedSeatIds: added, removedSeatIds: removed, changed: !!(added.length || removed.length) };
@@ -663,7 +654,7 @@ export const propagateVenueLayout = async (venue, transaction) => {
     const occupancyRows = rows.get(String(performance.id)) || [];
     const seatMap = prepareSeatMapReplacement(performance, template, claims, occupancyRows);
     const inventory = performanceInventory({ ...performance.toJSON(), seatMap }, claims, occupancyRows);
-    await performance.update({ seatMap, ...inventoryCounts(inventory),
+    await performance.update({ seatMap, ...inventoryCounts(inventory), status: inventoryStatus(performance, inventory),
       seatMapVersion: (performance.seatMapVersion || 0) + 1 }, { transaction });
   }
   transaction.afterCommit(() => {
