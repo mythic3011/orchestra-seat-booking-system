@@ -69,12 +69,16 @@ export const sanitizeObject = (obj) => {
   }
 
   const skipSanitizeFields = ['image', 'imageUrl', 'profileImage', 'avatar', 'url', 'link', 'href'];
+  const credentialFields = new Set(["password", "currentPassword", "newPassword", "confirmPassword", "passwordConfirm"]);
+  const searchFields = new Set(["search", "q", "query"]);
 
   const sanitized = {};
   for (const [key, value] of Object.entries(obj)) {
     if (typeof value === "string") {
-      if (skipSanitizeFields.includes(key)) {
+      if (skipSanitizeFields.includes(key) || credentialFields.has(key)) {
         sanitized[key] = value;
+      } else if (searchFields.has(key)) {
+        sanitized[key] = value.trim();
       } else {
         sanitized[key] = sanitizeString(value);
       }
