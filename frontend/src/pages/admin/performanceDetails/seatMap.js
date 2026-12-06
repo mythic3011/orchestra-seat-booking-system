@@ -903,38 +903,38 @@ export const seatMapMethods = {
       clearInterval(this._pollingInterval);
     }
 
-    this._pollingInterval = setInterval(async () => {
-      if (!hasShowtimeId(this._selectedShowtimeId)) {
+    let requestPending = false;
+    const pollingInterval = setInterval(async () => {
+      const performance = this._currentPerformance;
+      const showtimeId = this._selectedShowtimeId;
+      if (requestPending || !hasShowtimeId(showtimeId) || !performance?.id) {
         return;
       }
+      const isCurrent = () => this._pollingInterval === pollingInterval &&
+        this._currentPerformance === performance &&
+        String(this._selectedShowtimeId) === String(showtimeId);
 
-      if (!this._currentPerformance?.id) {
-        return;
-      }
-
+      requestPending = true;
       try {
         const bookings = await bookingService.fetchBookingsByPerformance(
-          this._currentPerformance.id,
+          performance.id,
           { maxRetries: 1, retryDelay: 500 }
         );
+        if (!isCurrent()) {return;}
 
-        const hasChanges = this.detectBookingChanges(bookings);
-
-        if (hasChanges) {
+        if (this.detectBookingChanges(bookings)) {
           this._bookingsData = bookings;
-          this._seatStatusMap = buildSeatStatusMap(
-            bookings,
-            this._currentPerformance.seatMap,
-            this._selectedShowtimeId
-          );
-
+          this._seatStatusMap = buildSeatStatusMap(bookings, performance.seatMap, showtimeId);
           this.updateAffectedSeats();
           this.updateShowtimeStats();
         }
       } catch (error) {
-        console.error("Polling error:", error);
+        if (isCurrent()) {console.error("Polling error:", error);}
+      } finally {
+        requestPending = false;
       }
     }, 30000);
+    this._pollingInterval = pollingInterval;
   },
 
   detectBookingChanges(newBookings) {
