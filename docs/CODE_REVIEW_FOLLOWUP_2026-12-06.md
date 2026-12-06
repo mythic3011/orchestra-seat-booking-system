@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 184 tests passed across 33 suites.
-- Latest isolated staged-source frontend: 71 tests passed across 16 suites; production build passed.
+- Latest isolated staged-source frontend: 75 tests passed across 16 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
@@ -218,3 +218,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - The scan enumerates 5,646 functions, 97 exact-body duplication groups above its size threshold, and 41 control-flow candidates. These are navigation candidates, not 97 confirmed refactoring defects or 41 proven performance problems. Callback work, database cost, runtime dispatch, and semantic equivalence require direct source/runtime checks. HTML, CSS, SQL, shell, dependencies, and ignored untracked files are excluded.
 - Five scanner regressions cover parse failure reporting, CommonJS/JSX syntax, independent nested-function scoring, nested loops/switch cases, spacing/name differences, and preserved string/regex/BigInt distinctions. All source hashes were independently cross-checked and an unchanged rerun produced identical output. The isolated delivered backend passes 184 tests in 33 suites; scanner lint passes.
 - Run `rtk proxy node backend/scripts/audit-source-structure.mjs` from the root after installing backend development dependencies. The inventory describes working-tree source and includes pending changes; it does not authorize or qualify shipping those changes. Full per-file semantic review remains open, with confirmed fixes and runtime limits documented above.
+
+## Heat-map scoring complexity
+
+- Pricing and revenue scoring repeated section-average calculation for every seat in both passes, O(SP) for S seats and P prices per section. They now share one implementation, cache each referenced section average, and normalize seats in O(S + sum(P)) work across referenced sections. Public method signatures, reserved-only revenue scoring, missing-section zero scores, and existing normalization anchors remain unchanged.
+- Replaced `Math.min(...seatValues)`/`Math.max(...seatValues)` with running bounds, avoiding variadic argument limits and the extra seat-price array. The scoring path still uses O(S) memory for seat values and output.
+- A 2,000-seat regression observes 8,000 price-property reads on the baseline versus two after the fix, for both pricing and revenue. Normalization controls and a 150,000-seat case pass. The isolated frontend passes 75 tests in 16 suites and its production build; focused lint passes.
+- This utility has no current application caller identified. The result qualifies the exported scoring methods, not a measured improvement to an active browser workflow. Validation of malformed pricing data remains separate.

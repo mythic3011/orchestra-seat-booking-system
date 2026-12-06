@@ -1,5 +1,36 @@
 import { StageColor } from "@utils/colors.js";
 
+// Calculate a referenced section's average once, then normalize eligible seats.
+function calculateSectionScores(seatDetails, pricingSections, reservedOnly) {
+  const entries = Object.entries(seatDetails);
+  const averages = new Map();
+  const seatValues = new Map();
+  let minimum = 0;
+  let maximum = 1;
+
+  for (const [seatId, seat] of entries) {
+    if (reservedOnly && seat.status !== "reserved") {
+      continue;
+    }
+    const section = seat.sectionIndex !== undefined && pricingSections[seat.sectionIndex];
+    if (!section) {
+      continue;
+    }
+    if (!averages.has(section)) {
+      const prices = Object.values(section.prices);
+      averages.set(section, prices.reduce((sum, price) => sum + (parseFloat(price) || 0), 0) / prices.length);
+    }
+    const average = averages.get(section);
+    seatValues.set(seatId, average);
+    minimum = Math.min(minimum, average);
+    maximum = Math.max(maximum, average);
+  }
+
+  return Object.fromEntries(entries.map(([seatId]) => [seatId, seatValues.has(seatId)
+    ? maximum > minimum ? (seatValues.get(seatId) - minimum) / (maximum - minimum) : 0.5
+    : 0]));
+}
+
 export class HeatMapGenerator {
   constructor(options = {}) {
     this.colorScheme = options.colorScheme || "availability";
@@ -94,91 +125,11 @@ export class HeatMapGenerator {
   }
 
   calculatePriceScores(seatDetails, pricingSections) {
-    const scores = {};
-    const prices = [];
-
-    Object.entries(seatDetails).forEach(([seatId, seat]) => {
-      if (seat.sectionIndex !== undefined && pricingSections[seat.sectionIndex]) {
-        const section = pricingSections[seat.sectionIndex];
-        const avgPrice =
-          Object.values(section.prices).reduce(
-            (sum, p) => sum + (parseFloat(p) || 0),
-            0
-          ) / Object.keys(section.prices).length;
-        prices.push(avgPrice);
-      }
-    });
-
-    const minPrice = Math.min(...prices, 0);
-    const maxPrice = Math.max(...prices, 1);
-
-    Object.entries(seatDetails).forEach(([seatId, seat]) => {
-      if (seat.sectionIndex !== undefined && pricingSections[seat.sectionIndex]) {
-        const section = pricingSections[seat.sectionIndex];
-        const avgPrice =
-          Object.values(section.prices).reduce(
-            (sum, p) => sum + (parseFloat(p) || 0),
-            0
-          ) / Object.keys(section.prices).length;
-
-        scores[seatId] =
-          maxPrice > minPrice
-            ? (avgPrice - minPrice) / (maxPrice - minPrice)
-            : 0.5;
-      } else {
-        scores[seatId] = 0;
-      }
-    });
-
-    return scores;
+    return calculateSectionScores(seatDetails, pricingSections, false);
   }
 
   calculateRevenueScores(seatDetails, pricingSections) {
-    const scores = {};
-    const revenues = [];
-
-    Object.entries(seatDetails).forEach(([seatId, seat]) => {
-      if (
-        seat.status === "reserved" &&
-        seat.sectionIndex !== undefined &&
-        pricingSections[seat.sectionIndex]
-      ) {
-        const section = pricingSections[seat.sectionIndex];
-        const avgPrice =
-          Object.values(section.prices).reduce(
-            (sum, p) => sum + (parseFloat(p) || 0),
-            0
-          ) / Object.keys(section.prices).length;
-        revenues.push(avgPrice);
-      }
-    });
-
-    const minRevenue = Math.min(...revenues, 0);
-    const maxRevenue = Math.max(...revenues, 1);
-
-    Object.entries(seatDetails).forEach(([seatId, seat]) => {
-      if (
-        seat.status === "reserved" &&
-        seat.sectionIndex !== undefined &&
-        pricingSections[seat.sectionIndex]
-      ) {
-        const section = pricingSections[seat.sectionIndex];
-        const avgPrice =
-          Object.values(section.prices).reduce(
-            (sum, p) => sum + (parseFloat(p) || 0),
-            0
-          ) / Object.keys(section.prices).length;
-
-        scores[seatId] =
-          maxRevenue > minRevenue
-            ? (avgPrice - minRevenue) / (maxRevenue - minRevenue)
-            : 0.5;
-      } else {
-        scores[seatId] = 0;
-      }
-    });
-
-    return scores;
+    return calculateSectionScores(seatDetails, pricingSections, true);
   }
 
   getAvailabilityColorScale() {
