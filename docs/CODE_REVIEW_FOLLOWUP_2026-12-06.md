@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 75 tests passed across 16 suites; production build passed.
+- Latest isolated staged-source frontend: 82 tests passed across 17 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
@@ -268,3 +268,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - A draft using the existing migration undo/apply flow and shared mock-data seeder passes a fresh PostgreSQL run after the payment enum correction. Its second reset fails because migration `20261130000015-create-booking-review-workflows.cjs` intentionally refuses to undo booking history. Earlier undo steps may already have executed. Do not use `db:migrate:undo:all` as an atomic reset or bypass this protection silently.
 - The draft is not committed or installed in runnable source. It is preserved under `/Users/mythic3014/project/orchestra-worktree-backups/20261206T225136Z-seed-refactor-draft/`. The user has been asked whether resets should be limited to explicitly named disposable databases, refused when retained booking history exists, or allowed through an explicit unrestricted reset flag. This is an unresolved data-loss policy under AGENTS.md.
 - Full seed/reset consolidation remains open. The separate account-deletion lifecycle decision also remains pending. Fresh migration checks do not establish safe reset or existing-data upgrade acceptance.
+
+## Booking card rendering
+
+- The compact booking card used an undefined `seatCount`, crashing the dashboard's upcoming-bookings rendering. It now derives the count from the shared legacy/current ticket summary, including zero-seat and single-seat controls.
+- Compact, grid, detailed, and summary cards now escape caller-controlled text and attributes with the existing HTML helper. This includes titles, venues, seat labels, ticket descriptions, booking references/IDs, and displayed raw prices. Grid cards also read the name from a nested venue record instead of rendering `[object Object]`.
+- Seven DOM regressions all fail on the baseline and pass with the fix, covering both ticket representations, literal punctuation/markup, nested venues, and preserved calendar/action attributes. The isolated frontend passes 82 tests in 17 suites and its production build; focused lint passes. The export build retains the previously documented font/import warnings.
+- This qualifies the card components and their direct dashboard caller. It does not establish safe rendering of every booking page, tooltip, exported ticket, or arbitrary image URL.

@@ -2,6 +2,7 @@
 import dayjs from "dayjs";
 
 import { getDisplayLabel } from "@utils/seatIdHelper.js";
+import { escapeHtml } from "@utils/utils.js";
 
 export const BookingSummaryCard = {
   render(performanceData, selectedSeats, seatTicketTypes, totalPrice) {
@@ -16,10 +17,10 @@ export const BookingSummaryCard = {
           <div>
             <h4 class="text-xs font-semibold text-gray-600 uppercase mb-2">Performance</h4>
             <div class="bg-gray-50 rounded p-3">
-              <p class="font-bold text-gray-900">${performanceData.title}</p>
+              <p class="font-bold text-gray-900">${escapeHtml(performanceData.title)}</p>
               <p class="text-sm text-gray-600 mt-1">
                 <i class="fas fa-map-marker-alt text-gray-400 mr-1"></i>
-                ${performanceData.venue?.name || performanceData.venue || "TBA"}
+                ${escapeHtml(performanceData.venue?.name || performanceData.venue || "TBA")}
               </p>
               ${performanceData.date
         ? `
@@ -44,9 +45,9 @@ export const BookingSummaryCard = {
             const displayLabel = getDisplayLabel(seat);
             return `
                       <div class="flex items-center justify-between text-sm bg-gray-50 p-2 rounded">
-                        <span class="font-mono font-medium text-indigo-700">${displayLabel}</span>
+                        <span class="font-mono font-medium text-indigo-700">${escapeHtml(displayLabel)}</span>
                         ${ticket
-                ? `<span class="text-gray-900">$${ticket.price}</span>`
+                ? `<span class="text-gray-900">$${escapeHtml(ticket.price)}</span>`
                 : "<span class=\"text-gray-400 text-xs\">No ticket</span>"
               }
                       </div>
@@ -63,7 +64,7 @@ export const BookingSummaryCard = {
           <div class="border-t border-gray-200 pt-4">
             <div class="flex items-center justify-between mb-2">
               <span class="text-sm font-semibold text-gray-700">Subtotal</span>
-              <span class="text-lg font-bold text-gray-900">HKD ${totalPrice.toLocaleString()}</span>
+              <span class="text-lg font-bold text-gray-900">HKD ${escapeHtml(totalPrice.toLocaleString())}</span>
             </div>
             <p class="text-xs text-gray-500">All prices include applicable taxes</p>
           </div>
