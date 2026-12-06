@@ -29,7 +29,7 @@ export const seatMapMethods = {
           <i class="fas fa-exclamation-triangle text-4xl text-red-500"></i>
         </div>
         <p class="text-gray-900 font-bold text-lg mb-2">Failed to Load Booking Data</p>
-        <p class="text-sm text-gray-600 mb-6 max-w-md mx-auto">${errorMessage || "An error occurred while fetching booking information. Please try again."}</p>
+        <p class="text-sm text-gray-600 mb-6 max-w-md mx-auto">${escapeHtml(errorMessage || "An error occurred while fetching booking information. Please try again.")}</p>
         <button
           id="retry-booking-load"
           class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-all duration-200 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 shadow-md hover:shadow-lg"

@@ -111,7 +111,7 @@ export const detailsChromeMethods = {
       <div class="text-center py-8">
         <i class="fas fa-exclamation-triangle text-4xl text-red-500 mb-4"></i>
         <p class="text-gray-700 font-medium mb-2">Failed to load booking data</p>
-        <p class="text-sm text-gray-500 mb-4">${errorMessage || "An error occurred while fetching booking information."}</p>
+        <p class="text-sm text-gray-500 mb-4">${escapeHtml(errorMessage || "An error occurred while fetching booking information.")}</p>
         <button
           id="retry-booking-load"
           class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
