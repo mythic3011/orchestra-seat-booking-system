@@ -5,7 +5,8 @@ const models = { User: model(), Performance: model(), Venue: model(), TicketType
 const generateBookings = jest.fn();
 const calculatePerformanceAvailability = jest.fn();
 await jest.unstable_mockModule("#models/index.js", () => models);
-await jest.unstable_mockModule("#config/database.js", () => ({ default: {} }));
+const database = { sync: jest.fn(), query: jest.fn() };
+await jest.unstable_mockModule("#config/database.js", () => ({ default: database }));
 await jest.unstable_mockModule("#config/environment.js", () => ({ default: { env: "test", autoSetup: { logging: "normal" } } }));
 await jest.unstable_mockModule("#config/logger.js", () => ({ default: { info: jest.fn(), warn: jest.fn(), error: jest.fn() } }));
 await jest.unstable_mockModule("#config/mockDataConfig.js", () => ({ getMockDataConfig: () => ({
@@ -15,16 +16,31 @@ await jest.unstable_mockModule("../data/users.js", () => ({ generateUsers: async
 await jest.unstable_mockModule("../data/bookings.js", () => ({ generateBookings,
   calculatePerformanceAvailability,
 }));
-const { seedMockData } = await import("../autoSetup.js");
+const { seedMockData, syncDatabaseSchema } = await import("../autoSetup.js");
 
 beforeEach(() => {
   jest.clearAllMocks();
+  database.sync.mockResolvedValue();
+  database.query.mockResolvedValue();
   calculatePerformanceAvailability.mockReturnValue([]);
   for (const item of Object.values(models)) {
     item.count.mockResolvedValue(0);
     item.findAll.mockResolvedValue([]);
     item.bulkCreate.mockResolvedValue([]);
   }
+});
+
+it("finishes schema initialization only after all required views are created", async () => {
+  await expect(syncDatabaseSchema()).resolves.toBe(true);
+  expect(database.sync).toHaveBeenCalledWith({ alter: false });
+  expect(database.query).toHaveBeenCalledTimes(5);
+});
+
+it("propagates a view creation failure and stops the remaining statements", async () => {
+  const failure = new Error("view creation denied");
+  database.query.mockRejectedValueOnce(failure);
+  await expect(syncDatabaseSchema()).rejects.toBe(failure);
+  expect(database.query).toHaveBeenCalledTimes(1);
 });
 
 it("does not interpret a failed database inspection as an empty database", async () => {

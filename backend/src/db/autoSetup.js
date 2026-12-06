@@ -221,8 +221,7 @@ const createDatabaseViews = async () => {
     return true;
   } catch (error) {
     logger.error("Error creating database views:", error);
-    logger.warn("Continuing without views - some features may not work");
-    return false;
+    throw error;
   }
 };
 

@@ -78,7 +78,7 @@ rtk proxy node node_modules/vitest/vitest.mjs run --pool=threads --maxWorkers=1
 rtk npm run build
 ```
 
-- Latest isolated staged-source backend: 177 tests passed across 32 suites.
+- Latest isolated staged-source backend: 179 tests passed across 32 suites.
 - Latest isolated staged-source frontend: 68 tests passed across 15 suites; production build passed.
 - The workspace retains two additional frontend rendering tests outside this delivered slice.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
@@ -199,3 +199,9 @@ verification. The observed counts above describe the run, not preset compliance.
 - Replaced repeated `Array.shift()` calls on the movable-ticket queue with an advancing index. Queue consumption is O(N) and avoids repeatedly compacting the remaining array. Retained seats keep their assigned ticket; moved tickets keep their original order; added seats use the existing default ticket type. This bounds queue consumption, not the complete database transaction or seat-resolution algorithm.
 - Extended the real PostgreSQL inventory harness to move mixed child/adult tickets, retain one seat, add a seat, shrink the booking, and reject a move to a broken seat. It verifies server prices, preserved ticket types, occupancy counts, two payment-adjustment records, and rollback after rejection. It passes against the isolated staged source, together with the prior inventory/race checks.
 - The isolated backend still passes 177 tests in 32 suites. Focused lint has no errors and one existing arrow-body-style warning in the booking service. Other pending booking permission edits remain unstaged.
+
+## Required view initialization failures
+
+- Schema initialization previously returned success after a required view failed to initialize. The view-creation owner now propagates the failure and stops before issuing later view statements. It does not drop or silently replace an incompatible existing view.
+- A regression reproduces the old successful return after an injected view error. A normal-control test verifies all five required view statements. The isolated backend passes 179 tests in 32 suites; focused lint passes.
+- A disposable PostgreSQL check verifies fresh model-schema initialization, all five required views, repeated initialization, and a real incompatible-view failure. This checks the legacy schema-sync entry point; it does not qualify upgrades or consolidate the remaining seed/reset entry points.
