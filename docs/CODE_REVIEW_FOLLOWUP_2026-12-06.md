@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 694 tests passed across 79 suites. The production build passed.
+- Latest isolated staged-source frontend: 699 tests passed across 79 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -931,3 +931,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - Initialization schedules zero callbacks per render and holds one pair of control references. Layout generation and status processing retain their existing costs. Legacy grid rendering still initializes missing seat details. Sectioned rendering keeps inventory status and the configured pricing section, including section zero.
 - Three controlled-DOM tests cover exact container attachment, rerender and cleanup, and a blocked seat in pricing section zero. The full suite passes 694 tests in 79 suites, and the production build passes. All 336 tracked frontend files match the staged export. Scoped lint reports zero errors and 11 existing warnings. Browser/server end-to-end and backend tests were not rerun.
 - The AST audit parses 551 of 551 files, with 6,836 functions, 75 duplicate-body groups and 41 complexity candidates. File hashes describe the working tree used by the scanner. Handling out-of-order booking requests and reconciling individual editor availability with inventory remain open.
+
+## Seats Management selection request ordering
+
+- An earlier request could replace the booking inventory for a later showtime, restore a cleared view, or display an error over a successful selection. Performance requests also accepted results in completion order. Four regressions fail against the previous source for these behaviors.
+- The page accepts only the current performance and booking responses. Performance changes clear the dependent showtime, bookings and controls immediately. Clearing a showtime removes it from the URL. Page cleanup invalidates both requests and clears the selection. The report shortcut runs only once bookings have loaded.
+- Each request uses one identity comparison at completion. The page retains one current request identity per operation. Superseded network calls can still finish and their results are discarded. Removing the unused loading snapshot also avoids serializing the old map HTML during URL-driven loading.
+- The 699 frontend tests pass across 79 suites and the production build passes. Scoped lint reports zero errors and eight existing warnings. The race tests control resolution order with mocked requests. Browser history navigation, live server interaction, and the backend suite were not rerun for this change.
+- The AST audit parses all 551 files, with 6,842 functions, 75 duplicate-body groups and 41 complexity candidates. The individual seat editor still has an open availability write issue.
