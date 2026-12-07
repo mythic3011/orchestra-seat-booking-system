@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 708 tests passed across 79 suites. The production build passed.
+- Latest isolated staged-source frontend: 710 tests passed across 79 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -963,3 +963,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - Four new tests fail against the previous source. A Chromium smoke test used the real page and intercepted API requests to check Back and Forward on a performance and showtime, restoration of a zero-prefixed showtime ID, a preserved filter, and seat map visibility. Authentication, a live backend and the production router were outside that smoke test.
 - The isolated frontend passes 708 tests across 79 suites and builds successfully. All 336 tracked frontend files match the validation export. Scoped lint reports zero errors and seven warnings. The isolated backend rerun passes 234 tests across 38 suites, with all 259 tracked backend files matching Git HEAD.
 - The AST audit parses all 551 files, with 6,846 functions, 75 duplicate-body groups and 43 complexity candidates. The shared URL restoration method crosses the branch-score threshold because it includes validation, clearing and history restoration in one path. The audit measures that branch count independently of the removal of duplicated initialization and lookup logic.
+
+## Seat editor section indexes and legacy pricing rows
+
+- The individual seat editor and the map legend removed unnamed pricing rows before assigning indexes. Later sections took the indexes and colors of earlier rows, and the editor could save that shifted index into showtime configuration. Both views now retain the original catalog indexes and use the shared palette. Labels display as literal text.
+- The seat-detail pricing index now accepts the same section-name fields as the editor and legend. Missing entries no longer interrupt the seat-detail map. First-match precedence between a section name and tier remains covered by the existing pricing tests. The editor and legend each use one O(P) pass over P pricing entries. Seat details use O(P + S) work for P entries and S seat records.
+- Both new regressions fail against the previous source. One verifies the real modal writes the original index and the legend assigns the matching color. The other checks legacy title lookup across a missing pricing row. These changes concern display configuration and seat-detail lookup. The individual seat editor's authoritative availability write still needs review.
+- All 710 frontend tests pass across 79 suites and the build passes. All 336 tracked frontend files match the staged export. Scoped lint reports zero errors and nine warnings. Chromium exercised the installed editor and legend for a skipped-row catalog and verified one save carrying section index 2, with the legacy seat fields preserved. The browser intercepted API traffic. Live persistence and backend quote calculation were outside this check.
+- The AST scan parses all 551 files, with 6,847 functions, 75 duplicate-body groups and 43 complexity candidates. All recorded source hashes match the scanned working tree.

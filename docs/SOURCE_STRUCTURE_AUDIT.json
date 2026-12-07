@@ -1,5 +1,5 @@
 {
-  "head": "a39bb8b1835cf197bbe380228aca6b75c63ec977",
+  "head": "dc0319b219594473a4b4fc07b67fe2c3c75d7a13",
   "sourceState": "working tree",
   "files": [
     {
@@ -2012,10 +2012,10 @@
     },
     {
       "path": "frontend/src/components/SeatMap.js",
-      "sha256": "a4e3dbb66705980700af64cebad38873f010a0b555f5d5bdbf18a89078e991ea",
-      "lines": 264,
-      "functionCount": 14,
-      "maxBranchScore": 7,
+      "sha256": "d188bb7fc7189ce515273b66e26c3660ff313149d6accca9616fc24e7652c948",
+      "lines": 247,
+      "functionCount": 13,
+      "maxBranchScore": 5,
       "maxLoopDepth": 0
     },
     {
@@ -2852,15 +2852,15 @@
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/data.js",
-      "sha256": "e62fccddcbc571d4be9586366c26ab87f8e49ef365efb0f39d463806ee562752",
-      "lines": 332,
-      "functionCount": 33,
+      "sha256": "b5b8ba6ec27fef8a233abeb89dbc0d111a9c0414819c8761f220833aec91d3dd",
+      "lines": 334,
+      "functionCount": 32,
       "maxBranchScore": 24,
       "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
-      "sha256": "98df0ca92ab80c6e36813fe2751bfdd7e84cea739893eb91884d75f6162c960c",
+      "sha256": "a34482e5dd7048d6f6ca990aad8cd628f506e34216ad4f3d7910790a0c983d28",
       "lines": 781,
       "functionCount": 45,
       "maxBranchScore": 26,
@@ -2868,9 +2868,9 @@
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/map.js",
-      "sha256": "f1619d39b8192d530c94320207e14f10cee8c1a06737cb0ef07ece3e2dd3e21c",
-      "lines": 178,
-      "functionCount": 15,
+      "sha256": "684d1baba10233bf535ae8b2bb0e155982835f6f8d1d28d688359cc622d164b8",
+      "lines": 166,
+      "functionCount": 14,
       "maxBranchScore": 7,
       "maxLoopDepth": 0
     },
@@ -3604,9 +3604,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatDetailsPricing.test.js",
-      "sha256": "09dce9f44cb8ef92ccffc221bfb436ce994a85915884fa25ee27bbdd4a16382f",
-      "lines": 52,
-      "functionCount": 8,
+      "sha256": "5662ce9b3de84b39d450ee6fe5a50655d1585e9a76d8841cbd40f5202f1e61ca",
+      "lines": 57,
+      "functionCount": 9,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -3668,9 +3668,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatsManagementEditing.test.js",
-      "sha256": "1888f57863f11e115e44b94d5b08821852959d89c4df8f2e40b253e678529d63",
-      "lines": 388,
-      "functionCount": 53,
+      "sha256": "51c4d8f77fd0fedc9fa66c1b57290d96f0b43f34cb54425f8837c689115f6007",
+      "lines": 417,
+      "functionCount": 55,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
@@ -3876,9 +3876,9 @@
     },
     {
       "path": "frontend/src/utils/booking/pricing.js",
-      "sha256": "e0e3d25967b5a90e30a99ddac2a5f6440117742c1f57a47bfe590ae9aa233a66",
-      "lines": 146,
-      "functionCount": 7,
+      "sha256": "fdddead754a9226ddf868269e7065fa7d13cfddf5c3a5473610375a83a3e3985",
+      "lines": 151,
+      "functionCount": 8,
       "maxBranchScore": 8,
       "maxLoopDepth": 0
     },
@@ -4244,8 +4244,8 @@
     },
     {
       "path": "frontend/src/utils/seatStatusCalculator.js",
-      "sha256": "169682c6cdb353684577f6270d7159bf99de207e18a9cd7084c9af5534046240",
-      "lines": 331,
+      "sha256": "13be07dd507a0f4f89562b0563982d92c9c9ad4dfc7606d40ea30abf7b4c6069",
+      "lines": 333,
       "functionCount": 15,
       "maxBranchScore": 25,
       "maxLoopDepth": 2
@@ -4995,12 +4995,12 @@
       {
         "path": "frontend/src/components/SeatMap.js",
         "name": "getSeatColorFn",
-        "line": 103
+        "line": 105
       },
       {
         "path": "frontend/src/components/SeatMap.js",
         "name": "getSeatColorFn",
-        "line": 225
+        "line": 208
       },
       {
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
@@ -5527,7 +5527,7 @@
     {
       "path": "frontend/src/utils/seatStatusCalculator.js",
       "name": "buildSeatStatusMap",
-      "line": 22,
+      "line": 23,
       "lines": 50,
       "branches": 25,
       "nodes": 284,
@@ -5547,7 +5547,7 @@
     {
       "path": "frontend/src/pages/admin/seatsManagement/data.js",
       "name": "handleURLParamsChange",
-      "line": 24,
+      "line": 25,
       "lines": 49,
       "branches": 24,
       "nodes": 291,
