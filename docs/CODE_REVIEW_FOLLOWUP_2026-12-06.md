@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 701 tests passed across 79 suites. The production build passed.
+- Latest isolated staged-source frontend: 704 tests passed across 79 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -946,3 +946,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - Removed one full pass over the seat index that reassigned each section's capacity to its existing value. With a supplied capacity, counting takes O(U) work for U entries in the status map, plus O(K log K) for displaying K section totals in order. Legacy configuration adds one pass over its seat details. An indexed performance missing both capacity fields and a map total derives capacity by enumerating index keys.
 - Both new tests fail against the previous source. All 701 frontend tests pass in 79 suites and the production build passes. All 336 tracked frontend files match the staged export. Scoped lint reports zero errors and three existing warnings. These checks use controlled DOM and mocked network responses. Live browser/server and backend tests were not rerun.
 - The AST audit parses 551 of 551 files, with 6,842 functions, 75 duplicate-body groups and 42 complexity candidates. Individual editor availability writes and Advanced Selection handoff remain open.
+
+## Advanced Selection and batch inventory
+
+- The dialog previously collected range, pattern and status matches for its count, then reconstructed only highlighted row selections on confirmation. Even those selected seats never reached a write action. The dialog now accumulates canonical seat IDs in one Set and opens Batch Operations with that scope. The batch dialog uses explicit selected-seat actions and the existing inventory endpoint. It preserves the server's booking and permanent-block checks. The selection expires when the page, showtime or seat index changes.
+- Rows follow the order of the indexed seat map. Range selection uses complete row labels and pattern selection uses indexed row and seat positions. Status selection uses current inventory and includes Booked. Advanced Selection requires an indexed seat map because the batch endpoint accepts only canonical seat IDs. Legacy grid configuration remains available through Edit Individual Seats.
+- The dialog builds row and status indexes in O(S) work and space for S indexed seats. A row, range or status action visits its matches, with expected constant-time selection membership. A pattern action uses two linear passes without expanding the seat list into function arguments. A scoped batch examines its selected IDs and builds a Set of the existing showtime blocks. The full-map batch retains its complete index traversal.
+- Two regressions fail against the previous source and all three new tests pass. The staged frontend passes 704 tests across 79 suites and the production build passes. All 336 tracked frontend files match the validation export. Scoped lint reports zero errors and six existing warnings. A Chromium smoke test used the real dialogs and an intercepted inventory API to verify the exact showtime and seats sent and the refresh afterward. Backend and full browser/server end-to-end tests were not run.
+- The AST audit parses all 551 files, with 6,843 functions, 75 duplicate-body groups and 42 complexity candidates. Individual seat editing still needs a decision about saving configuration and availability. Full semantic review remains open.

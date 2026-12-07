@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `079b86000edaa150eec8884e29f1d7e0afca5fd1`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `ef892b5a1b9e2210d43952dac4ea8488d1108122`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 551/551 JavaScript/JSX/CJS/MJS files; 6842 functions; 75 duplicate-body groups above the size threshold.
+Parsed 551/551 JavaScript/JSX/CJS/MJS files; 6843 functions; 75 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -26,6 +26,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/services/venueService.js:179 | <anonymous> | 28 | 2 |
 | frontend/src/utils/booking/seatMapGenerator.js:242 | <anonymous> | 28 | 2 |
 | e2e-role-tests/scripts/monitorProduction.js:322 | runMonitoring | 26 | 0 |
+| frontend/src/pages/admin/seatsManagement/editing.js:337 | apply | 26 | 1 |
 | backend/src/services/performanceService.js:391 | <anonymous> | 26 | 1 |
 | frontend/src/components/VenueLayoutEditorSVG.js:93 | renderSVGPreview | 25 | 2 |
 | frontend/src/components/BookingCard.js:90 | renderGrid | 25 | 0 |
@@ -36,7 +37,6 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/db/data/bookings.js:417 | generateSoldOutPerformance | 24 | 1 |
 | frontend/src/components/venueLayout/preview.js:71 | updatePreview | 23 | 2 |
 | backend/src/db/data/bookings.js:226 | selectSeatsForBooking | 23 | 0 |
-| frontend/src/pages/admin/seatsManagement/editing.js:336 | apply | 23 | 1 |
 | frontend/src/utils/ui/seatMapTooltip.js:71 | <anonymous> | 23 | 0 |
 | frontend/src/utils/reports/ticketGenerator.js:43 | generatePDFDefinition | 22 | 0 |
 | backend/src/services/bookingService.js:159 | <anonymous> | 22 | 1 |
