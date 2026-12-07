@@ -31,3 +31,32 @@ test("closing preserves other document key handlers", () => {
   $(document).trigger($.Event("keydown", { key: "a" })); expect(key).toHaveBeenCalledTimes(1);
 });
 test("clicking modal content leaves it open", () => { open(); $("#viewUserModal h3").trigger("click"); expect(fades).toHaveLength(0); });
+
+const confirm = options => UserModals.showConfirmModal({ title: "Confirm", message: "Proceed?", ...options });
+test("confirmation accepts only one confirm click", () => {
+  const onConfirm = vi.fn(); confirm({ onConfirm }); $("#confirmBtn").trigger("click").trigger("click");
+  expect(fades).toHaveLength(1); fades[0](); expect(onConfirm).toHaveBeenCalledTimes(1);
+});
+test("confirmation keeps the first decision when cancel follows confirm", () => {
+  const onConfirm = vi.fn(); const onCancel = vi.fn(); confirm({ onConfirm, onCancel });
+  $("#confirmBtn").trigger("click"); $("#cancelConfirmBtn").trigger("click"); fades.forEach(finish => finish());
+  expect(onConfirm).toHaveBeenCalledTimes(1); expect(onCancel).not.toHaveBeenCalled();
+});
+test("confirmation keeps cancellation when confirm follows cancel", () => {
+  const onConfirm = vi.fn(); const onCancel = vi.fn(); confirm({ onConfirm, onCancel });
+  $("#cancelConfirmBtn").trigger("click"); $("#confirmBtn").trigger("click"); fades.forEach(finish => finish());
+  expect(onCancel).toHaveBeenCalledTimes(1); expect(onConfirm).not.toHaveBeenCalled();
+});
+test("confirmation preserves unrelated page click propagation", () => {
+  document.body.innerHTML = "<div class=\"bg-white rounded-lg shadow-xl\" id=\"outside\">Outside</div>";
+  const click = vi.fn(); $(document).on("click.other", click); confirm({}); $("#outside").trigger("click"); expect(click).toHaveBeenCalledTimes(1);
+});
+test("confirmation cleanup preserves other key handlers", () => {
+  const key = vi.fn(); $(document).on("keydown.confirmModal", key); confirm({}); $("#cancelConfirmBtn").trigger("click");
+  $(document).trigger($.Event("keydown", { key: "a" })); expect(key).toHaveBeenCalledTimes(1);
+});
+test("confirmation content clicks leave the modal open", () => { confirm({}); $("#confirmModal h3").trigger("click"); expect(fades).toHaveLength(0); });
+test("confirmation backdrop cancellation calls its callback after removal", () => {
+  const onCancel = vi.fn(() => expect(document.getElementById("confirmModal")).toBeNull()); confirm({ onCancel });
+  $("#confirmModal").trigger("click"); expect(onCancel).not.toHaveBeenCalled(); fades[0](); expect(onCancel).toHaveBeenCalledTimes(1);
+});
