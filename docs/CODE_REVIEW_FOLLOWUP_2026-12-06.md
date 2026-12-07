@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 256 tests passed across 35 suites; production build passed.
+- Latest isolated staged-source frontend: 272 tests passed across 36 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -424,3 +424,14 @@ verification. The observed counts above describe the run, not preset compliance.
 - Direct-source review also identifies a delayed initializer and an incompatible tooltip-constructor call in `components/SeatMapViewer.js`; those consumer paths still require caller tracing and regression qualification. Passing utility tests do not establish complete caller lifecycle correctness. Backend source is unchanged and was not rerun for this slice.
 
 - Refreshed AST inventory parses 502/502 files with 5,959 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending source remains included; complete semantic review remains unproven.
+
+
+## Exported seat-map viewer lifecycle and simple-seat state
+
+- `SeatMapViewer` passed an options object to a tooltip constructor that expects an element ID, making viewers share an incorrectly named tooltip. Each viewer now owns a unique ID, one delayed pan/zoom setup, and an abort controller for seat callbacks. Rendering replacement data and destruction release all three resources and clear stale details. Delayed setup receives the captured element and checks its ownership before initialization. Container lookup accepts IDs containing CSS punctuation.
+- Hover-only callbacks now attach, repeated attachment replaces listeners, and callbacks read current booking status. Both full and legacy simple seat-ID attributes are supported. Update methods return render completion/failure, numeric showtime zero remains valid, and error markup uses the existing escaping helper.
+- Real simple SVG generation expects uppercase seat-detail keys. Without an index map, or with normalized lowercase keys, booked seats previously rendered as available. Simple details now use the existing seat-label initializer, join indexed details by normalized ID, and overlay current booking status. The additional join takes expected O(I + S) time and O(I + S) space for I indexed details and S simple seats; it avoids a scan of all indexed details for each simple seat. It does not introduce a new section-ID mapping or infer missing prices.
+- Sixteen tests pass; fifteen fail against the previous viewer source and the feature-disabled case is a control. Two checks use the real SVG generator and verify booked color, callback status and ticket price with and without an index map. The isolated delivered frontend passes 272 tests in 36 suites and its production build. Scoped lint has zero errors and one existing console warning. Existing font/import build warnings remain. Backend source is unchanged and was not rerun for this slice.
+- Caller tracing finds the definition, factory and component-index export, but no active production consumer. This qualifies exported-component behavior, not a measured active-user improvement or live browser/server acceptance. All-code semantic review remains incomplete.
+
+- Refreshed AST inventory parses 503/503 files with 5,985 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
