@@ -1,5 +1,5 @@
 {
-  "head": "b6830af475b475815a346dbb24c39cedc2c8bf7d",
+  "head": "9e7e48981b9f39d947a81802588d45297f5a8f6b",
   "sourceState": "working tree",
   "files": [
     {
@@ -2836,9 +2836,9 @@
     },
     {
       "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
-      "sha256": "c0d4b589630bb19e270160b19ad6e0763c94f9a31ce4580a90b72322d7260c9f",
-      "lines": 1121,
-      "functionCount": 59,
+      "sha256": "22b49545c49fde2a75adc203e52e6dd65ef7ed534431da7dea0aae0336795861",
+      "lines": 1147,
+      "functionCount": 61,
       "maxBranchScore": 12,
       "maxLoopDepth": 2
     },
@@ -3688,6 +3688,14 @@
       "lines": 55,
       "functionCount": 23,
       "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/showtimeSeatEditorLifecycle.test.js",
+      "sha256": "259b1e4e4361babd582b94145ab2d529615c207342d55be420f9364687c81d41",
+      "lines": 144,
+      "functionCount": 25,
+      "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
     {
@@ -5250,12 +5258,12 @@
       {
         "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
         "name": "<anonymous>",
-        "line": 479
+        "line": 481
       },
       {
         "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
         "name": "<anonymous>",
-        "line": 486
+        "line": 488
       }
     ],
     [
