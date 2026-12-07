@@ -1,5 +1,5 @@
 {
-  "head": "5f0b62b8ce0f757540a546f1ae1c55eb5291ed1c",
+  "head": "a5f27378aaab2af6fb6c5fc92745bd4b1228eed1",
   "sourceState": "working tree",
   "files": [
     {
@@ -1948,10 +1948,10 @@
     },
     {
       "path": "frontend/src/components/ImageUpload.js",
-      "sha256": "5a615e3fd0ba751f688ad13e7b6b25b52c2bfdb9ff6d8b7069cae0d462d657df",
-      "lines": 188,
-      "functionCount": 7,
-      "maxBranchScore": 10,
+      "sha256": "f8932c8b1500d06eb3a7d09b408e1290ad65e1189739c24198d9e8adedf04594",
+      "lines": 222,
+      "functionCount": 10,
+      "maxBranchScore": 13,
       "maxLoopDepth": 0
     },
     {
@@ -2892,8 +2892,8 @@
     },
     {
       "path": "frontend/src/pages/admin/users/profile.js",
-      "sha256": "40d79c7073bd711759f65ae4dfa90eb892f2fdd2ff9a59948eb412740c2b7955",
-      "lines": 787,
+      "sha256": "0eddad356b6e3873ad2cd9d097613f40643d6c36c90b68582ee6ea277bed5744",
+      "lines": 788,
       "functionCount": 51,
       "maxBranchScore": 12,
       "maxLoopDepth": 0
@@ -3411,6 +3411,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/imageUploadLifecycle.test.js",
+      "sha256": "0ecf23a9de64b59259b42855484e62ba1238153856871ab4ed9cc9c5580e0f2b",
+      "lines": 41,
+      "functionCount": 17,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/layoutSeatId.test.js",
       "sha256": "694bd95f4d4a39d347a42f6bdd66b0213efc0730e3b5d5f2b8b8c3b6b8155124",
       "lines": 28,
@@ -3636,9 +3644,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/userProfileModal.test.js",
-      "sha256": "d0d586f8fef38b85f1c3276f2242bffae513291d226234232f7cc04eb4dd061c",
+      "sha256": "01715638bb346f05e96d8965180addac30ddb48cd0e806e17bf7c258f788146a",
       "lines": 61,
-      "functionCount": 25,
+      "functionCount": 26,
       "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
@@ -4823,7 +4831,7 @@
       {
         "path": "frontend/src/components/ImageUpload.js",
         "name": "createImageUpload",
-        "line": 5
+        "line": 9
       },
       {
         "path": "frontend/src/components/forms/ImageUpload.js",
@@ -4834,37 +4842,13 @@
     [
       {
         "path": "frontend/src/components/ImageUpload.js",
-        "name": "getImageFile",
-        "line": 139
-      },
-      {
-        "path": "frontend/src/components/forms/ImageUpload.js",
-        "name": "getImageFile",
-        "line": 131
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/ImageUpload.js",
         "name": "getImageDataURL",
-        "line": 152
+        "line": 184
       },
       {
         "path": "frontend/src/components/forms/ImageUpload.js",
         "name": "getImageDataURL",
         "line": 144
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/ImageUpload.js",
-        "name": "clearImageUpload",
-        "line": 171
-      },
-      {
-        "path": "frontend/src/components/forms/ImageUpload.js",
-        "name": "clearImageUpload",
-        "line": 163
       }
     ],
     [
@@ -5210,12 +5194,12 @@
       {
         "path": "frontend/src/pages/admin/users/profile.js",
         "name": "<anonymous>",
-        "line": 245
+        "line": 246
       },
       {
         "path": "frontend/src/pages/admin/users/profile.js",
         "name": "<anonymous>",
-        "line": 769
+        "line": 770
       },
       {
         "path": "frontend/src/pages/auth/RegisterPage.js",
