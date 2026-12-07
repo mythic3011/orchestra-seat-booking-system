@@ -4,7 +4,7 @@ import Swal from "sweetalert2";
 import { createModal, openModal, closeModal } from "@components/Modal.js";
 import { batchUpdateSeatStatus, performanceService } from "@services/performanceService.js";
 import { buildSeatDetails, buildSeatStatusMap, getSeatStatus } from "@utils/seatStatusCalculator.js";
-import { getSectionColor } from "@utils/colors.js";
+import { getSeatStatusColor, TailwindColors } from "@utils/colors.js";
 import { seatUtils } from "@utils/booking/seatUtils.js";
 import { initializeSeatDetails } from "@utils/booking/seatUtils.js";
 import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
@@ -140,6 +140,7 @@ export const seatEditingMethods = {
       indexMap ? {} : this.initializeSeatDetails(layout.rows, layout.seatsPerRow);
     const seatIds = indexMap || draft;
     const selectedSeats = new Set();
+    const seatElements = new Map();
     const seatTypes = this.getSeatTypes();
     const modalId = "editSeatsModal";
 
@@ -203,7 +204,29 @@ export const seatEditingMethods = {
       performance.showtimes === showtimes && showtimes[showtimeIndex] === showtime &&
       showtime.seatDetails === sourceDetails;
     const canEdit = () => isCurrent() && !closed && modal.isConnected && !editor.saving;
+    const seatIdFor = (element) => indexMap ? element.dataset.fullId : element.dataset.seatId || element.dataset.fullId;
+    const isSelectable = (id) => {
+      const status = getSeatStatus(this.seatStatusMap, id)?.status;
+      return status !== "booked" && status !== "reserved";
+    };
+    const setSelection = (id, element, selected) => {
+      if (selected) {
+        selectedSeats.add(id);
+      } else {
+        selectedSeats.delete(id);
+      }
+      const marker = element.querySelector("rect");
+      if (marker) {
+        marker.style.fill = selected ? getSeatStatusColor("selected") : "";
+        marker.style.stroke = selected ? TailwindColors.yellow[600] : "";
+        marker.style.strokeWidth = selected ? (indexMap ? "2" : "3") : "";
+      }
+    };
+    const updateCount = () => {
+      count.textContent = selectedSeats.size;
+    };
     const releaseMap = () => {
+      seatElements.clear();
       panzoom?.dispose();
       panzoom = null;
       tooltip?.destroy();
@@ -224,8 +247,13 @@ export const seatEditingMethods = {
       if (!canEdit()) {return;}
       panzoom?.dispose();
       panzoom = null;
-      map.innerHTML = this.generateInteractiveSeatMap(layout.rows, layout.seatsPerRow, draft, [...selectedSeats]);
-      count.textContent = selectedSeats.size;
+      map.innerHTML = this.generateInteractiveSeatMap(layout.rows, layout.seatsPerRow, draft, []);
+      seatElements.clear();
+      for (const element of map.querySelectorAll(".interactive-seat")) {
+        const id = seatIdFor(element);
+        if (id && Object.hasOwn(seatIds, id)) {seatElements.set(id, element);}
+      }
+      updateCount();
 
       const statusMap = this.seatStatusMap || new Map();
       const tooltipDetails = buildSeatDetails(seatMap, statusMap, performance.pricingSections || []);
@@ -243,25 +271,24 @@ export const seatEditingMethods = {
       .on("click.seatEditor", "#interactive-map .interactive-seat", function (event) {
         if (!canEdit()) {return;}
         event.stopPropagation();
-        const id = indexMap ? this.dataset.fullId : this.dataset.seatId || this.dataset.fullId;
-        if (!id || !Object.hasOwn(seatIds, id)) {return;}
-        if (!selectedSeats.delete(id)) {selectedSeats.add(id);}
-        renderMap();
+        const id = seatIdFor(this);
+        const selected = selectedSeats.has(id);
+        if (!seatElements.has(id) || (!selected && !isSelectable(id))) {return;}
+        setSelection(id, this, !selected);
+        updateCount();
       })
       .on("click.seatEditor", "#select-all", () => {
         if (!canEdit()) {return;}
-        const statusMap = this.seatStatusMap || new Map();
-        selectedSeats.clear();
-        for (const id of Object.keys(seatIds)) {
-          const status = statusMap.get(id)?.status;
-          if (status !== "booked" && status !== "reserved") {selectedSeats.add(id);}
+        for (const [id, element] of seatElements) {
+          const selected = isSelectable(id);
+          if (selected !== selectedSeats.has(id)) {setSelection(id, element, selected);}
         }
-        renderMap();
+        updateCount();
       })
       .on("click.seatEditor", "#clear-all", () => {
         if (!canEdit()) {return;}
-        selectedSeats.clear();
-        renderMap();
+        for (const id of selectedSeats) {setSelection(id, seatElements.get(id), false);}
+        updateCount();
       })
       .on("click.seatEditor", "#apply-btn", () => {
         if (!canEdit()) {return;}

@@ -109,6 +109,67 @@ test("legacy statistics count overlapping live status and configured blocks once
   expect($("#blockedSeats").text()).toBe("1");
 });
 
+test("click selection preserves the SVG, pan and zoom, and the original seat styling", async () => {
+  page.generateInteractiveSeatMap.mockReturnValue(
+    "<svg><g class=\"interactive-seat\" data-seat-id=\"A1\"><rect fill=\"pink\" stroke=\"white\" stroke-width=\"1\"/></g></svg>"
+  );
+  await page.editSeats();
+  const seat = modal().querySelector(".interactive-seat");
+  const marker = seat.querySelector("rect");
+  const count = modal().querySelector("#modal-selected-count");
+
+  $(seat).trigger("click");
+  expect(count.textContent).toBe("1");
+  expect(modal().querySelector(".interactive-seat")).toBe(seat);
+  expect(marker.style.fill).not.toBe("");
+  expect(marker.style.strokeWidth).toBe("3");
+
+  $(seat).trigger("click");
+  expect(count.textContent).toBe("0");
+  expect(marker.style.fill).toBe("");
+  expect(marker.style.strokeWidth).toBe("");
+  expect(marker.getAttribute("fill")).toBe("pink");
+  expect(marker.getAttribute("stroke")).toBe("white");
+  expect(page.generateInteractiveSeatMap).toHaveBeenCalledOnce();
+  expect(panzoom).toHaveBeenCalledOnce();
+  expect(dispose).not.toHaveBeenCalled();
+});
+
+test("bulk selection updates only visible eligible seats and redraws once when changes are applied", async () => {
+  page.selectedShowtime.seatDetails.A2 = { status: "available" };
+  page.selectedShowtime.seatDetails.A3 = { status: "available" };
+  page.selectedShowtime.seatDetails.B1 = { status: "available" };
+  page.seatStatusMap = new Map([["a2", { status: "booked" }], ["a3", { status: "reserved" }]]);
+  page.generateInteractiveSeatMap.mockReturnValue(
+    "<svg>" + ["A1", "A2", "A3"].map(id =>
+      `<g class="interactive-seat" data-seat-id="${id}"><rect/></g>`
+    ).join("") + "</svg>"
+  );
+  await page.editSeats();
+  const count = modal().querySelector("#modal-selected-count");
+  $(modal()).find("[data-seat-id=A2]").trigger("click");
+  expect(count.textContent).toBe("0");
+
+  click("select-all");
+  expect(count.textContent).toBe("1");
+  click("clear-all");
+  expect(count.textContent).toBe("0");
+  expect(page.generateInteractiveSeatMap).toHaveBeenCalledOnce();
+  expect(panzoom).toHaveBeenCalledOnce();
+
+  click("select-all");
+  modal().querySelector("#status-select").value = "blocked";
+  click("apply-btn");
+  expect(count.textContent).toBe("0");
+  expect(page.generateInteractiveSeatMap).toHaveBeenCalledTimes(2);
+  expect(page.generateInteractiveSeatMap.mock.lastCall[2]).toEqual({
+    A1: { status: "blocked" },
+    A2: { status: "available" },
+    A3: { status: "available" },
+    B1: { status: "available" },
+  });
+});
+
 test("a legacy pricing section keeps its catalog index in the legend and saved seat", async () => {
   const label = "Balcony <Upper>";
   const pricing = [null, { tier: "unlisted" }, { section: label }];
