@@ -33,6 +33,32 @@ describe("applyServerAuthoritativePricing (T4)", () => {
     expect(result.totalAmount).toBe(200);
   });
 
+  it.each(["1.00", "1.02"])("accepts ticket prices one cent from the server price (%s)", (price) => {
+    const result = applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1", price }], performance, undefined, () => 1.01
+    );
+    expect(result.seatTickets[0].price).toBe(1.01);
+  });
+
+  it.each(["1.00", "1.02"])("accepts amounts one cent from the summed server total (%s)", (amount) => {
+    const result = applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1" }, { seatId: "orchestra-a2" }],
+      performance,
+      amount,
+      (seatId) => (seatId === "orchestra-a1" ? 0.35 : 0.66)
+    );
+    expect(result.totalAmount).toBe(1.01);
+  });
+
+  it.each(["0.9999", "1.0201"])("rejects values even slightly outside one cent (%s)", (amount) => {
+    expect(() => applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1", price: amount }], performance, undefined, () => 1.01
+    )).toThrow(/Ticket price does not match/);
+    expect(() => applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1" }], performance, amount, () => 1.01
+    )).toThrow(/Total amount mismatch/);
+  });
+
   it("accepts decimal strings from numeric price sources and stores numeric prices", () => {
     const result = applyServerAuthoritativePricing(
       [{ seatId: "orchestra-a1", price: "120.00" }],
