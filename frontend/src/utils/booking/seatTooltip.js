@@ -1,4 +1,5 @@
 import $ from "jquery";
+import { readPositivePrice } from "@utils/catalogPrice.js";
 
 let $tooltip = null;
 let currentSeat = null;
@@ -53,7 +54,7 @@ function getSeatData($seat) {
     seatId: displayId,
     fullId: fullId,
     zone: $seat.attr("data-zone") || $seat.data("zone") || "Section",
-    price: $seat.attr("data-price") || $seat.data("price") || "0",
+    price: $seat.attr("data-price") ?? $seat.data("price") ?? "",
     status: status || "available",
     isOccupied,
     isSelected,
@@ -83,8 +84,8 @@ function updateTooltipContent(data) {
   if (!$tooltip) {return;}
 
   const statusInfo = getStatusInfo(data);
-  const priceValue = parseFloat(data.price) || 0;
-  const formattedPrice = `HKD ${priceValue.toLocaleString()}`;
+  const priceValue = readPositivePrice(data.price);
+  const formattedPrice = priceValue === null ? "Price TBA" : `HKD ${priceValue.toLocaleString()}`;
 
   $tooltip.find("[data-tooltip-title]").text(`Seat ${data.seatId}`);
   $tooltip.find("[data-tooltip-zone]").text(data.zone);

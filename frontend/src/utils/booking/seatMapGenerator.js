@@ -12,6 +12,42 @@ import { extractAislePattern as extractAislePatternFromLayout, calculateSeatPosi
 
 import { initializeSeatDetails } from "./seatUtils.js";
 
+import { readPositivePrice } from "@utils/catalogPrice.js";
+
+const occupiedStatus = (seatDetail) => {
+  const status = String(seatDetail?.status || "").toLowerCase();
+  return status === "reserved" || status === "booked" || status === "blocked" ? status : "";
+};
+
+const layoutSeatMarkup = (generator, {
+  section, sectionIndex, rowIndex, rowLabel, rowY, rowCenterY, seatIndex,
+  seatSize, seatDetails, selectedIds, interactive, seatPosition, virtualized,
+}) => {
+  const numbering = section.seatNumbering || { globalDirection: "L_TO_R", startNumber: 1 };
+  if (shouldOmitSeatIndex(numbering, seatIndex)) {return "";}
+  const seatNumber = displayedSeatNumber(numbering, seatIndex);
+  const seatLabel = generator.computeSeatLabel(section, rowIndex, seatIndex);
+  if (!seatLabel) {return "";}
+  const seatId = `${rowLabel}${seatLabel}`;
+  const fullId = generateFullId(section.name || `section-${sectionIndex}`, rowLabel, seatNumber);
+  const seatDetail = seatDetails[fullId] || seatDetails[seatId] || { status: "available" };
+  const status = occupiedStatus(seatDetail);
+  const isSelected = selectedIds.has(fullId) || selectedIds.has(seatId);
+  const seatX = seatPosition(seatIndex + 1);
+  const seatColor = isSelected
+    ? SeatStatusColors.selected.rgb
+    : status ? getSeatStatusColor(status) : getSectionColor(sectionIndex);
+  const className = interactive ? `seat interactive-seat ${status ? "occupied" : "available"}` : "seat";
+  const booking = status && seatDetail.booking ? seatDetail.booking : null;
+  const bookingAttrs = booking
+    ? `data-customer-name="${generator.escapeAttr(booking.customerName || "")}" data-order-id="${generator.escapeAttr(booking.orderId || booking.id || "")}" data-phone="${generator.escapeAttr(booking.phone || "")}" data-booked-at="${generator.escapeAttr(booking.bookedAt || "")}"`
+    : "";
+  const price = readPositivePrice(seatDetail.price);
+  const virtualizedAttr = virtualized ? " data-virtualized=\"false\"" : "";
+  return `<g class="${className}" data-seat-id="${seatId}" data-full-id="${generator.escapeAttr(fullId)}" data-section="${sectionIndex}" data-zone="${generator.escapeAttr(section.name)}" data-price="${price === null ? "" : price}" data-status="${status ? "occupied" : isSelected ? "selected" : "available"}" ${bookingAttrs}${virtualizedAttr} style="${status ? "pointer-events: none; cursor: not-allowed;" : "pointer-events: all; cursor: pointer;"}"><rect x="${seatX}" y="${rowY}" width="${seatSize}" height="${seatSize}" fill="${seatColor}" data-original-color="${getSectionColor(sectionIndex)}" rx="3" stroke="${isSelected ? "rgb(202, 138, 4)" : seatColor}" stroke-width="${isSelected ? "2" : "1"}" /><text class="seat-number" x="${seatX + seatSize / 2}" y="${rowCenterY}" fill="white" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="bold">${seatNumber}</text></g>`;
+};
+
+
 export const seatMapGenerator = {
   generateFromLayout(
     layoutConfig,
@@ -285,55 +321,10 @@ export const seatMapGenerator = {
           }" y="${rowCenterY}" fill="#626c71" text-anchor="middle" font-size="14" font-weight="500">${rowLabel}</text>`;
 
         for (let seatIndex = 0; seatIndex < section.seatsPerRow; seatIndex++) {
-          const numbering = section.seatNumbering || {
-            globalDirection: "L_TO_R",
-            startNumber: 1,
-          };
-          if (shouldOmitSeatIndex(numbering, seatIndex)) {continue;}
-          const seatNumber = displayedSeatNumber(numbering, seatIndex);
-          const columnNumber = seatIndex + 1;
-          const seatLabel = this.computeSeatLabel(section, rowIndex, seatIndex);
-          if (!seatLabel) {continue;}
-          const seatId = `${rowLabel}${seatLabel}`;
-          const fullId = generateFullId(
-            section.name || `section-${sectionIndex}`,
-            rowLabel,
-            seatNumber
-          );
-          const seatDetail = seatDetails[fullId] ||
-            seatDetails[seatId] || { status: "available" };
-          const isBooked = ["reserved", "booked", "blocked"].includes(
-            String(seatDetail.status || "").toLowerCase()
-          );
-          const isSelected =
-            selectedIds.has(fullId) || selectedIds.has(seatId);
-          const seatX = seatPosition(columnNumber);
-          const seatColor = isSelected
-            ? SeatStatusColors.selected.rgb
-            : isBooked
-              ? getSeatStatusColor("reserved")
-              : getSectionColor(sectionIndex);
-          const className = interactive
-            ? `seat interactive-seat ${isBooked ? "occupied" : "available"}`
-            : "seat";
-
-          const bookingAttrs = isBooked && seatDetail.booking
-            ? `data-customer-name="${this.escapeAttr(seatDetail.booking.customerName || "")}" data-order-id="${this.escapeAttr(seatDetail.booking.orderId || seatDetail.booking.id || "")}" data-phone="${this.escapeAttr(seatDetail.booking.phone || "")}" data-booked-at="${this.escapeAttr(seatDetail.booking.bookedAt || "")}"`
-            : "";
-
-          html += `<g class="${className}" data-seat-id="${seatId}" data-full-id="${this.escapeAttr(fullId)}" data-section="${sectionIndex}" data-zone="${this.escapeAttr(section.name)
-            }" data-price="${this.escapeAttr(seatDetail.price || 0)}" data-status="${isBooked ? "occupied" : isSelected ? "selected" : "available"
-            }" ${bookingAttrs} style="${isBooked
-              ? "pointer-events: none; cursor: not-allowed;"
-              : "pointer-events: all; cursor: pointer;"
-            }">`;
-          html += `<rect x="${seatX}" y="${rowY}" width="${seatSize}" height="${seatSize}" fill="${seatColor}" data-original-color="${getSectionColor(
-            sectionIndex
-          )}" rx="3" stroke="${isSelected ? "rgb(202, 138, 4)" : seatColor
-            }" stroke-width="${isSelected ? "2" : "1"}" />`;
-          html += `<text class="seat-number" x="${seatX + seatSize / 2
-            }" y="${rowCenterY}" fill="white" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="bold">${seatNumber}</text>`;
-          html += "</g>";
+          html += layoutSeatMarkup(this, {
+            section, sectionIndex, rowIndex, rowLabel, rowY, rowCenterY, seatIndex,
+            seatSize, seatDetails, selectedIds, interactive, seatPosition, virtualized: false,
+          });
         }
       }
     });
@@ -418,68 +409,10 @@ export const seatMapGenerator = {
           }" y="${rowCenterY}" fill="#626c71" text-anchor="middle" font-size="14" font-weight="500">${rowLabel}</text>`;
 
         for (let seatIndex = 0; seatIndex < section.seatsPerRow; seatIndex++) {
-          const numbering = section.seatNumbering || {
-            globalDirection: "L_TO_R",
-            startNumber: 1,
-          };
-          if (shouldOmitSeatIndex(numbering, seatIndex)) {
-            continue;
-          }
-
-          const seatNumber = displayedSeatNumber(numbering, seatIndex);
-          const columnNumber = seatIndex + 1;
-          const seatLabel = this.computeSeatLabel(section, rowIndex, seatIndex);
-
-          if (seatLabel) {
-            const seatId = `${rowLabel}${seatLabel}`;
-            const fullId = generateFullId(
-              section.name || `section-${sectionIndex}`,
-              rowLabel,
-              seatNumber
-            );
-            const seatDetail = seatDetails[fullId] ||
-              seatDetails[seatId] || { status: "available" };
-            const isBooked = ["reserved", "booked", "blocked"].includes(
-              String(seatDetail.status || "").toLowerCase()
-            );
-            const isSelected =
-              selectedIds.has(fullId) || selectedIds.has(seatId);
-
-            const seatX = seatPosition(columnNumber);
-
-            const seatColor = isSelected
-              ? SeatStatusColors.selected.rgb
-              : isBooked
-                ? getSeatStatusColor("reserved")
-                : getSectionColor(sectionIndex);
-
-            const className = interactive
-              ? `seat interactive-seat ${isBooked ? "occupied" : "available"}`
-              : "seat";
-
-            const bookingAttrs = isBooked && seatDetail.booking
-              ? `data-customer-name="${this.escapeAttr(seatDetail.booking.customerName || "")}" data-order-id="${this.escapeAttr(seatDetail.booking.orderId || seatDetail.booking.id || "")}" data-phone="${this.escapeAttr(seatDetail.booking.phone || "")}" data-booked-at="${this.escapeAttr(seatDetail.booking.bookedAt || "")}"`
-              : "";
-
-            html += `
-              <g class="${className}" data-seat-id="${seatId}" data-full-id="${this.escapeAttr(fullId)}" data-section="${sectionIndex}"
-                data-zone="${this.escapeAttr(section.name)}" data-price="${this.escapeAttr(seatDetail.price || 0)
-              }" data-status="${isBooked ? "occupied" : isSelected ? "selected" : "available"
-              }" ${bookingAttrs} data-virtualized="false" style="${isBooked
-                ? "pointer-events: none; cursor: not-allowed;"
-                : "pointer-events: all; cursor: pointer;"
-              }">
-                <rect x="${seatX}" y="${rowY}" width="${seatSize}" height="${seatSize}"
-                  fill="${seatColor}" data-original-color="${getSectionColor(
-                sectionIndex
-              )}" rx="3" stroke="${isSelected ? "rgb(202, 138, 4)" : seatColor}" 
-                  stroke-width="${isSelected ? "2" : "1"}" />
-                <text class="seat-number" x="${seatX + seatSize / 2
-              }" y="${rowCenterY}" 
-                  fill="white" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="bold">${seatNumber}</text>
-              </g>
-            `;
-          }
+          html += layoutSeatMarkup(this, {
+            section, sectionIndex, rowIndex, rowLabel, rowY, rowCenterY, seatIndex,
+            seatSize, seatDetails, selectedIds, interactive, seatPosition, virtualized: true,
+          });
         }
       }
     });
