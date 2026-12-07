@@ -6,6 +6,14 @@
  * @see @components/common/Notification.js
  */
 
+const toastStates = new WeakMap();
+const getToastState = (toast) => {
+    if (!toastStates.has(toast)) {
+        toastStates.set(toast, { appearanceTimer: null, autoDismissTimer: null, removalTimer: null, dismissing: false });
+    }
+    return toastStates.get(toast);
+};
+
 export const Toast = {
     /**
      * @returns {void}
@@ -36,15 +44,19 @@ export const Toast = {
         const container = document.getElementById("toast-container");
         container.appendChild(toast);
 
+        const state = getToastState(toast);
         // Trigger animation
-        setTimeout(() => {
+        state.appearanceTimer = setTimeout(() => {
+            state.appearanceTimer = null;
+            if (state.dismissing) { return; }
             toast.classList.remove("translate-x-full", "opacity-0");
             toast.classList.add("translate-x-0", "opacity-100");
         }, 10);
 
         // Auto dismiss
         if (duration > 0) {
-            setTimeout(() => {
+            state.autoDismissTimer = setTimeout(() => {
+                state.autoDismissTimer = null;
                 this.dismiss(toast);
             }, duration);
         }
@@ -82,7 +94,6 @@ export const Toast = {
         </div>
         <button 
           class="flex-shrink-0 text-current opacity-70 hover:opacity-100 transition-opacity focus:outline-none"
-          onclick="this.closest('[id^=toast-]').dispatchEvent(new Event('dismiss'))"
         >
           <i class="fas fa-times"></i>
         </button>
@@ -91,8 +102,12 @@ export const Toast = {
 
         toast.id = `toast-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
-        // Add dismiss event listener
+        // Add dismiss event listeners
         toast.addEventListener("dismiss", () => this.dismiss(toast));
+        toast.querySelector("button").addEventListener("click", () => {
+            const Event = toast.ownerDocument.defaultView.Event;
+            toast.dispatchEvent(new Event("dismiss"));
+        });
 
         return toast;
     },
@@ -137,12 +152,21 @@ export const Toast = {
      * @returns {void}
      */
     dismiss(toast) {
-        if (!toast || !toast.parentElement) {return;}
+        if (!toast) {return;}
+        const state = getToastState(toast);
+        clearTimeout(state.appearanceTimer);
+        clearTimeout(state.autoDismissTimer);
+        state.appearanceTimer = null;
+        state.autoDismissTimer = null;
+        if (state.dismissing) { return; }
+        state.dismissing = true;
+        if (!toast.parentElement) { return; }
 
         toast.classList.remove("translate-x-0", "opacity-100");
         toast.classList.add("translate-x-full", "opacity-0");
 
-        setTimeout(() => {
+        state.removalTimer = setTimeout(() => {
+            state.removalTimer = null;
             if (toast.parentElement) {
                 toast.parentElement.removeChild(toast);
             }
