@@ -15,10 +15,12 @@ import { ZonePricing } from "@utils/booking/zonePricing.js";
 import { generateFullId, getDisplayLabel, displayedSeatNumber, shouldOmitSeatIndex } from "@utils/seatIdHelper.js";
 import { placeBookingButtonLabel } from "@utils/booking/bookingStatusCopy.js";
 
+import { clearBookingError } from "./errorView.js";
 import { beginBookingRender, invalidateBookingPage } from "./lifecycle.js";
 
 export const bookingStepMethods = {
   resetState() {
+    clearBookingError(this);
     invalidateBookingPage(this);
     this.performanceData = null;
     this.selectedSeats = [];
@@ -35,6 +37,7 @@ export const bookingStepMethods = {
   async renderBookingForm() {
     const task = beginBookingRender(this);
     if (!task.isCurrent()) {return;}
+    clearBookingError(this);
     const $root = $(task.root);
     const venue = this.performanceData.venue;
     const layout = venue?.layout || { sections: [] };
