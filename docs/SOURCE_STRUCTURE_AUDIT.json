@@ -1,5 +1,5 @@
 {
-  "head": "b87360b78b53b6bd1fb652d6b16cd303a822c41b",
+  "head": "6b9fa513896bab99848e7fadc02066cdc802c228",
   "sourceState": "working tree",
   "files": [
     {
@@ -3572,9 +3572,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/sessionManager.test.js",
-      "sha256": "42a49e2da8f06b59302b8002a4969ea50826ed6a9be4e5dcd03d4f48a4ae9fe2",
-      "lines": 50,
-      "functionCount": 17,
+      "sha256": "194d5ad1c771c97f192d73fde4dd264cd676847eec2a3be3d67ee30ac0126823",
+      "lines": 78,
+      "functionCount": 29,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -3796,10 +3796,10 @@
     },
     {
       "path": "frontend/src/utils/core/SessionManager.js",
-      "sha256": "4a9b1eba93856b31c717ca70084064e7d76bd6e59b2a6a7d21913673f7c94478",
-      "lines": 84,
+      "sha256": "b5449a43d0d1b0adf927809e8aa510f2caddebfe92e3c433bc89dc5cf7f61744",
+      "lines": 100,
       "functionCount": 10,
-      "maxBranchScore": 4,
+      "maxBranchScore": 6,
       "maxLoopDepth": 0
     },
     {
