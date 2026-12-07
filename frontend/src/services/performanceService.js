@@ -15,6 +15,31 @@ import dayjs from "dayjs";
 import { performanceAPI, handleApiError } from "./apiClient.js";
 import { ResponseExtractor } from "./responseExtractor.js";
 
+const hasPerformanceStatus = (performance, status) =>
+  performance.ticketingInfo?.status === status || performance.status === status;
+
+const minimumPositivePrice = (entries, getPrice) => {
+  let minimum = null;
+  entries.forEach(entry => {
+    const price = getPrice(entry);
+    if (price !== null && price !== undefined && price > 0) {
+      minimum = minimum === null ? Number(price) : Math.min(minimum, price);
+    }
+  });
+  return minimum;
+};
+
+const getStartingPrice = (performance) => {
+  let minimum = null;
+  if (Array.isArray(performance.ticketTypes)) {
+    minimum = minimumPositivePrice(performance.ticketTypes, ticket => ticket.price || ticket.basePrice);
+  }
+  if (!minimum && Array.isArray(performance.pricingSections)) {
+    minimum = minimumPositivePrice(performance.pricingSections, section => section.basePrice || section.price);
+  }
+  return minimum || performance.price || performance.basePrice || 0;
+};
+
 /**
  * @description Performance service for managing performance data
  */
@@ -151,7 +176,7 @@ export const performanceService = {
    */
   getOnSale(performances) {
     return performances.filter(
-      (p) => p.ticketingInfo?.status === "on_sale" || p.status === "on_sale"
+      (p) => hasPerformanceStatus(p, "on_sale")
     );
   },
 
@@ -162,7 +187,7 @@ export const performanceService = {
    */
   getSoldOut(performances) {
     return performances.filter(
-      (p) => p.ticketingInfo?.status === "sold_out" || p.status === "sold_out"
+      (p) => hasPerformanceStatus(p, "sold_out")
     );
   },
 
@@ -172,55 +197,26 @@ export const performanceService = {
    * @returns {Object} Statistics including total, onSale, upcoming, soldOut, and priceRange
    */
   getPerformanceStats(performances) {
-    const onSale = this.getOnSale(performances).length;
-    const upcoming = performances.filter(
-      (p) =>
-        p.ticketingInfo?.status === "upcoming" ||
-        p.status === "upcoming" ||
-        (!p.ticketingInfo?.status && !p.status)
-    ).length;
-    const soldOut = this.getSoldOut(performances).length;
-
-    // Get prices from ticketTypes or pricingSections
-    const validPrices = performances
-      .map((p) => {
-        let minPrice = null;
-
-        // Check ticketTypes
-        if (p.ticketTypes && Array.isArray(p.ticketTypes)) {
-          const prices = p.ticketTypes
-            .map(tt => tt.price || tt.basePrice)
-            .filter(price => price != null && price > 0);
-          if (prices.length > 0) {
-            minPrice = Math.min(...prices);
-          }
-        }
-
-        // Check pricingSections
-        if (!minPrice && p.pricingSections && Array.isArray(p.pricingSections)) {
-          const prices = p.pricingSections
-            .map(ps => ps.basePrice || ps.price)
-            .filter(price => price != null && price > 0);
-          if (prices.length > 0) {
-            const sectionMin = Math.min(...prices);
-            minPrice = minPrice ? Math.min(minPrice, sectionMin) : sectionMin;
-          }
-        }
-
-        // Fallback to direct price fields
-        if (!minPrice) {
-          minPrice = p.price || p.basePrice;
-        }
-
-        return minPrice || 0;
-      })
-      .filter((p) => p > 0);
+    let onSale = 0;
+    let upcoming = 0;
+    let soldOut = 0;
+    let minPrice = null;
+    let maxPrice = null;
+    performances.forEach(performance => {
+      if (hasPerformanceStatus(performance, "on_sale")) { onSale++; }
+      if (hasPerformanceStatus(performance, "sold_out")) { soldOut++; }
+      if (hasPerformanceStatus(performance, "upcoming") ||
+          (!performance.ticketingInfo?.status && !performance.status)) { upcoming++; }
+      const price = getStartingPrice(performance);
+      if (price > 0) {
+        minPrice = minPrice === null ? Number(price) : Math.min(minPrice, price);
+        maxPrice = maxPrice === null ? Number(price) : Math.max(maxPrice, price);
+      }
+    });
 
     let priceRange = { min: 0, max: 0, display: "Price TBA" };
 
-    if (validPrices.length > 0) {
-      const minPrice = Math.min(...validPrices);
-      const maxPrice = Math.max(...validPrices);
+    if (minPrice !== null) {
       priceRange = {
         min: minPrice,
         max: maxPrice,
