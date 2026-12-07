@@ -23,3 +23,28 @@ for (const method of ["generateLayoutSeatsHTML", "generateVirtualizedSeatsHTML"]
     expect(reads).toBeLessThanOrEqual(count * 2);
   });
 }
+
+for (const method of ["generateLayoutSeatsHTML", "generateVirtualizedSeatsHTML"]) {
+  test(`${method} reuses column geometry across rows including placeholders`, () => {
+    const readsFor = rows => {
+      let reads = 0;
+      const pattern = new Proxy([3, 5, 4], { get(target, key, receiver) {
+        if (/^\d+$/.test(String(key))) { reads++; }
+        return Reflect.get(target, key, receiver);
+      } });
+      const section = { name: "Main", rows, seatsPerRow: 12 };
+      const layout = { x: 40, y: 120, width: 400, height: rows * 32, seatSize: 18, spacingX: 28, rowSpacing: 32, aislePattern: pattern, verticalAisleWidths: [10, 20], horizontalAisles: [] };
+      const html = generator[method]({ sections: [section] }, [layout], {}, [], true, { top: 120, bottom: 120 });
+      document.body.innerHTML = `<svg>${html}</svg>`;
+      const seats = document.querySelectorAll("g.seat, rect.seat-placeholder");
+      expect(seats).toHaveLength(rows * 12);
+      const expectedX = [40, 68, 96, 134, 162, 190, 218, 246, 294, 322, 350, 378];
+      for (let i = 0; i < seats.length; i++) {
+        const rect = seats[i].matches("rect") ? seats[i] : seats[i].querySelector("rect");
+        expect(Number(rect.getAttribute("x"))).toBe(expectedX[i % 12]);
+      }
+      return reads;
+    };
+    expect(readsFor(64)).toBe(readsFor(1));
+  });
+}

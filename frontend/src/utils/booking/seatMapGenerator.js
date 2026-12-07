@@ -192,6 +192,22 @@ export const seatMapGenerator = {
     );
   },
 
+  createSeatPositionResolver(layout) {
+    const positions = new Map();
+    return (columnNumber) => {
+      if (!positions.has(columnNumber)) {
+        positions.set(columnNumber, this.calculateSeatPosition(
+          columnNumber,
+          layout.aislePattern,
+          layout.spacingX,
+          layout.verticalAisleWidths,
+          layout.x
+        ));
+      }
+      return positions.get(columnNumber);
+    };
+  },
+
   generateVerticalAislesHTML(layout, sectionIndex) {
     const { aislePattern, verticalAisleWidths, spacingX } = layout;
     let verticalAislesHTML = "";
@@ -224,7 +240,8 @@ export const seatMapGenerator = {
 
     layoutConfig.sections.forEach((section, sectionIndex) => {
       const layout = sectionLayouts[sectionIndex];
-      const { seatSize, spacingX, rowSpacing, verticalAisleWidths } = layout;
+      const { seatSize, rowSpacing } = layout;
+      const seatPosition = this.createSeatPositionResolver(layout);
 
       const zoneX = layout.x - 20;
       const zoneY = layout.y - 30;
@@ -240,7 +257,6 @@ export const seatMapGenerator = {
         }</text>
       `;
 
-      const aislePattern = layout.aislePattern;
       const verticalAislesHTML = this.generateVerticalAislesHTML(layout, sectionIndex);
       let horizontalAislesHTML = "";
       layout.horizontalAisles.forEach((aisle, hIndex) => {
@@ -290,13 +306,7 @@ export const seatMapGenerator = {
           );
           const isSelected =
             selectedSeats.includes(fullId) || selectedSeats.includes(seatId);
-          const seatX = this.calculateSeatPosition(
-            columnNumber,
-            aislePattern,
-            spacingX,
-            verticalAisleWidths,
-            layout.x
-          );
+          const seatX = seatPosition(columnNumber);
           const seatColor = isSelected
             ? SeatStatusColors.selected.rgb
             : isBooked
@@ -342,7 +352,8 @@ export const seatMapGenerator = {
     const bufferRows = 2;
     layoutConfig.sections.forEach((section, sectionIndex) => {
       const layout = sectionLayouts[sectionIndex];
-      const { seatSize, spacingX, rowSpacing, verticalAisleWidths } = layout;
+      const { seatSize, rowSpacing } = layout;
+      const seatPosition = this.createSeatPositionResolver(layout);
 
       const zoneX = layout.x - 20;
       const zoneY = layout.y - 30;
@@ -358,7 +369,6 @@ export const seatMapGenerator = {
         }</text>
       `;
 
-      const aislePattern = layout.aislePattern;
       const verticalAislesHTML = this.generateVerticalAislesHTML(layout, sectionIndex);
       let horizontalAislesHTML = "";
       layout.horizontalAisles.forEach((aisle, hIndex) => {
@@ -393,7 +403,8 @@ export const seatMapGenerator = {
             section,
             rowIndex,
             layout,
-            sectionIndex
+            sectionIndex,
+            seatPosition
           );
           continue;
         }
@@ -432,13 +443,7 @@ export const seatMapGenerator = {
             const isSelected =
               selectedSeats.includes(fullId) || selectedSeats.includes(seatId);
 
-            const seatX = this.calculateSeatPosition(
-              columnNumber,
-              aislePattern,
-              spacingX,
-              verticalAisleWidths,
-              layout.x
-            );
+            const seatX = seatPosition(columnNumber);
 
             const seatColor = isSelected
               ? SeatStatusColors.selected.rgb
@@ -488,7 +493,7 @@ export const seatMapGenerator = {
     );
   },
 
-  generatePlaceholderRow(section, rowIndex, layout, sectionIndex) {
+  generatePlaceholderRow(section, rowIndex, layout, sectionIndex, seatPosition = this.createSeatPositionResolver(layout)) {
     const rowLabel = this.computeRowLabel(section, rowIndex);
     const rowY = layout.y + rowIndex * layout.rowSpacing;
     const placeholderColor = SeatStatusColors.placeholder.rgb;
@@ -511,13 +516,7 @@ export const seatMapGenerator = {
       }
 
       const seatNumber = seatIndex + 1;
-      const seatX = this.calculateSeatPosition(
-        seatNumber,
-        layout.aislePattern,
-        layout.spacingX,
-        layout.verticalAisleWidths,
-        layout.x
-      );
+      const seatX = seatPosition(seatNumber);
 
       html += `
         <rect class="seat-placeholder" x="${seatX}" y="${rowY}" 
