@@ -8,6 +8,7 @@ class ConstantsService {
         this.constants = null;
         this.loading = false;
         this.error = null;
+        this._request = null;
     }
 
     /**
@@ -19,35 +20,36 @@ class ConstantsService {
             return this.constants;
         }
 
-        if (this.loading) {
-            // Wait for the ongoing request to complete
-            return new Promise((resolve, reject) => {
-                const checkInterval = setInterval(() => {
-                    if (!this.loading) {
-                        clearInterval(checkInterval);
-                        if (this.constants) {
-                            resolve(this.constants);
-                        } else {
-                            reject(this.error || new Error("Failed to load constants"));
-                        }
-                    }
-                }, 100);
-            });
+        if (this._request) {
+            return this._request.promise;
         }
 
+        const request = {};
+        this._request = request;
         this.loading = true;
         this.error = null;
+        request.promise = this._fetchConstants(request);
+        return request.promise;
+    }
 
+    async _fetchConstants(request) {
         try {
             const response = await apiClient.get("/constants");
-            this.constants = response.data;
-            return this.constants;
+            if (this._request === request) {
+                this.constants = response.data;
+            }
+            return response.data;
         } catch (error) {
-            this.error = error;
-            console.error("Failed to fetch constants:", error);
+            if (this._request === request) {
+                this.error = error;
+                console.error("Failed to fetch constants:", error);
+            }
             throw error;
         } finally {
-            this.loading = false;
+            if (this._request === request) {
+                this.loading = false;
+                this._request = null;
+            }
         }
     }
 
@@ -65,6 +67,8 @@ class ConstantsService {
      * Clear cached constants (useful for testing or forcing refresh)
      */
     clearCache() {
+        this._request = null;
+        this.loading = false;
         this.constants = null;
         this.error = null;
     }
