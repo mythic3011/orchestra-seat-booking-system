@@ -1,12 +1,9 @@
 
-import dayjs from "dayjs";
 
 import { PerformanceCard } from "@components/PerformanceCard.js";
 import { PerformanceFilter } from "@components/PerformanceFilter.js";
 import { performanceService } from "@services/performanceService.js";
-import { createDebounceSearch } from "@utils/data/filters.js";
 import { renderEmptyState } from "@utils/data/table.js";
-import { performanceUtils } from "@utils/performanceUtils.js";
 
 export default {
   title: "Performances | WOM",
@@ -72,12 +69,20 @@ export default {
   },
 
   async afterRender() {
+    this.cleanup();
+    const target = document.getElementById("performancesList");
+    if (!target) { return; }
+    const state = {};
+    this._loadState = state;
+    const isCurrent = () => this._loadState === state && target.isConnected &&
+      document.getElementById("performancesList") === target;
     try {
       const [performances, venuesResponse] = await Promise.all([
         performanceService.getAll(),
         fetch("/api/venues").then((r) => r.json()),
       ]);
 
+      if (!isCurrent()) { return; }
       this.performances = performances;
       this.venues = venuesResponse.data?.venues || [];
 
@@ -94,8 +99,10 @@ export default {
 
       this.performanceFilter.render();
 
-      this.performanceFilter.onFilterChange((filters) => {
-        const filtered = this.performanceFilter.applyFilters(this.performances);
+      const filter = this.performanceFilter;
+      filter.onFilterChange(() => {
+        if (!isCurrent() || this.performanceFilter !== filter) { return; }
+        const filtered = filter.applyFilters(this.performances);
         this.displayPerformances(filtered);
       });
 
@@ -104,6 +111,7 @@ export default {
       this.setupEventListeners();
       $("#totalCount").text(this.performances.length);
     } catch (error) {
+      if (!isCurrent()) { return; }
       console.error("Error loading performances:", error);
       renderEmptyState(
         "#performancesList",
@@ -125,7 +133,7 @@ export default {
       {
         icon: "fa-ticket-alt",
         label: "On Sale",
-        value: stats.onSale || this.performances.length,
+        value: stats.onSale ?? this.performances.length,
         color: "bg-green-500",
         textColor: "text-green-700",
         bgColor: "bg-green-50",
@@ -215,7 +223,10 @@ export default {
   },
 
   setupEventListeners() {
-    $(".view-btn").on("click", (e) => {
+    this._viewButtons?.off(".performancesPage");
+    this._viewButtons = $(".view-btn");
+    this._viewButtons.on("click.performancesPage", (e) => {
+      if (!this.performanceFilter) { return; }
       const $clicked = $(e.currentTarget);
       this.viewMode = $clicked.data("view");
 
@@ -239,6 +250,9 @@ export default {
   },
 
   cleanup() {
+    this._loadState = null;
+    this._viewButtons?.off(".performancesPage");
+    this._viewButtons = null;
     if (this.performanceFilter) {
       this.performanceFilter.destroy();
       this.performanceFilter = null;
