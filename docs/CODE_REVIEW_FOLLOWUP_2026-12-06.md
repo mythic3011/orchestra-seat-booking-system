@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 316 tests passed across 40 suites; production build passed.
+- Latest isolated staged-source frontend: 326 tests passed across 41 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -481,3 +481,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - Transition bookkeeping takes O(1) work/state per invocation and retains one current transition; outstanding render/setup promises retain their own state until completion. Superseded work is ignored at router-owned boundaries rather than cancelled. Individual page modules must still guard their own async side effects and release resources in cleanup; this change cannot prevent arbitrary DOM writes inside a page's unresolved `afterRender`. Live browser/server navigation acceptance remains unverified. Broader startup/session monitoring and legacy lazy-loading/index concerns remain under review; complete semantic coverage is not established.
 
 - Refreshed AST inventory parses 508/508 files with 6,087 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Public performance-list request and callback ownership
+
+- Router guards cannot prevent page-owned `afterRender` writes. The public performance list now owns a distinct initialization state and captures the exact list element before fetching performances/venues. Cleanup invalidates that state; late success/failure and replacement elements reusing the list ID cannot initialize a filter, overwrite data or render a stale error. Repeated initialization destroys the previous filter before starting its replacement.
+- Filter callbacks capture their filter instance and verify both initialization and filter ownership. View-button setup replaces only its namespaced handlers, and cleanup detaches them from the retained original buttons without removing unrelated listeners. Unused imports are removed. The on-sale statistic now preserves zero instead of substituting the entire catalogue size.
+- Eight initial tests reproduce seven failures against the prior source, with normal initialization as a control. Two added checks cover current request errors and an absent target causing no request. All ten pass. The isolated frontend passes 326 tests in 41 suites and its production build; scoped lint has zero errors and three console warnings, including test assertions. Existing font/import build warnings remain. Backend source is unchanged and was not rerun.
+- Ownership checks add O(1) work per completion/callback and one current state/handler collection. Rendering/filtering costs remain those of their existing owners, and in-flight HTTP requests are ignored when stale rather than cancelled. Tests use a controlled filter to qualify the page boundary; they do not prove disposal of the real filter's internal listeners/timers. Direct-source leads in `PerformanceFilter` include global element/listener ownership and attribute escaping, which require their own regressions. Home-page featured loading also remains under lifecycle review. Live browser/server acceptance and full semantic review remain open.
+
+- Refreshed AST inventory parses 509/509 files with 6,113 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

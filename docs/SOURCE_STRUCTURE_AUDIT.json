@@ -1,5 +1,5 @@
 {
-  "head": "c96c219db52cd2fb4901a7e12aa78d570a2a76b5",
+  "head": "6301517617b012dab3469ba9b6e8dfbde6466393",
   "sourceState": "working tree",
   "files": [
     {
@@ -2612,10 +2612,10 @@
     },
     {
       "path": "frontend/src/pages/PerformancesPage.js",
-      "sha256": "045dfeccd9f0ef7e6878affa930eacbc9b64b5e1363ea39d4a0d7e14b7ecfb0d",
-      "lines": 248,
-      "functionCount": 14,
-      "maxBranchScore": 4,
+      "sha256": "0967b35c044f3d80b95a5228efe35ce29bdb8c42273075ddcd32c8f4151d5a10",
+      "lines": 262,
+      "functionCount": 15,
+      "maxBranchScore": 6,
       "maxLoopDepth": 0
     },
     {
@@ -3392,6 +3392,14 @@
       "lines": 98,
       "functionCount": 21,
       "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/performancesLifecycle.test.js",
+      "sha256": "e84074b27ecf4ae216f6db75d803400fc39907d6c35e20b3af7aac561f2c08cf",
+      "lines": 88,
+      "functionCount": 25,
+      "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
     {
@@ -5115,7 +5123,7 @@
       {
         "path": "frontend/src/pages/PerformancesPage.js",
         "name": "<anonymous>",
-        "line": 209
+        "line": 217
       }
     ],
     [
