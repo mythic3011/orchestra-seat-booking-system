@@ -4,8 +4,8 @@ vi.mock("../core/auth.js", () => ({ checkSession, getCurrentUser, clearUser }));
 vi.mock("../ui/notification.js", () => ({ notify: { warning } }));
 import { SessionManager } from "../core/SessionManager.js";
 let manager;
-beforeEach(() => { vi.useFakeTimers(); vi.resetAllMocks(); getCurrentUser.mockReturnValue({ id: "user" }); manager = new SessionManager(); });
-afterEach(() => { manager.stopMonitoring(); vi.clearAllTimers(); vi.useRealTimers(); });
+beforeEach(() => { vi.useFakeTimers(); vi.resetAllMocks(); getCurrentUser.mockReturnValue({ id: "user" }); window.history.replaceState({}, "", "/performances"); manager = new SessionManager(); });
+afterEach(() => { manager.stopMonitoring(); vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); });
 test("concurrent validation callers share one session request", async () => {
   let resolve; checkSession.mockImplementation(() => new Promise(done => { resolve = done; }));
   const first = manager.validate(); const second = manager.validate();
@@ -46,4 +46,32 @@ test("a failed shared check releases its pending state for retry", async () => {
   expect(await manager.validate()).toBe(true);
   expect(checkSession).toHaveBeenCalledTimes(2);
   log.mockRestore();
+});
+
+test("stopping cancels delayed redirect work", () => {
+  manager.handleInvalidSession("expired"); expect(vi.getTimerCount()).toBe(1);
+  manager.stopMonitoring(); expect(vi.getTimerCount()).toBe(0);
+});
+test("repeated invalid results own one redirect delay and notice", () => {
+  manager.handleInvalidSession("expired"); manager.handleInvalidSession("expired");
+  expect(vi.getTimerCount()).toBe(1); expect(warning).toHaveBeenCalledTimes(1);
+});
+test("stopping invalidates a pending invalid response", async () => {
+  let resolve; checkSession.mockImplementation(() => new Promise(done => { resolve = done; }));
+  const pending = manager.validate(); manager.stopMonitoring(); resolve(null); await pending;
+  expect(clearUser).not.toHaveBeenCalled(); expect(warning).not.toHaveBeenCalled(); expect(vi.getTimerCount()).toBe(0);
+});
+test("stopping invalidates a pending rejection", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  let reject; checkSession.mockImplementation(() => new Promise((done, fail) => { reject = fail; }));
+  const pending = manager.validate(); manager.stopMonitoring(); reject(new Error("old")); await pending;
+  expect(clearUser).not.toHaveBeenCalled(); expect(log).not.toHaveBeenCalled();
+});
+test("stopped validation does not release a newer pending request", async () => {
+  const resolvers = []; checkSession.mockImplementation(() => new Promise(done => { resolvers.push(done); }));
+  const old = manager.validate(); manager.stopMonitoring(); const fresh = manager.validate();
+  expect(checkSession).toHaveBeenCalledTimes(2);
+  resolvers[0](null); await old;
+  expect(manager.validate()).toBe(fresh);
+  resolvers[1]({ id: "user" }); expect(await fresh).toBe(true);
 });

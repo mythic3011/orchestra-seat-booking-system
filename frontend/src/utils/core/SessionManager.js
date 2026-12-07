@@ -9,6 +9,8 @@ export class SessionManager {
   constructor() {
     this.intervalId = null;
     this.validation = null;
+    this.generation = {};
+    this.redirectTimer = null;
   }
 
   isAuthPage() {
@@ -31,6 +33,7 @@ export class SessionManager {
   }
 
   async validateSession() {
+    const generation = this.generation;
     const currentUser = getCurrentUser();
 
     if (!currentUser) {
@@ -39,6 +42,9 @@ export class SessionManager {
 
     try {
       const validUser = await checkSession();
+      if (this.generation !== generation) {
+        return false;
+      }
 
       if (!validUser) {
         this.handleInvalidSession("Your session has expired. Please login again.");
@@ -47,6 +53,9 @@ export class SessionManager {
 
       return true;
     } catch (error) {
+      if (this.generation !== generation) {
+        return false;
+      }
       console.error("Session validation error:", error);
       this.handleInvalidSession("Session validation failed. Please login again.");
       return false;
@@ -56,9 +65,10 @@ export class SessionManager {
   handleInvalidSession(message) {
     clearUser();
 
-    if (!this.isAuthPage()) {
+    if (!this.isAuthPage() && this.redirectTimer === null) {
       notify.warning(message);
-      setTimeout(() => {
+      this.redirectTimer = setTimeout(() => {
+        this.redirectTimer = null;
         window.location.href = ROUTES.AUTH.LOGIN;
       }, 1500);
     }
@@ -75,6 +85,12 @@ export class SessionManager {
   }
 
   stopMonitoring() {
+    this.generation = {};
+    this.validation = null;
+    if (this.redirectTimer !== null) {
+      clearTimeout(this.redirectTimer);
+      this.redirectTimer = null;
+    }
     if (this.intervalId) {
       clearInterval(this.intervalId);
       this.intervalId = null;
