@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import $ from "jquery";
 import Swal from "sweetalert2";
 import { Avatar } from "@components/common/Avatar.js";
 import { FormComponents } from "@components/FormComponents.js";
@@ -13,6 +14,49 @@ import { phoneUtils } from "@utils/forms/phoneFormat.js";
 import { notify } from "@utils/ui/notification.js";
 import { escapeHtml } from "@utils/utils.js";
 import { scrollbarUtils } from "@utils/ui/scrollbar.js";
+
+const profileModals = new WeakMap();
+let modalSequence = 0;
+
+function mountProfileModal(owner, kind, html) {
+  const states = profileModals.get(owner) || new Map();
+  profileModals.set(owner, states);
+  const root = $(html).appendTo("body");
+  const scrollbar = scrollbarUtils.initModal(root.find(".overflow-y-auto")[0]);
+  const keyEvent = `keydown.profileModal${++modalSequence}`;
+  const state = { root, closing: false, saving: false };
+  state.isCurrent = () => states.get(kind) === state && !state.closing && root[0].isConnected;
+  state.close = () => {
+    if (state.closing) {return;}
+    state.closing = true;
+    $(document).off(keyEvent);
+    root.fadeOut(200, () => {
+      scrollbarUtils.destroy(scrollbar);
+      root.remove();
+      if (states.get(kind) === state) {states.delete(kind);}
+    });
+  };
+  states.set(kind, state);
+  $(document).on(keyEvent, (event) => {
+    if (event.key === "Escape") {state.close();}
+  });
+  return state;
+}
+
+async function submitProfileModal(state, button, validate, save) {
+  if (!state.isCurrent() || state.saving) {return;}
+  state.saving = true;
+  button.prop("disabled", true);
+  try {
+    const values = await validate();
+    if (!values || !state.isCurrent()) {return;}
+    await save(values);
+    if (state.isCurrent()) {state.close();}
+  } finally {
+    state.saving = false;
+    if (state.isCurrent()) {button.prop("disabled", false);}
+  }
+}
 
 export const userProfileMethods = {
   async viewUser(userId) {
@@ -172,9 +216,10 @@ export const userProfileMethods = {
       </div>
     `;
 
-    $("body").append(modalHTML);
+    const state = mountProfileModal(this, "edit", modalHTML);
+    const $modal = state.root;
 
-    $("#cancelEditUser, #editUserModal, #closeEditUserModal").on(
+    $modal.find("#cancelEditUser, #closeEditUserModal").add($modal).on(
       "click",
       (e) => {
         if (
@@ -183,24 +228,21 @@ export const userProfileMethods = {
           e.target.id === "closeEditUserModal" ||
           $(e.target).closest("#closeEditUserModal").length
         ) {
-          this.closeEditUserModal();
+          state.close();
         }
       }
     );
 
-    $(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
+    $modal.find(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
       e.stopPropagation();
     });
 
-    $("#saveEditUser").on("click", async () => {
-      const formValues = await this.validateEditUserForm();
-      if (formValues) {
-        await this.saveUserChanges(user.userId, user, formValues);
-        this.closeEditUserModal();
-      }
-    });
+    const saveButton = $modal.find("#saveEditUser");
+    saveButton.on("click", () => submitProfileModal(
+      state, saveButton, () => this.validateEditUserForm(), (values) => this.saveUserChanges(user.userId, user, values)
+    ));
 
-    $("#editPhone").on("input", function () {
+    $modal.find("#editPhone").on("input", function () {
       const value = $(this).val();
       const cleaned = phoneUtils.cleanPhone(value);
       const formatted = phoneUtils.formatHKPhone(cleaned);
@@ -212,30 +254,20 @@ export const userProfileMethods = {
       previewSize: "20",
     });
 
-    $("#removeUserImage").on("click", () => {
-      $("#editUserImageInput").val("");
-      $("#editUserImagePreview").html(`
+    $modal.find("#removeUserImage").on("click", () => {
+      $modal.find("#editUserImageInput").val("");
+      $modal.find("#editUserImagePreview").html(`
         <div class="h-20 w-20 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300">
           <i class="fas fa-user text-3xl text-gray-400"></i>
         </div>
       `);
-      $("#removeUserImage").remove();
+      $modal.find("#removeUserImage").remove();
     });
 
-    $(document).on("keydown.editUserModal", (e) => {
-      if (e.key === "Escape") {
-        this.closeEditUserModal();
-      }
-    });
-
-    scrollbarUtils.initModal($("#editUserModal .overflow-y-auto")[0]);
   },
 
   closeEditUserModal() {
-    $(document).off("keydown.editUserModal");
-    $("#editUserModal").fadeOut(200, function () {
-      $(this).remove();
-    });
+    profileModals.get(this)?.get("edit")?.close();
   },
 
   generateEditUserTitle(user) {
@@ -711,32 +743,30 @@ export const userProfileMethods = {
       </div>
     `;
 
-    $("body").append(modalHTML);
+    const state = mountProfileModal(this, "add", modalHTML);
+    const $modal = state.root;
 
-    $("#cancelAddUser, #addUserModal, #closeAddUserModal").on("click", (e) => {
+    $modal.find("#cancelAddUser, #closeAddUserModal").add($modal).on("click", (e) => {
       if (
         e.target.id === "cancelAddUser" ||
         e.target.id === "addUserModal" ||
         e.target.id === "closeAddUserModal" ||
         $(e.target).closest("#closeAddUserModal").length
       ) {
-        this.closeAddUserModal();
+        state.close();
       }
     });
 
-    $(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
+    $modal.find(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
       e.stopPropagation();
     });
 
-    $("#saveAddUser").on("click", async () => {
-      const formValues = await this.validateAddUserForm();
-      if (formValues) {
-        await this.createNewUser(formValues);
-        this.closeAddUserModal();
-      }
-    });
+    const saveButton = $modal.find("#saveAddUser");
+    saveButton.on("click", () => submitProfileModal(
+      state, saveButton, () => this.validateAddUserForm(), (values) => this.createNewUser(values)
+    ));
 
-    $("#newPhone").on("input", function () {
+    $modal.find("#newPhone").on("input", function () {
       const value = $(this).val();
       const cleaned = phoneUtils.cleanPhone(value);
       const formatted = phoneUtils.formatHKPhone(cleaned);
@@ -748,19 +778,9 @@ export const userProfileMethods = {
       previewSize: "20",
     });
 
-    $(document).on("keydown.addUserModal", (e) => {
-      if (e.key === "Escape") {
-        this.closeAddUserModal();
-      }
-    });
-
-    scrollbarUtils.initModal($("#addUserModal .overflow-y-auto")[0]);
   },
 
   closeAddUserModal() {
-    $(document).off("keydown.addUserModal");
-    $("#addUserModal").fadeOut(200, function () {
-      $(this).remove();
-    });
+    profileModals.get(this)?.get("add")?.close();
   },
 };
