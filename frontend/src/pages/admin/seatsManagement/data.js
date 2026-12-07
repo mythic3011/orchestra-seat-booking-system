@@ -29,19 +29,19 @@ export const seatDataMethods = {
 
     if (performanceId && String(performanceId) !== String(currentPerformanceId)) {
       $performanceSelect.val(performanceId);
-      await this.fetchDataWithLoading(
+      if (!await this.fetchDataWithLoading(
         () => this.handlePerformanceChange(
           { target: { value: performanceId } },
           { skipURLUpdate: true }
         ),
         "Loading performance..."
-      );
+      )) {return;}
     }
 
     if (showtimeId && this.selectedPerformance) {
       const showtimeIndex = this.selectedPerformance.showtimes?.findIndex(
-        (st) => String(st.id || st.showtimeId) === String(showtimeId)
-      );
+        (st) => String(st.id ?? st.showtimeId) === String(showtimeId)
+      ) ?? -1;
 
       if (showtimeIndex !== -1) {
         const $showtimeSelect = $("#showtimeSelect");
@@ -61,7 +61,6 @@ export const seatDataMethods = {
   async fetchDataWithLoading(fetchFn, loadingMessage = "Loading...") {
     this.releaseMainMap();
     const $container = $("#seatMapContainer");
-    const originalContent = $container.html();
 
     $container.html(`
       <div class="flex flex-col items-center justify-center min-h-[400px]">
@@ -71,7 +70,7 @@ export const seatDataMethods = {
     `);
 
     try {
-      await fetchFn();
+      return await fetchFn();
     } catch (error) {
       console.error("Error fetching data:", error);
       $container.html(`
@@ -87,6 +86,7 @@ export const seatDataMethods = {
       $("#retryFetchBtn").on("click", () => {
         this.fetchDataWithLoading(fetchFn, loadingMessage);
       });
+      return false;
     }
   },
 
@@ -100,15 +100,15 @@ export const seatDataMethods = {
 
       if (optionExists) {
         $performanceSelect.val(performanceId);
-        await this.handlePerformanceChange(
+        if (!await this.handlePerformanceChange(
           { target: { value: performanceId } },
           { skipURLUpdate: true }
-        );
+        )) {return;}
 
         if (showtimeId && this.selectedPerformance) {
           const showtimeIndex = this.selectedPerformance.showtimes?.findIndex(
-            (st) => String(st.id || st.showtimeId) === String(showtimeId)
-          );
+            (st) => String(st.id ?? st.showtimeId) === String(showtimeId)
+          ) ?? -1;
 
           if (showtimeIndex !== -1) {
             const $showtimeSelect = $("#showtimeSelect");
@@ -132,15 +132,7 @@ export const seatDataMethods = {
   updateURLParams(performanceId, showtimeId) {
     if (!this.urlQueryManager) {return;}
 
-    const params = {};
-    if (performanceId) {
-      params.performanceId = performanceId;
-    }
-    if (showtimeId) {
-      params.showtimeId = showtimeId;
-    }
-
-    this.urlQueryManager.setParams(params, { silent: true });
+    this.urlQueryManager.setParams({ performanceId, showtimeId }, { silent: true });
   },
 
   clearURLParams() {
@@ -174,7 +166,7 @@ export const seatDataMethods = {
 
     keyboard.bind("ctrl+p, command+p", (e) => {
       e.preventDefault();
-      if (this.selectedShowtime) {
+      if (this.bookingsLoaded) {
         this.generateReport();
       }
     });
@@ -216,31 +208,44 @@ export const seatDataMethods = {
     $("#exportSeatsBtn").off("click").on("click", () => this.exportSeatMap());
   },
 
+  resetShowtimeSelection() {
+    this.bookingLoad = null;
+    this.selectedShowtime = null;
+    this.bookingsData = null;
+    this.seatStatusMap = null;
+    this.bookingsLoading = false;
+    this.bookingsLoaded = false;
+    this.releaseMainMap();
+    $("#statsContainer, #actionsContainer, #legendContainer").addClass("hidden");
+    $("#seatMapContainer").html(`
+      <div class="text-center text-gray-400">
+        <i class="fas fa-chair text-6xl mb-4"></i>
+        <p class="text-lg">Select a performance and showtime to view the seat map</p>
+      </div>
+    `);
+  },
+
   async handlePerformanceChange(e, options = {}) {
     const { skipURLUpdate = false } = options;
     const performanceId = parseInt(e.target.value);
 
+    const request = Symbol();
+    this.performanceLoad = request;
+    this.selectedPerformance = null;
+    this.resetShowtimeSelection();
+    $("#showtimeSelectContainer").addClass("hidden");
+
     if (!performanceId) {
-      this.releaseMainMap();
-      $("#showtimeSelectContainer").addClass("hidden");
-      $("#statsContainer").addClass("hidden");
-      $("#actionsContainer").addClass("hidden");
-      $("#seatMapContainer").html(`
-        <div class="text-center text-gray-400">
-          <i class="fas fa-chair text-6xl mb-4"></i>
-          <p class="text-lg">Select a performance and showtime to view the seat map</p>
-        </div>
-      `);
-      this.selectedPerformance = null;
       this.selectedShowtime = null;
       if (!skipURLUpdate) {
         this.clearURLParams();
       }
-      return;
+      return false;
     }
 
     try {
       const performance = await performanceService.getById(performanceId);
+      if (this.performanceLoad !== request) {return false;}
       this.selectedPerformance = performance;
 
       const $showtimeSelect = $("#showtimeSelect");
@@ -266,34 +271,33 @@ export const seatDataMethods = {
       if (!skipURLUpdate) {
         this.updateURLParams(performanceId, null);
       }
+      return true;
     } catch (error) {
+      if (this.performanceLoad !== request) {return false;}
       console.error("Error loading performance:", error);
       notify.error("Failed to load performance details");
+      return false;
     }
   },
 
   async handleShowtimeChange(e, options = {}) {
     const { skipURLUpdate = false } = options;
-    const showtimeIndex = parseInt(e.target.value);
+    const performance = this.selectedPerformance;
+    const showtime = performance?.showtimes?.[parseInt(e.target.value)];
 
-    if (isNaN(showtimeIndex)) {
-      this.releaseMainMap();
-      $("#statsContainer").addClass("hidden");
-      $("#actionsContainer").addClass("hidden");
-      $("#legendContainer").addClass("hidden");
-      this.selectedShowtime = null;
-      this.seatStatusMap = null;
-      this.bookingsData = null;
-      this.bookingsLoaded = false;
-      if (!skipURLUpdate && this.selectedPerformance) {
-        this.updateURLParams(this.selectedPerformance.id, null);
+    if (!showtime) {
+      this.resetShowtimeSelection();
+      if (!skipURLUpdate && performance) {
+        this.updateURLParams(performance.id, null);
       }
       return;
     }
 
-    this.selectedShowtime = this.selectedPerformance.showtimes[showtimeIndex];
+    this.selectedShowtime = showtime;
 
-    if (!await this.loadBookingDataForShowtime()) {return;}
+    const loading = this.loadBookingDataForShowtime();
+    const request = this.bookingLoad;
+    if (!await loading || this.bookingLoad !== request) {return;}
 
     this.renderSeatMap();
     this.updateStats();
@@ -302,23 +306,21 @@ export const seatDataMethods = {
     $("#legendContainer").removeClass("hidden");
 
     if (!skipURLUpdate) {
-      const showtimeId = this.selectedShowtime.id || this.selectedShowtime.showtimeId;
-      this.updateURLParams(this.selectedPerformance.id, showtimeId);
+      this.updateURLParams(performance.id, showtime.id ?? showtime.showtimeId);
     }
   },
 
   async loadBookingDataForShowtime() {
-    if (!this.selectedPerformance || !this.selectedShowtime) {
-      this.seatStatusMap = new Map();
-      this.bookingsData = [];
-      this.bookingsLoaded = false;
-      return false;
-    }
-
-    const performanceId = this.selectedPerformance.id;
-    const showtimeId = this.selectedShowtime.id ?? this.selectedShowtime.showtimeId;
+    const performance = this.selectedPerformance;
+    const showtime = this.selectedShowtime;
+    if (!performance || !showtime) {return false;}
+    const showtimeId = showtime.id ?? showtime.showtimeId;
+    const request = Symbol();
+    this.bookingLoad = request;
 
     this.releaseMainMap();
+    this.bookingsData = null;
+    this.seatStatusMap = null;
     this.bookingsLoading = true;
     this.bookingsLoaded = false;
     $("#statsContainer, #actionsContainer, #legendContainer").addClass("hidden");
@@ -332,17 +334,18 @@ export const seatDataMethods = {
 
     try {
       const bookings = await bookingService.fetchBookingsByShowtime(
-        performanceId,
+        performance.id,
         showtimeId
       );
+      if (this.bookingLoad !== request) {return false;}
 
       this.bookingsData = bookings;
-      const seatMap = this.selectedPerformance.seatMap;
-      this.seatStatusMap = buildSeatStatusMap(bookings, seatMap, showtimeId);
+      this.seatStatusMap = buildSeatStatusMap(bookings, performance.seatMap, showtimeId);
       this.bookingsLoaded = true;
       this.bookingsLoading = false;
       return true;
     } catch (error) {
+      if (this.bookingLoad !== request) {return false;}
       console.error("Error loading booking data:", error);
       this.bookingsData = [];
       this.seatStatusMap = new Map();

@@ -796,6 +796,10 @@ export const seatEditingMethods = {
   },
 
   cleanup() {
+    this.performanceLoad = null;
+    this.bookingLoad = null;
+    this.selectedPerformance = null;
+    this.selectedShowtime = null;
     seatEditors.get(this)?.dispose();
     $("#performanceSelect").off("change");
     $("#showtimeSelect").off("change");

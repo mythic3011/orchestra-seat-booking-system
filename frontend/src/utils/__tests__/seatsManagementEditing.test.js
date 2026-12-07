@@ -148,6 +148,9 @@ test("page cleanup disposes the editor and suppresses a late save completion", a
   let finish;
   update.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
   await edit();
+  const showtime = page.selectedShowtime;
+  page.performanceLoad = Symbol();
+  page.bookingLoad = Symbol();
   notify.success.mockClear();
   click("save-seats-btn");
   page.cleanup();
@@ -155,7 +158,11 @@ test("page cleanup disposes the editor and suppresses a late save completion", a
   await vi.advanceTimersByTimeAsync(0);
   expect(modal()).toBeNull();
   expect(tooltipDestroy).toHaveBeenCalledOnce();
-  expect(page.selectedShowtime.seatDetails.A1.status).toBe("available");
+  expect(showtime.seatDetails.A1.status).toBe("available");
+  expect(page.selectedShowtime).toBeNull();
+  expect(page.selectedPerformance).toBeNull();
+  expect(page.performanceLoad).toBeNull();
+  expect(page.bookingLoad).toBeNull();
   expect(page.updateStats).not.toHaveBeenCalled();
   expect(notify.success).not.toHaveBeenCalled();
 });
