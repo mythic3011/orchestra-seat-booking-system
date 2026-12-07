@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 365 tests passed across 45 suites; production build passed.
+- Latest isolated staged-source frontend: 371 tests passed across 46 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -528,3 +528,14 @@ verification. The observed counts above describe the run, not preset compliance.
 - The isolated frontend passes 365 tests in 45 suites and its production build. Scoped lint has zero errors and three console warnings, including test assertions. Existing font/import build warnings remain. Backend source is unchanged and was not rerun. In-flight requests are ignored rather than cancelled; live browser/server navigation and complete semantic review remain open.
 
 - Refreshed AST inventory parses 513/513 files with 6,177 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Performance-statistics price bounds and temporary allocations
+
+- Catalogue price bounds and each performance's ticket-type/pricing-section minimum used argument spreading into `Math.min`/`Math.max`. Large inputs raise `RangeError: Maximum call stack size exceeded`. Running numeric bounds now replace argument spreading and mapped/filtered intermediate arrays. One catalogue traversal also counts statuses through the same private predicate used by the public array-filter methods.
+- Existing semantics remain: positive ticket-type minima take precedence over pricing sections, then direct price fields; numeric strings remain supported; the displayed maximum is the largest performance starting price. Both status locations retain their existing OR behavior, including contradictory statuses contributing to both counts. Nonpositive prices retain the TBA display.
+- Six tests include three reproduced failures against the previous source (one million catalogue entries, ticket types, or pricing sections) and three controls for price precedence, statuses and empty/nonpositive input. An initial 200,000-entry fixture did not reproduce inside the test worker although plain Node rejected that argument count; the threshold depends on runtime stack limits. The larger fixture is a robustness regression, not a production load profile.
+- Aggregation takes O(N + T + S) work over catalogue entries and the ticket/section entries actually inspected, with scalar auxiliary storage. The caller's input arrays remain allocated; public `getOnSale`/`getSoldOut` methods still return arrays by contract. This removes intermediate storage and argument limits without claiming an asymptotic time improvement or measured browser speedup.
+- The isolated staged-source frontend passes 371 tests in 46 suites and its production build. Scoped lint has zero errors and six existing console warnings. Existing font/import build warnings remain. Backend source is unchanged and was not rerun. Live browser/server acceptance and complete semantic review remain open.
+
+- Refreshed AST inventory parses 514/514 files with 6,184 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

@@ -1,5 +1,5 @@
 {
-  "head": "dcffebd9785129c266d8d04ae3c90d2360842d59",
+  "head": "b188806e778e25cbe19ec3b80242a82b6ed240e5",
   "sourceState": "working tree",
   "files": [
     {
@@ -3212,10 +3212,10 @@
     },
     {
       "path": "frontend/src/services/performanceService.js",
-      "sha256": "060fea9f62bf78409a8435a42136098305d33e30a19f64058f3c53020d4b1e03",
-      "lines": 366,
+      "sha256": "7efad66fb752a01129e6c078cfec9351e304c8bab47ecc8d2367ce22a27f4401",
+      "lines": 362,
       "functionCount": 38,
-      "maxBranchScore": 12,
+      "maxBranchScore": 11,
       "maxLoopDepth": 0
     },
     {
@@ -3417,6 +3417,14 @@
       "functionCount": 21,
       "maxBranchScore": 2,
       "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/performanceStats.test.js",
+      "sha256": "a4334720e815ab834209e3f8fc791876c160da3cfa01087d6ee0e2879a8a8c20",
+      "lines": 42,
+      "functionCount": 7,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/utils/__tests__/performancesLifecycle.test.js",
