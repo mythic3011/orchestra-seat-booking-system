@@ -275,6 +275,98 @@ test("a batch confirmation cannot target a newly selected showtime", async () =>
   expect(notify.success).not.toHaveBeenCalled();
 });
 
+function configureAdvancedSelection() {
+  const seatMap = {
+    indexMap: {
+      "ordinary-a1": { rowLabel: "A", seatNumber: 1 },
+      "opaque-blocked": { rowLabel: "A", seatNumber: 3 },
+      "opaque-z": { rowLabel: "Z", seatNumber: 1 },
+      "opaque-aa": { rowLabel: "AA", seatNumber: 1 },
+      "opaque-ab": { rowLabel: "AB", seatNumber: 1 },
+      "opaque-ac": { rowLabel: "AC", seatNumber: 1 },
+    },
+    blockedSeats: { s1: ["opaque-blocked"] },
+  };
+  page.selectedPerformance.venue = { layout: { sections: [{ name: "Main" }] } };
+  page.selectedPerformance.seatMap = seatMap;
+  page.seatStatusMap = new Map([["opaque-blocked", { status: "blocked" }]]);
+  page.selectedShowtime.seatDetails["ordinary-a1"] = { status: "blocked" };
+  getById.mockResolvedValue({ seatMap });
+}
+
+function mockSelectionDialog(interact) {
+  fire.mockImplementationOnce(config => {
+    const popup = document.createElement("div");
+    popup.innerHTML = config.html;
+    document.body.append(popup);
+    config.didOpen(popup);
+    interact(popup);
+    const value = config.preConfirm?.();
+    popup.remove();
+    return Promise.resolve({ isConfirmed: true, value });
+  });
+}
+
+function mockScopedBatch(buttonId) {
+  fire.mockImplementationOnce(config => {
+    const popup = document.createElement("div");
+    popup.innerHTML = config.html;
+    document.body.append(popup);
+    expect(popup.querySelector("#block-row")).toBeNull();
+    expect(popup.querySelector("#block-column")).toBeNull();
+    config.didOpen(popup);
+    getPopup.mockReturnValue(popup);
+    popup.querySelector(buttonId).click();
+    return Promise.resolve({ isConfirmed: false });
+  });
+}
+
+test("advanced range, pattern and status selections carry canonical IDs into scoped batch actions", async () => {
+  configureAdvancedSelection();
+  mockSelectionDialog(popup => {
+    for (const [selector, label] of [["#rowRangeStart", "Z"], ["#rowRangeEnd", "AA"]]) {
+      const select = popup.querySelector(selector);
+      select.value = [...select.options].find(option => option.text === label).value;
+    }
+    popup.querySelector("#selectRowRange").click();
+    popup.querySelector("[data-pattern=alternating]").click();
+    popup.querySelector("[data-status=blocked]").click();
+    expect(popup.querySelector("#advSelectionCount").textContent).toBe("4");
+  });
+  mockScopedBatch("#block-all");
+  fire.mockResolvedValueOnce({ isConfirmed: true });
+
+  await page.advancedSelection();
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(updateInventory).toHaveBeenCalledExactlyOnceWith("p1", "s1", ["opaque-z", "opaque-aa", "opaque-ab"], "blocked");
+  expect(update).not.toHaveBeenCalled();
+});
+
+test("advanced status selection removes only canonical showtime blocks", async () => {
+  configureAdvancedSelection();
+  mockSelectionDialog(popup => popup.querySelector("[data-status=blocked]").click());
+  mockScopedBatch("#available-all");
+
+  await page.advancedSelection();
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(updateInventory).toHaveBeenCalledExactlyOnceWith("p1", "s1", ["opaque-blocked"], "available");
+});
+
+test("advanced selection expires when the showtime changes before confirmation", async () => {
+  configureAdvancedSelection();
+  mockSelectionDialog(popup => {
+    popup.querySelector("[data-status=available]").click();
+    page.selectedShowtime = page.selectedPerformance.showtimes[1];
+  });
+
+  await page.advancedSelection();
+
+  expect(fire).toHaveBeenCalledOnce();
+  expect(updateInventory).not.toHaveBeenCalled();
+});
+
 test("the save shortcut uses the editor's save action and reports no premature success", async () => {
   const bind = vi.spyOn(keyboard, "bind").mockImplementation(() => {});
   try {

@@ -12,6 +12,7 @@ import { reportingUtils } from "@utils/reports/reporting.js";
 import { keyboard } from "@utils/ui/keyboard.js";
 import { notify } from "@utils/ui/notification.js";
 import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
+import { escapeHtml } from "@utils/utils.js";
 
 const seatEditors = new WeakMap();
 const pendingBatches = new WeakSet();
@@ -321,7 +322,7 @@ export const seatEditingMethods = {
     seatEditors.get(this)?.save.click();
   },
 
-  async batchOperations() {
+  async batchOperations(selectedIds = null) {
     const performance = this.selectedPerformance;
     const showtime = this.selectedShowtime;
     const showtimeId = showtime?.id ?? showtime?.showtimeId ?? "";
@@ -334,11 +335,14 @@ export const seatEditingMethods = {
     const isCurrent = () => root?.isConnected && document.getElementById("seatMapContainer") === root &&
       this.selectedPerformance === performance && this.selectedShowtime === showtime;
     const apply = async (status, matches, popup) => {
-      if (!isCurrent() || pendingBatches.has(this) || seatEditors.get(this)?.saving) {return;}
+      if (!isCurrent() || performance.seatMap?.indexMap !== indexMap ||
+          pendingBatches.has(this) || seatEditors.get(this)?.saving) {return;}
       const statusMap = this.seatStatusMap;
       const blocked = new Set(performance.seatMap.blockedSeats?.[String(showtimeId)] || []);
       const ids = [];
-      for (const [id, seat] of Object.entries(indexMap)) {
+      for (const id of selectedIds ?? Object.keys(indexMap)) {
+        if (!Object.hasOwn(indexMap, id)) {continue;}
+        const seat = indexMap[id];
         const currentStatus = statusMap?.get(id)?.status;
         if (seat.unavailable || currentStatus === "booked" || currentStatus === "reserved" ||
             !matches(seat)) {continue;}
@@ -382,18 +386,21 @@ export const seatEditingMethods = {
         "<i class=\"fas fa-layer-group text-purple-600 mr-2\"></i>Batch Operations",
       html: `
         <div class="text-left p-4 space-y-4">
+          ${selectedIds ? `<p>${selectedIds.size} seats selected</p>` : ""}
           <button type="button" id="block-all" class="w-full px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600">
-            <i class="fas fa-ban mr-2"></i>Block All Seats
+            <i class="fas fa-ban mr-2"></i>${selectedIds ? "Block Selected Seats" : "Block All Seats"}
           </button>
           <button type="button" id="available-all" class="w-full px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600">
-            <i class="fas fa-check mr-2"></i>Make All Available
+            <i class="fas fa-check mr-2"></i>${selectedIds ? "Make Selected Seats Available" : "Make All Available"}
           </button>
+          ${selectedIds ? "" : `
           <button type="button" id="block-row" class="w-full px-4 py-2 bg-orange-500 text-white rounded hover:bg-orange-600">
             <i class="fas fa-minus mr-2"></i>Block Entire Row
           </button>
           <button type="button" id="block-column" class="w-full px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600">
             <i class="fas fa-grip-lines-vertical mr-2"></i>Block Entire Column
           </button>
+          `}
         </div>
       `,
       showCancelButton: true,
@@ -402,16 +409,17 @@ export const seatEditingMethods = {
       didOpen: (popup) => {
         popup.querySelector("#block-all").addEventListener("click", async () => {
           const confirm = await Swal.fire({
-            title: "Block All Seats?",
-            text: "This will block unbooked seats in this showtime",
+            title: selectedIds ? "Block Selected Seats?" : "Block All Seats?",
+            text: selectedIds ? "This will block eligible seats in your selection" : "This will block unbooked seats in this showtime",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonText: "Yes, block all",
+            confirmButtonText: selectedIds ? "Block selected seats" : "Yes, block all",
           });
           if (confirm.isConfirmed) {await apply("blocked", () => true, popup);}
         });
         popup.querySelector("#available-all").addEventListener("click", () =>
           apply("available", () => true, popup));
+        if (selectedIds) {return;}
         popup.querySelector("#block-row").addEventListener("click", async () => {
           const { value } = await Swal.fire({
             title: "Enter Row Letter",
@@ -482,44 +490,33 @@ export const seatEditingMethods = {
   async advancedSelection() {
     const showtime = this.selectedShowtime;
     const performance = this.selectedPerformance;
-    const seatMap = performance?.seatMap;
-    const venue = performance?.venue;
-    const venueLayout = venue?.layout;
-
-    let seatDetails = {};
-    let rowLetters = [];
-
-    if (venueLayout?.sections && venueLayout.sections.length > 0 && seatMap?.indexMap) {
-      const pricingSections = performance?.pricingSections || [];
-      const statusMap = this.seatStatusMap || new Map();
-      seatDetails = buildSeatDetails(seatMap, statusMap, pricingSections);
-
-      if (showtime.seatDetails) {
-        Object.entries(showtime.seatDetails).forEach(([seatId, detail]) => {
-          if (seatDetails[seatId]) {
-            seatDetails[seatId].status = detail.status || seatDetails[seatId].status;
-            if (detail.sectionIndex !== undefined) {
-              seatDetails[seatId].sectionIndex = detail.sectionIndex;
-            }
-          }
-        });
-      }
-
-      const uniqueRows = new Set();
-      Object.values(seatMap.indexMap).forEach((seat) => {
-        if (seat.rowLabel) {
-          uniqueRows.add(seat.rowLabel.toUpperCase());
-        }
-      });
-      rowLetters = Array.from(uniqueRows).sort();
-    } else {
-      const layout = showtime.seatLayout || { rows: 5, seatsPerRow: 8 };
-      seatDetails = showtime.seatDetails || {};
-      const rows = layout.rows || 8;
-      for (let i = 0; i < rows; i++) {
-        rowLetters.push(String.fromCharCode(65 + i));
-      }
+    const indexMap = performance?.seatMap?.indexMap;
+    if (!showtime || !indexMap) {
+      notify.warning("Select a showtime with a seat map");
+      return;
     }
+
+    const root = document.getElementById("seatMapContainer");
+    const seatsByRow = new Map();
+    const seatsByStatus = new Map();
+    const patternSeats = Object.create(null);
+    const selectedIds = new Set();
+    for (const [id, seat] of Object.entries(indexMap)) {
+      const row = typeof seat.rowLabel === "string" ? seat.rowLabel.toUpperCase() : "";
+      if (row) {
+        if (!seatsByRow.has(row)) {seatsByRow.set(row, { index: seatsByRow.size, ids: [] });}
+        const { index, ids } = seatsByRow.get(row);
+        ids.push(id);
+        patternSeats[id] = { rowIndex: index, seatNumber: seat.seatNumber };
+      }
+      const status = getSeatStatus(this.seatStatusMap, id)?.status ?? (seat.unavailable ? "blocked" : "available");
+      if (!seatsByStatus.has(status)) {seatsByStatus.set(status, []);}
+      seatsByStatus.get(status).push(id);
+    }
+    const rowEntries = [...seatsByRow];
+    const rowOptions = rowEntries.map(([row, { index }]) =>
+      `<option value="${index}">${escapeHtml(row)}</option>`
+    ).join("");
 
     const result = await Swal.fire({
       title:
@@ -538,35 +535,23 @@ export const seatEditingMethods = {
               <i class="fas fa-th-list mr-2"></i>Row Selection
             </h4>
             <div class="grid grid-cols-6 gap-2 mb-3">
-              ${rowLetters
-          .map(
-            (letter) => `
-                <button type="button" class="row-select-btn px-2 py-1 bg-gray-200 hover:bg-indigo-500 hover:text-white rounded text-sm transition-colors" data-row="${letter}">
-                  Row ${letter}
+              ${rowEntries.map(([row, { index }]) => `
+                <button type="button" class="row-select-btn px-2 py-1 bg-gray-200 hover:bg-indigo-500 hover:text-white rounded text-sm transition-colors" data-row-index="${index}">
+                  Row ${escapeHtml(row)}
                 </button>
-              `
-          )
-          .join("")}
+              `).join("")}
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs text-gray-700 mb-1">From Row</label>
                 <select id="rowRangeStart" class="w-full px-2 py-1 border border-gray-300 rounded text-sm">
-                  ${rowLetters
-          .map(
-            (letter) => `<option value="${letter}">${letter}</option>`
-          )
-          .join("")}
+                  ${rowOptions}
                 </select>
               </div>
               <div>
                 <label class="block text-xs text-gray-700 mb-1">To Row</label>
                 <select id="rowRangeEnd" class="w-full px-2 py-1 border border-gray-300 rounded text-sm">
-                  ${rowLetters
-          .map(
-            (letter) => `<option value="${letter}">${letter}</option>`
-          )
-          .join("")}
+                  ${rowOptions}
                 </select>
               </div>
             </div>
@@ -618,8 +603,8 @@ export const seatEditingMethods = {
               <button type="button" class="status-select-btn px-3 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded text-sm" data-status="reserved">
                 <i class="fas fa-lock mr-1"></i>Reserved
               </button>
-              <button type="button" class="status-select-btn px-3 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded text-sm" data-status="vip">
-                <i class="fas fa-star mr-1"></i>VIP
+              <button type="button" class="status-select-btn px-3 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded text-sm" data-status="booked">
+                <i class="fas fa-ticket-alt mr-1"></i>Booked
               </button>
             </div>
           </div>
@@ -635,73 +620,45 @@ export const seatEditingMethods = {
       width: "700px",
       showCancelButton: true,
       showConfirmButton: true,
-      confirmButtonText: "Apply Selection",
+      confirmButtonText: "Continue to Batch Operations",
       cancelButtonText: "Close",
-      didOpen: () => {
-        let selectedSeats = [];
-
-        const updateCount = () => {
-          $("#advSelectionCount").text(selectedSeats.length);
+      didOpen: (popup) => {
+        const count = popup.querySelector("#advSelectionCount");
+        const start = popup.querySelector("#rowRangeStart");
+        const end = popup.querySelector("#rowRangeEnd");
+        const confirm = popup.querySelector(".swal2-confirm");
+        if (confirm) {confirm.disabled = true;}
+        const select = (ids) => {
+          for (const id of ids) {selectedIds.add(id);}
+          count.textContent = selectedIds.size;
+          if (confirm && selectedIds.size) {confirm.disabled = false;}
         };
 
-        $(".row-select-btn").on("click", function () {
-          const row = $(this).data("row");
-          const rowSeats = seatUtils.selectRow(seatDetails, null, row);
-          selectedSeats = [...new Set([...selectedSeats, ...rowSeats])];
-          $(this).addClass("bg-indigo-500 text-white");
-          updateCount();
+        popup.addEventListener("click", (event) => {
+          const button = event.target.closest("button");
+          if (!button) {return;}
+          const { rowIndex, pattern, status } = button.dataset;
+          if (rowIndex !== undefined) {
+            select(rowEntries[Number(rowIndex)][1].ids);
+            button.classList.add("bg-indigo-500", "text-white");
+          } else if (button.id === "selectRowRange" && start.value !== "" && end.value !== "") {
+            const first = Math.min(Number(start.value), Number(end.value));
+            const last = Math.max(Number(start.value), Number(end.value));
+            for (const [, { ids }] of rowEntries.slice(first, last + 1)) {select(ids);}
+          } else if (pattern) {
+            select(seatUtils.selectPattern(patternSeats, null, pattern));
+          } else if (status) {
+            select(seatsByStatus.get(status) ?? []);
+          }
         });
-
-        $("#selectRowRange").on("click", function () {
-          const startRow = $("#rowRangeStart").val();
-          const endRow = $("#rowRangeEnd").val();
-          const rangeSeats = seatUtils.selectRowRange(
-            seatDetails,
-            null,
-            startRow,
-            endRow
-          );
-          selectedSeats = [...new Set([...selectedSeats, ...rangeSeats])];
-          updateCount();
-          notify.success(`Selected rows ${startRow} to ${endRow}`);
-        });
-
-        $(".pattern-btn").on("click", function () {
-          const pattern = $(this).data("pattern");
-          const patternSeats = seatUtils.selectPattern(
-            seatDetails,
-            null,
-            pattern
-          );
-          selectedSeats = [...new Set([...selectedSeats, ...patternSeats])];
-          updateCount();
-          notify.success(`Applied ${pattern} pattern`);
-        });
-
-        $(".status-select-btn").on("click", function () {
-          const status = $(this).data("status");
-          const statusSeats = seatUtils.selectByStatus(seatDetails, status);
-          selectedSeats = [...new Set([...selectedSeats, ...statusSeats])];
-          updateCount();
-          notify.success(`Selected all ${status} seats`);
-        });
-      },
-      preConfirm: () => {
-        const selectedSeats = [];
-
-        $(".row-select-btn.bg-indigo-500").each(function () {
-          const row = $(this).data("row");
-          selectedSeats.push(...seatUtils.selectRow(seatDetails, null, row));
-        });
-
-        return [...new Set(selectedSeats)];
       },
     });
 
-    if (result.isConfirmed && result.value && result.value.length > 0) {
-      notify.success(
-        `${result.value.length} seats selected. Use Batch Operations to modify them.`
-      );
+    if (result.isConfirmed && selectedIds.size && root?.isConnected &&
+        document.getElementById("seatMapContainer") === root &&
+        this.selectedPerformance === performance && this.selectedShowtime === showtime &&
+        performance.seatMap?.indexMap === indexMap) {
+      await this.batchOperations(selectedIds);
     }
   },
 
