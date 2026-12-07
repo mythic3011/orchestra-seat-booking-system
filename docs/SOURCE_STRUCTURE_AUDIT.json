@@ -1,5 +1,5 @@
 {
-  "head": "72a52ebe5f704be980c5af203da589ff75132682",
+  "head": "6b9e505e8d2c83e188d7d890120113ddc6aeecb8",
   "sourceState": "working tree",
   "files": [
     {
@@ -2676,8 +2676,8 @@
     },
     {
       "path": "frontend/src/pages/admin/UsersPage.modals.js",
-      "sha256": "2495126dd36e8e4cfe803b59f405302d424793a4bda27b76f90cbb15fe1260d7",
-      "lines": 231,
+      "sha256": "469b9204ee0bc027d0fbbc6fcb765ce6edbc1cbf7a32c9575d99dc2be80d9941",
+      "lines": 239,
       "functionCount": 14,
       "maxBranchScore": 6,
       "maxLoopDepth": 0
@@ -3631,6 +3631,14 @@
       "sha256": "ee3fa6c9e4241be1b7a6744ab836ab6a408d58a957386fafa88e35d88781fef9",
       "lines": 50,
       "functionCount": 14,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/userViewModal.test.js",
+      "sha256": "9c0c1fd73a1db85b774235be155f19693419dbbe344ef059d88b9e8ea9a6f38f",
+      "lines": 34,
+      "functionCount": 15,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },

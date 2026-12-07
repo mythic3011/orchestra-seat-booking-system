@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 517 tests passed across 63 suites; production build passed.
+- Latest isolated staged-source frontend: 522 tests passed across 64 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -742,3 +742,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - The isolated frontend passes 517 tests in 63 suites and its production build; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Wrapper traversal is O(N) calls for N matched targets, excluding library work; the change adds an instance lookup/update rather than a persistent registry. No runtime speed or heap improvement is claimed.
 - Direct caller review found user view/edit/add modals discard returned scrollbar instances and remove modal DOM during close. Explicit resource release on those paths remains unqualified; no leak is claimed from the WeakMap alone. App startup discards the bulk helper return (which currently is undefined), and broader modal/route teardown remains open. Backend tests and live browser/server E2E were not rerun.
 - Refreshed AST evidence parses 532/532 files with 6,500 functions, 80 duplicate-body groups and 40 complexity candidates; every recorded source hash matches. Pending source remains included; full semantic and initialization review remain open.
+
+
+## User view modal close ownership
+
+- Direct source review confirmed the view modal discarded its scrollbar instance, allowed repeated close animation/callback scheduling, bound content click suppression to unrelated page cards, and removed other document key handlers through a shared namespace. The view now retains its exact created root and scrollbar, scopes element handlers to that root, owns a unique document key event and guards close with a per-view flag. Animation completion destroys the scrollbar before removing the root and invoking the callback. jQuery is imported explicitly by the module.
+- Five DOM checks reproduce four failures against the prior source: scrollbar release, single close scheduling, unrelated content click propagation and independent key-handler retention. The content-click-leaves-modal-open control passes against both sources. All five pass after correction. Scrollbar and animation behavior are stubbed; these checks prove adapter cleanup/order and callback ownership, not real browser animation or library observer disposal.
+- The isolated frontend passes 522 tests in 64 suites and its production build; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun.
+- Each view owns one close transition, scrollbar handle and document handler. No heap or latency measurement is claimed. Edit/add user modal scrollbar cleanup, external DOM removal, route-level teardown, simultaneous fixed-ID modal policy, confirm/delete modal lifecycle and displayed user-data serialization remain open. No account-retirement policy or unrelated pending work is changed.
+- Refreshed AST evidence parses 533/533 files with 6,515 functions, 80 duplicate-body groups and 40 complexity candidates. Every source hash matches. Pending source remains included; full semantic review remains open.
