@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 522 tests passed across 64 suites; production build passed.
+- Latest isolated staged-source frontend: 529 tests passed across 64 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -751,3 +751,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - The isolated frontend passes 522 tests in 64 suites and its production build; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun.
 - Each view owns one close transition, scrollbar handle and document handler. No heap or latency measurement is claimed. Edit/add user modal scrollbar cleanup, external DOM removal, route-level teardown, simultaneous fixed-ID modal policy, confirm/delete modal lifecycle and displayed user-data serialization remain open. No account-retirement policy or unrelated pending work is changed.
 - Refreshed AST evidence parses 533/533 files with 6,515 functions, 80 duplicate-body groups and 40 complexity candidates. Every source hash matches. Pending source remains included; full semantic review remains open.
+
+
+## Shared close transition and confirmation callback ownership
+
+- Direct review of the remaining confirmation utility found repeated/conflicting clicks can queue multiple animations and invoke both confirmation and cancellation callbacks. It also uses global content click suppression and removes independent key handlers. A private shared close helper now owns one root, unique key handler and closing flag. The first close decision wins; its animation removes the root before dispatching one callback. The view modal uses the same helper with its existing scrollbar-release hook, keeping the close invariant in one source.
+- Seven additional DOM checks reproduce five failures against the prior source: duplicate confirmation, confirm-then-cancel, cancel-then-confirm, outside click propagation and independent key-handler retention. Content clicks leaving the dialog open and backdrop cancellation-after-removal are passing controls. All seven and the five existing view-modal checks pass. Animations and scrollbar behavior remain stubbed; real browser acceptance is not claimed.
+- Current first-party source search found no caller of `showConfirmModal` outside its definition. These are utility-contract corrections, not proof of a live deletion-flow defect. No delete/retirement API or account policy is changed. Callback promise handling and error behavior remain as before; callbacks are invoked after removal and are not awaited by this utility.
+- The isolated frontend passes 529 tests in 64 suites and its production build; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun. One close transition per modal bounds repeated-click animation/callback work; active modal count and route teardown remain caller responsibilities.
+- Refreshed AST evidence parses 533/533 files with 6,527 functions, 80 duplicate-body groups and 40 complexity candidates. Every source hash matches. Pending source remains included. Full semantic review, edit/add modal cleanup and broader initialization remain open.
