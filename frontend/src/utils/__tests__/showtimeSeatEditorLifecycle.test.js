@@ -1,16 +1,23 @@
 import $ from "jquery";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-const { fire, attach, legend } = vi.hoisted(() => ({ fire: vi.fn(), attach: vi.fn(), legend: vi.fn() }));
+const { fire, attach, legend, renderPreview } = vi.hoisted(() => ({
+  fire: vi.fn(), attach: vi.fn(), legend: vi.fn(), renderPreview: vi.fn(),
+}));
 vi.mock("sweetalert2", () => ({ default: { fire } }));
 vi.mock("@utils/booking/seatTooltip.js", () => ({ attachSeatTooltipListeners: attach }));
-vi.mock("@components/index.js", () => ({ SeatMap: { createLegend: legend }, SeatLayoutCustomizer: {} }));
+vi.mock("@components/index.js", () => ({
+  SeatMap: { createLegend: legend, createSeatPlanWithStats: renderPreview },
+  SeatLayoutCustomizer: {},
+}));
+import { storage } from "@services/index.js";
 import { showtimeEditorMethods } from "../../pages/admin/performances/showtimeEditor.js";
 
 let options; let popup; let resolveDialog; let rejectDialog; let disposers;
-const begin = () => {
+const begin = (showtime = { seatDetails: {} }) => {
+  document.body.insertAdjacentHTML("beforeend", "<div id=\"seatPlan_0\">original preview</div>");
   const page = {
     ...showtimeEditorMethods,
-    showtimes: [{ seatLayout: { rows: 1, seatsPerRow: 2 }, seatDetails: {} }],
+    showtimes: [{ seatLayout: { rows: 1, seatsPerRow: 2 }, ...showtime }],
     generateInteractiveSeatMap: vi.fn(() => "<svg><g class=\"interactive-seat\" data-seat-id=\"A1\"><rect /></g></svg>"),
     renderSeatPlanSVG: vi.fn(() => "saved preview"),
   };
@@ -113,10 +120,69 @@ test("applying current seat changes preserves their values and clears selection"
   $(popup).find("#seat-companion").val("a2");
   $(popup).find("#seat-notes").val("Near aisle");
   $(popup).find("#apply-changes-btn").trigger("click");
-  expect(page.showtimes[0].seatDetails.A1).toEqual({ status: "blocked", category: "wheelchair", companion: "A2", notes: "Near aisle" });
+  const expected = { status: "blocked", category: "wheelchair", companion: "A2", notes: "Near aisle" };
+  expect(page.showtimes[0].seatDetails).toEqual({});
+  expect(page.generateInteractiveSeatMap.mock.calls.at(-1)[2].A1).toEqual(expected);
   expect(page.generateInteractiveSeatMap.mock.calls.at(-1)[3]).toEqual([]);
   expect(popup.querySelector("#seat-type").value).toBe("");
   resolveDialog({ isConfirmed: true, value: options.preConfirm() }); await pending;
+  expect(page.showtimes[0].seatDetails.A1).toEqual(expected);
+  expect(document.getElementById("seatPlan_0").textContent).toBe("saved preview");
+});
+
+test("cancelling discards edits to an existing seat record", async () => {
+  const details = { A1: { status: "available", notes: "original" } };
+  const { page, pending } = begin({ seatDetails: details });
+  $(popup).find("rect").trigger("click");
+  $(popup).find("#seat-notes").val("draft");
+  $(popup).find("#apply-changes-btn").trigger("click");
+  resolveDialog({ isConfirmed: false }); await pending;
+  expect(page.showtimes[0].seatDetails).toBe(details);
+  expect(details.A1.notes).toBe("original");
+  expect(page.renderSeatPlanSVG).not.toHaveBeenCalled();
+});
+
+test("cancelling leaves an uninitialized seat map absent", async () => {
+  const { page, pending } = begin({});
+  resolveDialog({ isConfirmed: false }); await pending;
+  expect(page.showtimes[0]).not.toHaveProperty("seatDetails");
+});
+
+test.each(["showtime", "performance", "seat details", "preview"])("saving after replacement of %s preserves current state", async change => {
+  const { page, pending } = begin();
+  $(popup).find("rect").trigger("click");
+  $(popup).find("#seat-notes").val("draft");
+  $(popup).find("#apply-changes-btn").trigger("click");
+  const value = options.preConfirm();
+  if (change === "showtime") { page.showtimes[0] = { seatDetails: {} }; }
+  if (change === "performance") { page.currentPerformance = { id: "new" }; }
+  if (change === "seat details") { page.showtimes[0].seatDetails = {}; }
+  if (change === "preview") {
+    const previous = document.getElementById("seatPlan_0");
+    previous.replaceWith(previous.cloneNode(true));
+  }
+  resolveDialog({ isConfirmed: true, value }); await pending;
+  expect(page.showtimes[0].seatDetails).toEqual({});
+  expect(document.getElementById("seatPlan_0").textContent).toBe("original preview");
+  expect(page.renderSeatPlanSVG).not.toHaveBeenCalled();
+});
+
+test("the preview shows booked seats without writing booking fields into seat configuration", () => {
+  const persisted = { A1: { status: "available", notes: "Near aisle" } };
+  const getItem = vi.spyOn(storage, "getItem").mockReturnValue([
+    { id: "booking-1", showtimeId: "show-1", seats: ["A1", "A2"], customerInfo: { name: "Guest" } },
+  ]);
+  try {
+    const page = { ...showtimeEditorMethods, getSeatLayout: () => ({ rows: 1, seatsPerRow: 2 }) };
+    page.renderSeatPlanSVG({ id: "show-1", seatDetails: persisted }, 0);
+    expect(renderPreview.mock.calls.at(-1)[2]).toEqual({
+      A1: { status: "reserved", bookingId: "booking-1", customerName: "Guest", notes: "Near aisle" },
+      A2: { status: "reserved", bookingId: "booking-1", customerName: "Guest" },
+    });
+    expect(persisted).toEqual({ A1: { status: "available", notes: "Near aisle" } });
+  } finally {
+    getItem.mockRestore();
+  }
 });
 
 test("detached popup actions cannot initialize another map", async () => {

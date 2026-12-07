@@ -576,15 +576,22 @@ export const showtimeEditorMethods = {
   },
 
   async editSeats(showtimeIndex) {
-    const showtime = this.showtimes[showtimeIndex];
+    const showtimes = this.showtimes;
+    const showtime = showtimes[showtimeIndex];
+    if (!showtime) {return;}
+    const performance = this.currentPerformance;
+    const listState = this._loadState;
+    const sourceDetails = showtime.seatDetails;
+    const sourceLayout = showtime.seatLayout;
+    const previewId = `seatPlan_${showtimeIndex}`;
+    const preview = document.getElementById(previewId);
     const layout = showtime.seatLayout || DEFAULT_SEAT_LAYOUT;
-
-    if (!showtime.seatDetails) {
-      showtime.seatDetails = this.initializeSeatDetails(
-        layout.rows,
-        layout.seatsPerRow
-      );
-    }
+    const draft = sourceDetails ? { ...sourceDetails } :
+      this.initializeSeatDetails(layout.rows, layout.seatsPerRow);
+    const hasCurrentShowtime = () => this.currentPerformance === performance &&
+      this._loadState === listState && this.showtimes === showtimes &&
+      showtimes[showtimeIndex] === showtime && showtime.seatDetails === sourceDetails &&
+      showtime.seatLayout === sourceLayout && document.getElementById(previewId) === preview;
 
     const sections = showtime.pricing?.sections || [];
     let selectedSeats = [];
@@ -714,7 +721,7 @@ export const showtimeEditorMethods = {
           const mapHTML = this.generateInteractiveSeatMap(
             layout.rows,
             layout.seatsPerRow,
-            showtime.seatDetails,
+            draft,
             selectedSeats
           );
           $(map).html(mapHTML);
@@ -783,35 +790,33 @@ export const showtimeEditorMethods = {
           }
 
           selectedSeats.forEach((seatId) => {
-            if (!showtime.seatDetails[seatId]) {
-              showtime.seatDetails[seatId] = {};
-            }
+            const detail = { ...draft[seatId] };
 
             if (seatType) {
               const $selectedOption = $typeSelectEl.find("option:selected");
               const sectionIndex = $selectedOption.data("section-index");
 
               if (sectionIndex !== "" && sectionIndex !== undefined) {
-                showtime.seatDetails[seatId].status = "assigned";
-                showtime.seatDetails[seatId].sectionIndex =
-                  parseInt(sectionIndex);
-                delete showtime.seatDetails[seatId].section;
+                detail.status = "assigned";
+                detail.sectionIndex = parseInt(sectionIndex);
+                delete detail.section;
               } else {
-                showtime.seatDetails[seatId].status = seatType;
-                delete showtime.seatDetails[seatId].sectionIndex;
-                delete showtime.seatDetails[seatId].section;
+                detail.status = seatType;
+                delete detail.sectionIndex;
+                delete detail.section;
               }
             }
 
             if (category) {
-              showtime.seatDetails[seatId].category = category;
+              detail.category = category;
             }
             if (companion) {
-              showtime.seatDetails[seatId].companion = companion.toUpperCase();
+              detail.companion = companion.toUpperCase();
             }
             if (notes) {
-              showtime.seatDetails[seatId].notes = notes;
+              detail.notes = notes;
             }
+            draft[seatId] = detail;
           });
 
           notify.success(`Applied changes to ${selectedSeats.length} seat(s)`);
@@ -825,16 +830,14 @@ export const showtimeEditorMethods = {
         });
       },
       willClose: cleanup,
-      preConfirm: () => {
-        return { seatDetails: showtime.seatDetails };
-      },
+      preConfirm: () => ({ seatDetails: draft }),
     }).finally(cleanup);
 
-    if (result.isConfirmed) {
-      this.showtimes[showtimeIndex].seatDetails = result.value.seatDetails;
-      $(`#seatPlan_${showtimeIndex}`).html(
-        this.renderSeatPlanSVG(this.showtimes[showtimeIndex], showtimeIndex)
-      );
+    if (result.isConfirmed && hasCurrentShowtime()) {
+      if (preview) {
+        $(preview).html(this.renderSeatPlanSVG({ ...showtime, seatDetails: draft }, showtimeIndex));
+      }
+      showtime.seatDetails = draft;
       notify.success("Seat configuration saved successfully!");
     }
   },
@@ -883,13 +886,12 @@ export const showtimeEditorMethods = {
               ? seat
               : seat.fullId || seat.seatId || seat;
           if (seatId) {
-            if (!seatDetails[seatId]) {
-              seatDetails[seatId] = {};
-            }
-            seatDetails[seatId].status = "reserved";
-            seatDetails[seatId].bookingId = booking.id;
-            seatDetails[seatId].customerName =
-              booking.customerInfo?.name || booking.userName;
+            seatDetails[seatId] = {
+              ...seatDetails[seatId],
+              status: "reserved",
+              bookingId: booking.id,
+              customerName: booking.customerInfo?.name || booking.userName,
+            };
           }
         });
       }
