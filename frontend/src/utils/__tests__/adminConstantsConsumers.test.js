@@ -20,9 +20,10 @@ beforeEach(async () => {
   constants = (await import("../../store/constants.js")).constants;
   admin = { ...(await import("../../pages/admin/PerformancesPage.js")).default, performanceFilter: null, displayPerformances: vi.fn() };
   settings = { ...(await import("../../pages/admin/SettingsPage.js")).default, ticketTypes: [], renderTicketTypeCard: vi.fn(() => "") };
+  document.body.innerHTML = await settings.render();
   vi.spyOn(console, "error").mockImplementation(() => {}); vi.spyOn(console, "log").mockImplementation(() => {});
 });
-afterEach(() => { admin.cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ""; window.history.replaceState({}, "", "/"); });
+afterEach(() => { admin.cleanup(); settings.cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ""; window.history.replaceState({}, "", "/"); });
 test("admin initialization waits for constants before installing the editor and filter", async () => {
   const pending = deferred(); constantsRequest.mockReturnValue(pending.promise); document.body.innerHTML = await admin.render();
   const loading = admin.afterRender(); await flush(); expect(admin.displayPerformances).not.toHaveBeenCalled(); expect(constantsRequest).toHaveBeenCalledTimes(1);
@@ -43,20 +44,20 @@ test("cleanup while constants load prevents late editor initialization", async (
   expect(admin.displayPerformances).not.toHaveBeenCalled(); expect(admin.performanceFilter).toBeNull();
 });
 test("settings classification uses loaded server IDs instead of its old local list", async () => {
-  document.body.innerHTML = "<div id=ticketTypesList></div>"; await settings.loadTicketTypes();
+  await settings.afterRender();
   expect(settings.renderTicketTypeCard.mock.calls.map(([type, , system]) => [type.id, system])).toEqual([["server-system", true], ["vip", false]]);
   expect(constantsRequest).toHaveBeenCalledTimes(1);
 });
 test("settings does not render types against an unfinished constants request", async () => {
-  const pending = deferred(); constantsRequest.mockReturnValue(pending.promise); const loading = settings.loadTicketTypes(); await flush();
+  const pending = deferred(); constantsRequest.mockReturnValue(pending.promise); const loading = settings.afterRender(); await flush();
   expect(settings.renderTicketTypeCard).not.toHaveBeenCalled(); pending.resolve({ systemTicketTypeIds: ["server-system"] }); await loading;
   expect(settings.renderTicketTypeCard).toHaveBeenCalledTimes(2);
 });
 test("settings constants failure uses its load-error path without classifying types", async () => {
-  constantsRequest.mockRejectedValue(new Error("constants unavailable")); await settings.loadTicketTypes();
+  constantsRequest.mockRejectedValue(new Error("constants unavailable")); await settings.afterRender();
   expect(settings.renderTicketTypeCard).not.toHaveBeenCalled(); expect(report).toHaveBeenCalledTimes(1);
 });
 test("loaded server system type uses the existing cannot-delete dialog", async () => {
-  await settings.loadTicketTypes(); await settings.deleteTicketType("server-system");
+  await settings.afterRender(); await settings.deleteTicketType("server-system");
   expect(dialog).toHaveBeenCalledWith(expect.objectContaining({ title: "Cannot Delete Default Type" }));
 });
