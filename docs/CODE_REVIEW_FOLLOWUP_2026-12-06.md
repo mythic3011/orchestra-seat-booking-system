@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 272 tests passed across 36 suites; production build passed.
+- Latest isolated staged-source frontend: 282 tests passed across 37 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -435,3 +435,14 @@ verification. The observed counts above describe the run, not preset compliance.
 - Caller tracing finds the definition, factory and component-index export, but no active production consumer. This qualifies exported-component behavior, not a measured active-user improvement or live browser/server acceptance. All-code semantic review remains incomplete.
 
 - Refreshed AST inventory parses 503/503 files with 5,985 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Performance utility queue transitions
+
+- `createBatcher` retained its deadline after a size-triggered delivery. That timer could prematurely flush a later batch. It now clears the owned timer and detaches delivered items before invoking the consumer. Reentrant additions enter a fresh batch; consumer exceptions still propagate without implicitly replaying delivered items. `batchUpdates` similarly detaches its debounced items before invoking its consumer, preserving reentrant additions and avoiding accidental replay after exceptions.
+- `lazyLoad` previously started initialization once per concurrent caller. It now retains one in-flight promise and the successful result, resets only after failure, and propagates the original failure to all callers sharing that attempt. Later calls can retry; synchronous failures and falsy successful values remain supported.
+- Ten tests cover seven reproduced regressions and three controls for the first-item batch deadline, ordinary debounce behavior, and synchronous lazy failure/retry. All ten pass after correction. The isolated frontend passes 282 tests in 37 suites and its production build. A final test-only `const` correction passes its focused isolated rerun; scoped lint has zero errors and two existing console warnings. Build font/import warnings remain. Backend source is unchanged and was not rerun.
+- Each size-batcher owns at most one pending timer; delivery swaps its array in O(1), removing the previous O(N) array copy for N delivered references. Debounced delivery still copies/removes N entries in O(N). Lazy initialization is bounded to one active loader attempt per returned wrapper. Neither batching helper adds a queue-size/retention policy; sustained debounce input can continue accumulating items. No runtime speedup or memory benchmark is claimed.
+- Caller tracing found no active production consumers of these exports. Other direct-source leads in this file remain unqualified: cross-function memoization cache collisions/retention, virtual-scroller update geometry/listener ownership, and worker object-URL ownership. The legacy utility index also references names not exported by this module; broader index compatibility requires a separate ownership review. This slice does not establish all-code semantic completion or browser/server acceptance.
+
+- Refreshed AST inventory parses 504/504 files with 6,008 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

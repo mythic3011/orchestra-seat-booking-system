@@ -1,5 +1,5 @@
 {
-  "head": "4982e1ed7aa253aba67a0f47d8e08bb39af8d251",
+  "head": "f64b513534d6e5fd90672f17096cdfe2611ca4d9",
   "sourceState": "working tree",
   "files": [
     {
@@ -3363,6 +3363,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/performanceQueues.test.js",
+      "sha256": "ce02986d7b73f5598c3a66f185a3dfd39c013cba89546c1139776d8db7b32ab3",
+      "lines": 98,
+      "functionCount": 21,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/seatDetailsPricing.test.js",
       "sha256": "09dce9f44cb8ef92ccffc221bfb436ce994a85915884fa25ee27bbdd4a16382f",
       "lines": 52,
@@ -3772,9 +3780,9 @@
     },
     {
       "path": "frontend/src/utils/performance.js",
-      "sha256": "e64d49ca4077fe2bb90135cb82b336e457c6ad7a3baeae8dd69c3e380ab9c7c1",
-      "lines": 263,
-      "functionCount": 44,
+      "sha256": "f51b9bbb5cb77942f9ec635ee802aa085a1648767a8985b57baf775236af051f",
+      "lines": 267,
+      "functionCount": 46,
       "maxBranchScore": 4,
       "maxLoopDepth": 1
     },
