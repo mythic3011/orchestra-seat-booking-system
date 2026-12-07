@@ -1,5 +1,5 @@
 {
-  "head": "a74a5eada58d46e2afc2c3e8d314f08191c3d1a7",
+  "head": "f656995c83bf92e9b2a8501743fe23c0d0c82fe7",
   "sourceState": "working tree",
   "files": [
     {
@@ -3052,10 +3052,10 @@
     },
     {
       "path": "frontend/src/pages/user/booking/interaction.js",
-      "sha256": "6b8fda9e7cab35c0214bf83c7926bc8f7f0ed1d583f661866e2f8e736e4befe5",
-      "lines": 577,
-      "functionCount": 39,
-      "maxBranchScore": 20,
+      "sha256": "72d83888efb358f923105a3c8655e1a63a8dde0918d468f9fc320d955830af52",
+      "lines": 392,
+      "functionCount": 36,
+      "maxBranchScore": 8,
       "maxLoopDepth": 1
     },
     {
@@ -3081,6 +3081,14 @@
       "functionCount": 22,
       "maxBranchScore": 11,
       "maxLoopDepth": 2
+    },
+    {
+      "path": "frontend/src/pages/user/booking/submission.js",
+      "sha256": "d8a9aff509b3f94fd89bd10196f6434b19cb0af60645a48cb869ee19517e9f27",
+      "lines": 160,
+      "functionCount": 5,
+      "maxBranchScore": 25,
+      "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/pages/user/booking/zoom.js",
@@ -3409,6 +3417,14 @@
       "functionCount": 5,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/bookingSubmissionLifecycle.test.js",
+      "sha256": "972da1bd49f67d2373068465e651fb07de01d9ca4e3363e945a291949b122ad9",
+      "lines": 185,
+      "functionCount": 35,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/utils/__tests__/calculationStatistics.test.js",
@@ -5102,7 +5118,7 @@
       {
         "path": "frontend/src/pages/user/booking/interaction.js",
         "name": "computeRowLabel",
-        "line": 285
+        "line": 277
       },
       {
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
@@ -5433,6 +5449,16 @@
       "bodyHash": "0997d368c3260bfb0d6ab8530959761e38bd5d4f6ff68a4eb6c67087ea4dc5f3"
     },
     {
+      "path": "frontend/src/pages/user/booking/submission.js",
+      "name": "submitBooking",
+      "line": 35,
+      "lines": 125,
+      "branches": 25,
+      "nodes": 441,
+      "maxLoopDepth": 0,
+      "bodyHash": "0abe9a6866cd7f48deb85f9d401d322a62caf1ac27a14a3999b765f56b5b6994"
+    },
+    {
       "path": "frontend/src/pages/admin/performanceDetails/renderChrome.js",
       "name": "<anonymous>",
       "line": 524,
@@ -5611,16 +5637,6 @@
       "nodes": 235,
       "maxLoopDepth": 1,
       "bodyHash": "1d2113c081bca436ba98065d912543175a073fd24e26dd7181b42abc4265b857"
-    },
-    {
-      "path": "frontend/src/pages/user/booking/interaction.js",
-      "name": "confirmBooking",
-      "line": 391,
-      "lines": 180,
-      "branches": 20,
-      "nodes": 475,
-      "maxLoopDepth": 0,
-      "bodyHash": "9924226b7228736f3fa7f66e5d3ce68487f121734efebddb1ba135e1d1bd6bba"
     },
     {
       "path": "frontend/src/pages/admin/bookings/table.js",
