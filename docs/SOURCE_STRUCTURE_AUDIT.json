@@ -1,5 +1,5 @@
 {
-  "head": "dc0319b219594473a4b4fc07b67fe2c3c75d7a13",
+  "head": "ae51bc9e8810b6f6026b20dd008d8b011474e5a9",
   "sourceState": "working tree",
   "files": [
     {
@@ -2860,9 +2860,9 @@
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
-      "sha256": "a34482e5dd7048d6f6ca990aad8cd628f506e34216ad4f3d7910790a0c983d28",
-      "lines": 781,
-      "functionCount": 45,
+      "sha256": "e05efe002048334a39fb244e9e2429bce62fd4f9dfa961748ac0b32f306852e6",
+      "lines": 808,
+      "functionCount": 49,
       "maxBranchScore": 26,
       "maxLoopDepth": 1
     },
@@ -3668,9 +3668,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatsManagementEditing.test.js",
-      "sha256": "51c4d8f77fd0fedc9fa66c1b57290d96f0b43f34cb54425f8837c689115f6007",
-      "lines": 417,
-      "functionCount": 55,
+      "sha256": "f44f6802cf02bf6354505a03bf9c93970d9e73af76159a34df64a25eead13dc6",
+      "lines": 478,
+      "functionCount": 58,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
@@ -5457,7 +5457,7 @@
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
       "name": "apply",
-      "line": 337,
+      "line": 364,
       "lines": 47,
       "branches": 26,
       "nodes": 309,

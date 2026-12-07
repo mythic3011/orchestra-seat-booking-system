@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 710 tests passed across 79 suites. The production build passed.
+- Latest isolated staged-source frontend: 712 tests passed across 79 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -971,3 +971,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - Both new regressions fail against the previous source. One verifies the real modal writes the original index and the legend assigns the matching color. The other checks legacy title lookup across a missing pricing row. These changes concern display configuration and seat-detail lookup. The individual seat editor's authoritative availability write still needs review.
 - All 710 frontend tests pass across 79 suites and the build passes. All 336 tracked frontend files match the staged export. Scoped lint reports zero errors and nine warnings. Chromium exercised the installed editor and legend for a skipped-row catalog and verified one save carrying section index 2, with the legacy seat fields preserved. The browser intercepted API traffic. Live persistence and backend quote calculation were outside this check.
 - The AST scan parses all 551 files, with 6,847 functions, 75 duplicate-body groups and 43 complexity candidates. All recorded source hashes match the scanned working tree.
+
+## Individual seat editor selection rendering
+
+- A click rebuilt the complete SVG, recreated pan and zoom, and rebound seat tooltips. It could also select a booked seat that the bulk action was intended to exclude. The editor now updates the marker in place. Individual and bulk selection use the same normalized booked and reserved status checks, and clearing the highlight restores the original SVG styling.
+- The editor indexes O(S) visible seat elements during a redraw. An individual toggle does expected O(1) selection and marker work. Select All visits O(S) visible seats and Clear visits O(K) selected seats. The editor still redraws after Apply because the draft seat configuration has changed. Selection-only actions retain the existing SVG, pan and zoom, and tooltip handlers.
+- Two regressions fail against the old source. A Chromium smoke test used the real editor with intercepted API responses to confirm stable SVG identity through click, Select All and Clear, exclusion of a booked seat, and redraw after Apply. The 712 frontend tests pass across 79 suites and the production build passes. Scoped lint reports zero errors and two existing warnings. Live persistence and the backend suite were outside this change's verification.
+- The AST audit parses all 551 files with 6,854 functions, 75 duplicate-body groups and 43 complexity candidates. The individual-seat availability write still uses the configuration path and is open.
