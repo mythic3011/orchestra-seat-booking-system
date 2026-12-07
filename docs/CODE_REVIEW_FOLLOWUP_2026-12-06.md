@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 398 tests passed across 49 suites; production build passed.
+- Latest isolated staged-source frontend: 410 tests passed across 50 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -573,3 +573,14 @@ verification. The observed counts above describe the run, not preset compliance.
 - A fresh GitHub query returns no open PRs. Git registers only the main checkout, and no `orchestra-pr-*` filesystem paths remain. This verifies queue/worktree cleanup state without qualifying unrelated pending source.
 
 - Refreshed AST inventory parses 517/517 files with 6,246 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Administrative post-mutation refresh owner
+
+- Five mutation paths (legacy form submit, wizard create/update, duplicate and delete) independently reloaded the catalogue and displayed every entry. They did not update the filter's fuzzy-search index, so subsequent searches could show stale records. Each path now captures its originating list state before asynchronous work and calls one page-owned refresh method after mutation. That owner updates filter data/index and displays results through the current filter selection, retaining the full catalogue separately.
+- Initial loading and refresh share one exact-element/state predicate. Refresh captures filter identity plus its own request token: responses/errors from a departed page, replaced table/filter or superseded refresh cannot update the current list. A mutation finishing after a new initialization cannot initiate a refresh for that newer visit. Current refresh failures propagate to each caller's existing error handler. Mutation requests and success notifications retain their existing semantics; this does not cancel committed writes or qualify modal lifecycle.
+- Nine initial checks using real page/mutation/filter methods reproduce eight failures against the previous source, with current refresh error handling as a control. Three added checks cover stale refresh errors, replacement table identity and a filter choice changed while loading. All twelve pass. Network responses, notification/modal boundaries and actual table rendering are controlled; this is not a live server mutation acceptance test.
+- The isolated frontend passes 410 tests in 50 suites and its production build. Initial scoped lint exposed six existing quote-style errors in the touched details module; these were corrected, then scoped lint, all twelve refresh tests and the production build passed again. Scoped lint retains 58 warnings, predominantly existing unused imports/constants and console statements. Existing font/import build warnings remain. Backend source is unchanged and was not rerun.
+- The shared refresh removes five repeated fetch/extract/display blocks. Each accepted response now rebuilds the existing search index and runs current filtering; these costs depend on catalogue/text size and the existing Fuse configuration. Identity/request checks use constant additional state, but stale HTTP work still runs to completion. Modal/template asynchronous ownership, deletion warning/data-retention semantics, parent import cleanup and complete semantic review remain open.
+
+- Refreshed AST inventory parses 518/518 files with 6,286 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

@@ -1,5 +1,5 @@
 {
-  "head": "8c596dd26b4baf644b9003b21f1f12aa4277431b",
+  "head": "54d0fcc79bdb1f7db9880b0961401361c20984fc",
   "sourceState": "working tree",
   "files": [
     {
@@ -2644,9 +2644,9 @@
     },
     {
       "path": "frontend/src/pages/admin/PerformancesPage.js",
-      "sha256": "48e337f41a5c12ab8c06a5dc2a57f49b833678ece9ce1e89adb821b0a6a0a912",
-      "lines": 197,
-      "functionCount": 5,
+      "sha256": "4b642a018ca97d0cb449379aa69e78ba76093c6e199efd422c090e72241ce94b",
+      "lines": 221,
+      "functionCount": 8,
       "maxBranchScore": 7,
       "maxLoopDepth": 0
     },
@@ -2804,8 +2804,8 @@
     },
     {
       "path": "frontend/src/pages/admin/performances/details.js",
-      "sha256": "fa0a2babdef4e96d0437f4060f3f4e9245e4538a0f7bb50835adcd3ff999d0a5",
-      "lines": 447,
+      "sha256": "d3a6bec1fa738f09571eb74893d72f71424705929aedcda477fba7425650b93a",
+      "lines": 445,
       "functionCount": 29,
       "maxBranchScore": 8,
       "maxLoopDepth": 0
@@ -2844,8 +2844,8 @@
     },
     {
       "path": "frontend/src/pages/admin/performances/wizard.js",
-      "sha256": "24c322cfd65102716e03455fcecd85a950a6f8343f61302f0475f9166343064d",
-      "lines": 256,
+      "sha256": "334dee2cbcf8a882406cd4ccda19df9727b36ea845e12836c605c6abeb2839bd",
+      "lines": 253,
       "functionCount": 13,
       "maxBranchScore": 13,
       "maxLoopDepth": 0
@@ -3321,6 +3321,14 @@
       "functionCount": 30,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/adminPerformanceRefresh.test.js",
+      "sha256": "a9b17808e004ed25afc662ee57e9f3f6ed782cc2a93ab8e130dc8f5dbff1d0c2",
+      "lines": 88,
+      "functionCount": 37,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/utils/__tests__/adminShowtimeSelection.test.js",
@@ -5199,7 +5207,7 @@
       {
         "path": "frontend/src/pages/admin/PerformancesPage.js",
         "name": "<anonymous>",
-        "line": 167
+        "line": 165
       }
     ],
     [
