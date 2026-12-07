@@ -1,5 +1,5 @@
 {
-  "head": "81a1f233d575878febfb078befa905d1d524c2ee",
+  "head": "6415b8cc65287e0d037894174d999c6b90de2307",
   "sourceState": "working tree",
   "files": [
     {
@@ -3044,11 +3044,11 @@
     },
     {
       "path": "frontend/src/pages/user/booking/interaction.js",
-      "sha256": "1c7736f53ffd9c29a653e2b11ef8805afc231270ec301966a250b017c54a497b",
-      "lines": 608,
-      "functionCount": 37,
+      "sha256": "404cf8a43571b92b309416c884255190b517e7b4c39ab5bd1ca7b09e283a68f7",
+      "lines": 640,
+      "functionCount": 40,
       "maxBranchScore": 20,
-      "maxLoopDepth": 0
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/pages/user/booking/pricing.js",
@@ -3359,6 +3359,14 @@
       "sha256": "867683d7ba389aec817d8e5b40a1a40e878d84a4b7660012c7cfcba0f7a087e9",
       "lines": 66,
       "functionCount": 6,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/bookingInteractionLifecycle.test.js",
+      "sha256": "2ffd16915cc05cb3ba4fafe0d0b8792b205defa311e7c7639189aeb1385c90d8",
+      "lines": 136,
+      "functionCount": 18,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
@@ -5062,7 +5070,7 @@
       {
         "path": "frontend/src/pages/user/booking/interaction.js",
         "name": "computeRowLabel",
-        "line": 243
+        "line": 275
       },
       {
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
@@ -5575,7 +5583,7 @@
     {
       "path": "frontend/src/pages/user/booking/interaction.js",
       "name": "confirmBooking",
-      "line": 349,
+      "line": 381,
       "lines": 180,
       "branches": 20,
       "nodes": 475,
