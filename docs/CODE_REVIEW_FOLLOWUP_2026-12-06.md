@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 422 tests passed across 51 suites; production build passed.
+- Latest isolated staged-source frontend: 433 tests passed across 53 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -607,3 +607,19 @@ verification. The observed counts above describe the run, not preset compliance.
 - Direct source inspection finds synchronous consumers of the constants store in the showtime editor and venue templates, but no application startup initialization call in `main.js` or the inspected first-party call sites. This fix qualifies the load/reload API, not that missing startup integration or its failure policy. Those consumer paths and full semantic review remain open.
 
 - Refreshed AST inventory parses 519/519 files with 6,310 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Constants endpoint contract and administrative consumers
+
+- Direct route/client inspection exposed a contract mismatch missed by the preceding concurrency fixtures: `/api/constants` returns a raw constants object, and `apiClient.get` returns parsed JSON unchanged, but the service read `response.data`. A new raw-response regression reproduces `undefined` against that service. The service now caches/returns the raw response; previous concurrency fixtures are aligned with the real endpoint and rerun. A local HTTP check mounting the real Express constants router confirms status 200, 16 raw fields, five system IDs, and no `data` envelope. This corrects the previous fixture limitation; it is not acceptance of the full deployed app.
+- Administrative performance initialization now includes constants loading in its existing parallel catalogue/venue request phase. It installs the editor/filter only after the current initialization has constants, and existing state/element checks prevent late initialization after cleanup. Settings ticket loading also awaits constants before rendering, and its mismatched local system-ID list is removed in favor of the store's server-provided proxy. Existing load-error paths report constants failures instead of classifying/rendering fetched types with uninitialized IDs. Cached subsequent reads reuse the store.
+- Seven consumer checks use the actual store/service and showtime renderer, with controlled API/modal boundaries. They cover readiness, current failure, cleanup, server-ID classification, pending settings loads, error handling and the existing cannot-delete dialog. All seven fail against the previous consumer source after correcting an initial settings response fixture to include the standard success envelope. The service's raw-object regression separately reproduces its old mismatch. Older page-boundary tests now explicitly stub the newly required initialization contract; they remain isolated lifecycle tests.
+
+## Nonempty pricing-section rendering
+
+- Executing the real editor from the constants consumer test found another defect: `renderPricingSections` appends HTML with `forEach` and then calls `.join` on its undefined return value. Remove that invalid join while retaining the existing accumulation and order. This correction is a separate code commit.
+- Two direct render checks reproduce crashes for one and multiple pricing sections; the empty-section prompt is a passing control. All three now pass and verify ticket controls, names and showtime/section identities. These checks do not qualify all dynamic attribute escaping in that large renderer; section-name and other attribute boundaries remain review leads.
+- The final isolated staged-source frontend passes 433 tests in 53 suites and its production build. Scoped lint has zero errors and 13 existing warnings, including console assertions. Existing font/import build warnings remain. Backend source is unchanged; the prior 234-test backend suite was not rerun, while the bounded real-router HTTP contract check above passed.
+- Constants loading adds a cached dependency to the two administrative consumers. Performance loading keeps it parallel with catalogue/venue reads; settings waits before ticket-type classification. Pricing rendering retains O(S x T) output work for S sections and T ticket types. No browser startup-latency or production performance claim is made. Venue-template consumption, settings listener/request lifecycle, complete renderer escaping, modal ownership and full semantic review remain open.
+
+- Refreshed AST inventory parses 521/521 files with 6,353 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

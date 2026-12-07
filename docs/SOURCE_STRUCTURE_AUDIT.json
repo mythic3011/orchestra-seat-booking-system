@@ -1,5 +1,5 @@
 {
-  "head": "f3b446d862e25cfc116faaa27c5c5468758dbcfe",
+  "head": "161f2c191493d4ef2bc16a284574d068e830ee19",
   "sourceState": "working tree",
   "files": [
     {
@@ -2644,8 +2644,8 @@
     },
     {
       "path": "frontend/src/pages/admin/PerformancesPage.js",
-      "sha256": "d7f51a29745ee45e9c515f2ee615965e9a8655f4767fd17f23670e6005d8769a",
-      "lines": 158,
+      "sha256": "da68dc4eb211d15b311992e6fbb58dcd10ea6de7338d08b76fcd3c5a2f740d50",
+      "lines": 160,
       "functionCount": 8,
       "maxBranchScore": 7,
       "maxLoopDepth": 0
@@ -2660,7 +2660,7 @@
     },
     {
       "path": "frontend/src/pages/admin/SettingsPage.js",
-      "sha256": "9762ddbf25c0ab4c42aaa96a7c5c524b475882485c2d11e03654d2f8c1be0a6c",
+      "sha256": "8807384e75e3e23dcab0981695572717c13f0952bf816a87626b60362cd8cb0f",
       "lines": 1046,
       "functionCount": 40,
       "maxBranchScore": 21,
@@ -2836,8 +2836,8 @@
     },
     {
       "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
-      "sha256": "d49feecc5d19afe4d4bbb63468f8d8d3fb5c88b54e8f58f1d3893015198101b2",
-      "lines": 1122,
+      "sha256": "070fe1b48798d04e02f331096eda26ed1ea177834adcfe188eaea109faf5eda0",
+      "lines": 1121,
       "functionCount": 59,
       "maxBranchScore": 12,
       "maxLoopDepth": 2
@@ -3164,7 +3164,7 @@
     },
     {
       "path": "frontend/src/services/constantsService.js",
-      "sha256": "09d0d532087a5eb20690d74db06de71d01cd09fa1b6690ca8836c68e22330ffb",
+      "sha256": "4b58ea8ea954b9450900928fe20d74b69671d5a760dd491f55bda17273f3cde7",
       "lines": 119,
       "functionCount": 10,
       "maxBranchScore": 5,
@@ -3315,18 +3315,26 @@
       "maxLoopDepth": 1
     },
     {
+      "path": "frontend/src/utils/__tests__/adminConstantsConsumers.test.js",
+      "sha256": "eccdc5fbfb165db5e9deadd2c106ba73ab4e0d493a42d21ef9643fc43d738920",
+      "lines": 63,
+      "functionCount": 29,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "frontend/src/utils/__tests__/adminPerformanceLifecycle.test.js",
-      "sha256": "6d1a33a84ab198a788df066134e4a951526931127c90cdb5ed078e51daedb72a",
-      "lines": 117,
-      "functionCount": 30,
+      "sha256": "a7f8f84fb79a970805509338b8f5ada648601a1805d2eeab1d7b4fc7e1f7cf2f",
+      "lines": 118,
+      "functionCount": 32,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/utils/__tests__/adminPerformanceRefresh.test.js",
-      "sha256": "a9b17808e004ed25afc662ee57e9f3f6ed782cc2a93ab8e130dc8f5dbff1d0c2",
-      "lines": 88,
-      "functionCount": 37,
+      "sha256": "27d6a936297bdd33ee7f6040406db318f5353661daafec04c68c8f32f7e96e2d",
+      "lines": 89,
+      "functionCount": 39,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -3372,9 +3380,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/constantsLoading.test.js",
-      "sha256": "5874856847e3263fc19351cea6cf33d2cc52acf5be60a2a8ecb2dfc5a77b9cf5",
-      "lines": 91,
-      "functionCount": 24,
+      "sha256": "7c20d55a4ab085a387064116bec2131a7c17b044650dc533411fcb7b17d1168d",
+      "lines": 97,
+      "functionCount": 25,
       "maxBranchScore": 5,
       "maxLoopDepth": 1
     },
@@ -3444,9 +3452,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/performanceListInitialFilters.test.js",
-      "sha256": "b983403ad3b4b11cd0414e5e3b5f0515da5986274edeb0b2187e96e94401b6de",
-      "lines": 47,
-      "functionCount": 20,
+      "sha256": "189cf5c22e08527594cd5eb84f2c14c1040107b8b5b7cd000b6dd682f82fa4ad",
+      "lines": 48,
+      "functionCount": 22,
       "maxBranchScore": 3,
       "maxLoopDepth": 0
     },
@@ -3471,6 +3479,14 @@
       "sha256": "e84074b27ecf4ae216f6db75d803400fc39907d6c35e20b3af7aac561f2c08cf",
       "lines": 88,
       "functionCount": 25,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/pricingSectionsRender.test.js",
+      "sha256": "5857bfad0fa1aaccfc3e59aa865752d1a048c80fbe4f0a1bf943155e56582488",
+      "lines": 20,
+      "functionCount": 7,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -5215,7 +5231,7 @@
       {
         "path": "frontend/src/pages/admin/PerformancesPage.js",
         "name": "<anonymous>",
-        "line": 102
+        "line": 104
       }
     ],
     [
