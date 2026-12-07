@@ -1105,3 +1105,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - The added walk is linear in the hall index plus the two block lists. It does not scan the hall once per blocked id.
 - One regression covers a padded occupied id, an unavailable seat, a permanent block, the selected showtime, and a block that belongs to a different showtime. The frontend passes 747 tests in 79 suites. These are DOM checks with availability mocked, not a live booking.
 - The AST audit parses 555 of 555 files, with 6,965 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `e4d2ab87115dd75ef2b65996cc1132f0e06c4df4`, including unrelated uncommitted source that is not part of this change. This audit is structural. It does not prove the remaining semantic review.
+
+## Admin seat edit occupancy
+
+- The admin booking editor painted every taken id as reserved and only lowercased the selected showtime's block list. A padded occupied id did not match the seat, so it stayed selectable. Seats marked unavailable, and seats blocked for every showtime, were missing. A booking's own occupied seats must stay editable.
+- `collectBlockedSeatIds` is now the one block list for that editor and the public booking form: unavailable hall seats, the empty-key list, and the selected showtime. `unavailableSeatDetails` normalizes ids once, leaves a selected occupied seat out unless a review excluded it, stores other claims as booked, and does not let a block replace that status. `data-status` stays `occupied`.
+- Both walks are linear in the id lists plus one sort. They do not scan the hall once per claim.
+- Two helper regressions cover the block list and the editable-seat rule. The frontend passes 749 tests in 79 suites. These are helper checks with no live booking.
+- The AST audit parses 555 of 555 files, with 6,968 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `62bd10c2845baa3a3717343b7faf77ed24a62458`, including unrelated uncommitted source that is not part of this change. This audit is structural. It does not prove the remaining semantic review.

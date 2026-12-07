@@ -1,5 +1,5 @@
 {
-  "head": "e4d2ab87115dd75ef2b65996cc1132f0e06c4df4",
+  "head": "62bd10c2845baa3a3717343b7faf77ed24a62458",
   "sourceState": "working tree",
   "files": [
     {
@@ -2748,10 +2748,10 @@
     },
     {
       "path": "frontend/src/pages/admin/bookings/details.js",
-      "sha256": "5aebe9c207d8ad37b719c5b972c9c21dba96e9805f6c18fbcdd03b9c2d98b90b",
-      "lines": 618,
-      "functionCount": 46,
-      "maxBranchScore": 12,
+      "sha256": "89ac323020d24e0a48a651d9053e732ca0440ec24a2afc8bdcaef4f8adc3b84a",
+      "lines": 617,
+      "functionCount": 44,
+      "maxBranchScore": 9,
       "maxLoopDepth": 1
     },
     {
@@ -3100,9 +3100,9 @@
     },
     {
       "path": "frontend/src/pages/user/booking/steps.js",
-      "sha256": "cde8249d447c7192625ac52d6854cefb032d52034ef996b5b9c8d7de74b5c9ad",
-      "lines": 685,
-      "functionCount": 21,
+      "sha256": "9d883275c6e1761e8fa5e7d488e2c393278a7ad76a124b26835b0f1dc4399960",
+      "lines": 678,
+      "functionCount": 20,
       "maxBranchScore": 14,
       "maxLoopDepth": 2
     },
@@ -3636,9 +3636,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatInventory.test.js",
-      "sha256": "9405b50c3b6782078a2dd7e1d73cfbcb609b751bf87ba335cbe0bcf1b77abb74",
-      "lines": 58,
-      "functionCount": 6,
+      "sha256": "a3cfab8fc17e752941b76628e008c1f6d9bc1da11efeb435ca297ef350a01c81",
+      "lines": 81,
+      "functionCount": 9,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -4276,9 +4276,9 @@
     },
     {
       "path": "frontend/src/utils/seatStatusCalculator.js",
-      "sha256": "6f0d6d79cc71a158dc7969002a2437e204bda67487246f9ede6f11981bd6ee83",
-      "lines": 372,
-      "functionCount": 18,
+      "sha256": "dfc873955be00fad94f28654b390316928bc774df47e3fdce679d45765931cc7",
+      "lines": 404,
+      "functionCount": 21,
       "maxBranchScore": 25,
       "maxLoopDepth": 2
     },
