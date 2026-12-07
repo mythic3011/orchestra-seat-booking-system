@@ -1,5 +1,5 @@
 import { SeatMap } from "@components/SeatMap.js";
-import { buildSeatStatusMap, buildSeatDetails, getSeatStatus } from "@utils/seatStatusCalculator.js";
+import { buildSeatStatusMap, buildSeatDetails, claimUnlistedOccupiedSeats, getSeatStatus } from "@utils/seatStatusCalculator.js";
 import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
 import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
 import { escapeHtml } from "@utils/utils.js";
@@ -12,6 +12,7 @@ export class SeatMapViewer {
     this.performance = options.performance || null;
     this.bookings = options.bookings || [];
     this.showtimeId = options.showtimeId ?? null;
+    this.occupiedSeatIds = options.occupiedSeatIds ?? null;
     this.userRole = options.userRole || "user";
     this.interactive = options.interactive !== false;
     this.enablePanzoom = options.enablePanzoom !== false;
@@ -46,10 +47,9 @@ export class SeatMapViewer {
 
     const seatMap = this.performance.seatMap;
 
-    this.seatStatusMap = buildSeatStatusMap(
-      this.bookings,
-      seatMap,
-      this.showtimeId
+    this.seatStatusMap = claimUnlistedOccupiedSeats(
+      buildSeatStatusMap(this.bookings, seatMap, this.showtimeId),
+      this.occupiedSeatIds,
     );
 
     this.seatDetails = buildSeatDetails(
@@ -200,6 +200,11 @@ export class SeatMapViewer {
 
   updateShowtime(showtimeId) {
     this.showtimeId = showtimeId;
+    return this.render();
+  }
+
+  updateOccupiedSeats(occupiedSeatIds) {
+    this.occupiedSeatIds = occupiedSeatIds;
     return this.render();
   }
 

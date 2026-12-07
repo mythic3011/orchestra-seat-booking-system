@@ -128,3 +128,15 @@ test.each([false, true])("real simple SVG uses booking status with indexMap=%s",
   expect(click.mock.calls[0][0].status).toBe("booked");
   expect(click.mock.calls[0][0].seatDetail.seatTicket.price).toBe(25);
 });
+
+test("an occupancy claim with no booking row stays booked and a pending booking stays reserved", async () => {
+  const viewer = create({ showtimeId: 0, occupiedSeatIds: [" A2 ", "a1"], bookings: [
+    { id: "b1", status: "pending", showtimeId: 0, seats: ["a1"] },
+  ] });
+  await viewer.render();
+  expect(viewer.getSeatStatusMap().get("a1")).toMatchObject({ status: "reserved", booking: { id: "b1" } });
+  expect(viewer.getSeatStatusMap().get("a2")).toEqual({ status: "booked", booking: null, seatTicket: null });
+  await viewer.updateOccupiedSeats(["a3"]);
+  expect(viewer.getSeatStatusMap().has("a2")).toBe(false);
+  expect(viewer.getSeatStatusMap().get("a3")).toEqual({ status: "booked", booking: null, seatTicket: null });
+});
