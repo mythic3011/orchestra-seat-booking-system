@@ -4,6 +4,11 @@ import {
   getPerformanceStatusLabel,
 } from "@utils/colors.js";
 
+export function getPricingSectionName(section) {
+  const name = section?.sectionName || section?.section || section?.name;
+  return typeof name === "string" ? name : "";
+}
+
 export const TICKET_CATEGORIES = {
   VIP: {
     name: "VIP",

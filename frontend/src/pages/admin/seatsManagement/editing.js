@@ -166,7 +166,7 @@ export const seatEditingMethods = {
               <select id="status-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                 <option value="">- No Change -</option>
                 ${seatTypes.map((type) => `
-                  <option value="${type.value}" data-section-index="${type.sectionIndex ?? ""}">${type.label}</option>
+                  <option value="${type.value}" data-section-index="${type.sectionIndex ?? ""}">${escapeHtml(type.label)}</option>
                 `).join("")}
               </select>
             </div>

@@ -23,8 +23,10 @@ vi.mock("@utils/ui/seatMapTooltip.js", () => ({
   SeatMapTooltip: class { attach() {} destroy() { tooltipDestroy(); } },
 }));
 import { closeModal } from "@components/Modal.js";
+import { SeatMap } from "@components/SeatMap.js";
 import { seatEditingMethods } from "../../pages/admin/seatsManagement/editing.js";
 import { seatDataMethods } from "../../pages/admin/seatsManagement/data.js";
+import { getSectionColor } from "@utils/colors.js";
 import { keyboard } from "@utils/ui/keyboard.js";
 
 let page;
@@ -105,6 +107,33 @@ test("legacy statistics count overlapping live status and configured blocks once
   expect($("#totalSeats").text()).toBe("3");
   expect($("#availableSeats").text()).toBe("1");
   expect($("#blockedSeats").text()).toBe("1");
+});
+
+test("a legacy pricing section keeps its catalog index in the legend and saved seat", async () => {
+  const label = "Balcony <Upper>";
+  const pricing = [null, { tier: "unlisted" }, { section: label }];
+  page.selectedPerformance.pricingSections = pricing;
+  page.getSeatTypes = seatDataMethods.getSeatTypes;
+  page.getSectionColor = getSectionColor;
+
+  await page.editSeats();
+  const select = modal().querySelector("#status-select");
+  const option = [...select.options].find(item => item.dataset.sectionIndex);
+  expect(option.value).toBe("section-2");
+  expect(option.textContent).toBe(label);
+
+  const legend = document.createElement("div");
+  legend.innerHTML = SeatMap.createLegend(pricing, false);
+  expect(legend.querySelector("span").textContent).toBe(label);
+  expect(legend.querySelector("[style]").style.backgroundColor).toBe(getSectionColor(2));
+
+  modal().querySelector(".interactive-seat").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  select.value = option.value;
+  click("apply-btn");
+  click("save-seats-btn");
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(update.mock.calls[0][1].showtimes[0].seatDetails.A1).toEqual({ status: "assigned", sectionIndex: 2 });
 });
 
 test("Cancel discards the applied draft without issuing a request", async () => {

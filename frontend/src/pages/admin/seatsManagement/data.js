@@ -6,6 +6,7 @@ import { buildSeatStatusMap } from "@utils/seatStatusCalculator.js";
 import { keyboard } from "@utils/ui/keyboard.js";
 import { notify } from "@utils/ui/notification.js";
 import { URLQueryManager } from "@utils/core/URLQueryManager.js";
+import { getPricingSectionName } from "@utils/booking/pricing.js";
 
 export const seatDataMethods = {
   initURLQueryManager() {
@@ -316,14 +317,15 @@ export const seatDataMethods = {
       }));
     } else {
       const pricingSections = performance?.pricingSections || [];
-      sectionTypes = pricingSections
-        .filter(section => section && (section.sectionName || section.section))
-        .map((section, index) => ({
+      sectionTypes = pricingSections.flatMap((section, index) => {
+        const label = getPricingSectionName(section);
+        return label ? [{
           value: `section-${index}`,
-          label: section.sectionName || section.section || `Section ${index + 1}`,
+          label,
           color: this.getSectionColor(index),
           sectionIndex: index,
-        }));
+        }] : [];
+      });
     }
 
     return [...systemTypes, ...sectionTypes];

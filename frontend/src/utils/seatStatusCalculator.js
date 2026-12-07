@@ -9,6 +9,7 @@ import { escapeHtml } from "@utils/utils.js";
 
 import { getSeatStatusColor } from "./colors.js";
 import { bookingMatchesShowtime } from "./bookingInventory.js";
+import { getPricingSectionName } from "./booking/pricing.js";
 
 /**
  * Build seat status map from bookings and blocked seats
@@ -287,13 +288,14 @@ export function buildSeatDetails(seatMap, statusMap, pricingSections) {
   const pricingByName = new Map();
   const pricingByTier = new Map();
   pricingArray.forEach((pricing, index) => {
-    const { sectionName, tier } = pricing;
+    const sectionName = getPricingSectionName(pricing);
+    const tier = pricing?.tier;
     const entry = { pricing, index };
     if (sectionName) {
       const name = sectionName.toLowerCase();
       if (!pricingByName.has(name)) {pricingByName.set(name, entry);}
     }
-    if (tier) {
+    if (typeof tier === "string" && tier) {
       const key = tier.toLowerCase();
       if (!pricingByTier.has(key)) {pricingByTier.set(key, entry);}
     }

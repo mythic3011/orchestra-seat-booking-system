@@ -49,3 +49,8 @@ test("rebuilds the pricing index on each call so edits are reflected", () => {
   prices[0].sectionName = "Other";
   expect(buildSeatDetails(seatMap, null, prices)["stalls-a1"].price).toBe(0);
 });
+
+test("indexes legacy section names past missing pricing rows", () => {
+  const prices = [null, { section: "Balcony", basePrice: 35 }, { tier: "VIP", basePrice: 70 }];
+  expect(buildSeatDetails(seatMap, null, prices)["stalls-a1"].price).toBe(35);
+});

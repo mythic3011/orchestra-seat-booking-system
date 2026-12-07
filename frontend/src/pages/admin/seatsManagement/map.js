@@ -6,19 +6,7 @@ import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
 import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
 
 export const seatMapViewMethods = {
-  getSectionColor(index) {
-    const colors = [
-      "#a855f7",
-      "#3b82f6",
-      "#ec4899",
-      "#f59e0b",
-      "#10b981",
-      "#6366f1",
-      "#f97316",
-      "#14b8a6",
-    ];
-    return colors[index % colors.length];
-  },
+  getSectionColor,
 
   renderSeatMap() {
     this.releaseMainMap();

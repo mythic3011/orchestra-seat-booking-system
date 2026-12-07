@@ -10,6 +10,8 @@
 
 import { seatMapGenerator } from "@utils/booking/seatMapGenerator.js";
 import { getSectionColor, getSeatStatusColor } from "@utils/colors.js";
+import { getPricingSectionName } from "@utils/booking/pricing.js";
+import { escapeHtml } from "@utils/utils.js";
 
 export const SeatMap = {
   /**
@@ -171,42 +173,23 @@ export const SeatMap = {
       `;
     }
 
-    if (sections && sections.length > 0) {
-      const validSections = sections.filter(
-        (section) =>
-          section && (section.sectionName || section.section || section.name)
-      );
-
-      if (validSections.length > 0) {
-        legendHTML += `
-          <div class="legend-section">
-            <div class="text-xs font-semibold text-gray-600 mb-2">Pricing Zones</div>
-            <div class="flex flex-wrap gap-3">
-        `;
-
-        validSections.forEach((section, idx) => {
-          const color = getSectionColor(idx);
-          const sectionName =
-            section.sectionName ||
-            section.section ||
-            section.name ||
-            `Section ${idx + 1}`;
-          const tier = section.tier || section.sectionCode || "";
-          const label = tier ? `${sectionName} (${tier})` : sectionName;
-
-          legendHTML += `
-            <div class="flex items-center gap-1.5">
-              <div class="w-4 h-4 rounded" style="background-color: ${color}"></div>
-              <span class="text-xs text-gray-700">${label}</span>
-            </div>
-          `;
-        });
-
-        legendHTML += `
-            </div>
-          </div>
-        `;
-      }
+    const zoneEntries = sections?.map((section, index) => {
+      const sectionName = getPricingSectionName(section);
+      if (!sectionName) {return "";}
+      const tier = section.tier || section.sectionCode || "";
+      const label = tier ? `${sectionName} (${tier})` : sectionName;
+      return `
+        <div class="flex items-center gap-1.5">
+          <div class="w-4 h-4 rounded" style="background-color: ${getSectionColor(index)}"></div>
+          <span class="text-xs text-gray-700">${escapeHtml(label)}</span>
+        </div>`;
+    }).join("");
+    if (zoneEntries) {
+      legendHTML += `
+        <div class="legend-section">
+          <div class="text-xs font-semibold text-gray-600 mb-2">Pricing Zones</div>
+          <div class="flex flex-wrap gap-3">${zoneEntries}</div>
+        </div>`;
     }
 
     legendHTML += "</div>";
