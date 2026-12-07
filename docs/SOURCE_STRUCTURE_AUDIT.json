@@ -1,5 +1,5 @@
 {
-  "head": "65fff61230a27d1d87c55d15513cf9b44eae4afa",
+  "head": "783e0e2d35dc7c010525785237a9e328f39a9dbf",
   "sourceState": "working tree",
   "files": [
     {
@@ -1092,9 +1092,9 @@
     },
     {
       "path": "backend/src/services/__tests__/performanceInventoryService.test.js",
-      "sha256": "272b736fe834ec50e78224debfc8f9cd5f7d307a5bb65407b6317182223750ce",
-      "lines": 163,
-      "functionCount": 25,
+      "sha256": "391083489a7289e1daee71731c43d8ba15f7c850f678c82f723e289795a79d80",
+      "lines": 198,
+      "functionCount": 36,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
@@ -1291,6 +1291,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "backend/src/services/helpers/seatSectionPricing.js",
+      "sha256": "ab3427a80ca92e5dc7984949bb0a324784dedb986b45e5fffc54919f87e844da",
+      "lines": 36,
+      "functionCount": 1,
+      "maxBranchScore": 16,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "backend/src/services/helpers/statsHelpers.js",
       "sha256": "36a4d71a2f526e4f8eae79717bbb9fc7dfd95edb115b56a6d778f49ad31da5a4",
       "lines": 56,
@@ -1308,9 +1316,9 @@
     },
     {
       "path": "backend/src/services/performanceService.js",
-      "sha256": "6256a18e8d67a8664cd827a7baec6b4db4dbb2f483a7f58adb9bcd72a4e405f4",
-      "lines": 910,
-      "functionCount": 53,
+      "sha256": "8c8d8373d33178663263e54ea50f3a3298d53264b8a20d51bca18a5c19fbd615",
+      "lines": 907,
+      "functionCount": 50,
       "maxBranchScore": 26,
       "maxLoopDepth": 2
     },
@@ -5483,7 +5491,7 @@
     {
       "path": "backend/src/services/performanceService.js",
       "name": "<anonymous>",
-      "line": 391,
+      "line": 392,
       "lines": 46,
       "branches": 26,
       "nodes": 426,
@@ -5641,16 +5649,6 @@
       "bodyHash": "293857e44a7a5387730d8164d4eb639f075ac443a5cf8d8fc8c4cdc1741c6537"
     },
     {
-      "path": "backend/src/services/performanceService.js",
-      "name": "calculateSeatPrice",
-      "line": 694,
-      "lines": 57,
-      "branches": 22,
-      "nodes": 267,
-      "maxLoopDepth": 1,
-      "bodyHash": "ed6ea1683fb43fedf97b1bceaeadb3cfd5718a66bd4036e38f96bcef8b2efcee"
-    },
-    {
       "path": "backend/src/models/Booking.js",
       "name": "<anonymous>",
       "line": 101,
@@ -5719,6 +5717,16 @@
       "nodes": 235,
       "maxLoopDepth": 1,
       "bodyHash": "1d2113c081bca436ba98065d912543175a073fd24e26dd7181b42abc4265b857"
+    },
+    {
+      "path": "backend/src/services/performanceService.js",
+      "name": "calculateSeatPrice",
+      "line": 695,
+      "lines": 53,
+      "branches": 21,
+      "nodes": 252,
+      "maxLoopDepth": 1,
+      "bodyHash": "c873f036ca63d4bdf3404772cd0cb19bfea35dd3b2939fccb243aa907bffffdf"
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",

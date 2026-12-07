@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `65fff61230a27d1d87c55d15513cf9b44eae4afa`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `783e0e2d35dc7c010525785237a9e328f39a9dbf`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 553/553 JavaScript/JSX/CJS/MJS files; 6888 functions; 75 duplicate-body groups above the size threshold.
+Parsed 554/554 JavaScript/JSX/CJS/MJS files; 6897 functions; 75 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -27,7 +27,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | frontend/src/utils/booking/seatMapGenerator.js:242 | <anonymous> | 28 | 2 |
 | e2e-role-tests/scripts/monitorProduction.js:322 | runMonitoring | 26 | 0 |
 | frontend/src/pages/admin/seatsManagement/editing.js:364 | apply | 26 | 1 |
-| backend/src/services/performanceService.js:391 | <anonymous> | 26 | 1 |
+| backend/src/services/performanceService.js:392 | <anonymous> | 26 | 1 |
 | frontend/src/components/VenueLayoutEditorSVG.js:93 | renderSVGPreview | 25 | 2 |
 | frontend/src/components/BookingCard.js:90 | renderGrid | 25 | 0 |
 | frontend/src/pages/user/booking/submission.js:35 | submitBooking | 25 | 0 |
@@ -43,9 +43,9 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/services/bookingService.js:159 | <anonymous> | 22 | 1 |
 | frontend/src/components/admin/PerformanceWizardHandler.js:812 | saveCurrentStep | 22 | 0 |
 | backend/src/utils/seatIdHelper.js:262 | <anonymous> | 22 | 0 |
-| backend/src/services/performanceService.js:694 | calculateSeatPrice | 22 | 1 |
 | backend/src/models/Booking.js:101 | <anonymous> | 22 | 0 |
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
+| frontend/src/pages/admin/SettingsPage.js:678 | showTicketTypeModal | 21 | 0 |
 
 ## Exact body duplication candidates
 
