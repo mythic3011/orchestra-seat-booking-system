@@ -1,5 +1,5 @@
 {
-  "head": "54d0fcc79bdb1f7db9880b0961401361c20984fc",
+  "head": "c47b3e6c9434682354dc8fb3b3fdea4f5be72fa9",
   "sourceState": "working tree",
   "files": [
     {
@@ -2644,8 +2644,8 @@
     },
     {
       "path": "frontend/src/pages/admin/PerformancesPage.js",
-      "sha256": "4b642a018ca97d0cb449379aa69e78ba76093c6e199efd422c090e72241ce94b",
-      "lines": 221,
+      "sha256": "d7f51a29745ee45e9c515f2ee615965e9a8655f4767fd17f23670e6005d8769a",
+      "lines": 158,
       "functionCount": 8,
       "maxBranchScore": 7,
       "maxLoopDepth": 0
@@ -2812,8 +2812,8 @@
     },
     {
       "path": "frontend/src/pages/admin/performances/helpers.js",
-      "sha256": "f943867d2189b6fc611d31d4c4ba2ce82c56caa7e6197374411aa5abbc3df85c",
-      "lines": 83,
+      "sha256": "e2a304ad315f25d4d6048e8eddc7ee971b4dff32b4db82eef9d1bfda55470897",
+      "lines": 66,
       "functionCount": 10,
       "maxBranchScore": 7,
       "maxLoopDepth": 0
@@ -2828,24 +2828,24 @@
     },
     {
       "path": "frontend/src/pages/admin/performances/seatTemplates.js",
-      "sha256": "ccae3d1f942b56e19f27d47c561ce32c12665f46d2849053f66d4c312d9d2992",
-      "lines": 504,
+      "sha256": "460494ad476c7a4ae5c38682c91e0debc6d4ad96f6ab9062310e47b287d0c337",
+      "lines": 486,
       "functionCount": 26,
       "maxBranchScore": 11,
       "maxLoopDepth": 2
     },
     {
       "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
-      "sha256": "a88ddef58e8bdaa7332fd398d3a41974c8d93df1109b42b736f202eca3b0e647",
-      "lines": 1140,
+      "sha256": "d49feecc5d19afe4d4bbb63468f8d8d3fb5c88b54e8f58f1d3893015198101b2",
+      "lines": 1122,
       "functionCount": 59,
       "maxBranchScore": 12,
       "maxLoopDepth": 2
     },
     {
       "path": "frontend/src/pages/admin/performances/wizard.js",
-      "sha256": "334dee2cbcf8a882406cd4ccda19df9727b36ea845e12836c605c6abeb2839bd",
-      "lines": 253,
+      "sha256": "9cbc93a2211a869a1fefb61015d610738de4015d552b67ab1f4c14810594d497",
+      "lines": 233,
       "functionCount": 13,
       "maxBranchScore": 13,
       "maxLoopDepth": 0
@@ -5207,7 +5207,7 @@
       {
         "path": "frontend/src/pages/admin/PerformancesPage.js",
         "name": "<anonymous>",
-        "line": 165
+        "line": 102
       }
     ],
     [
@@ -5250,12 +5250,12 @@
       {
         "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
         "name": "<anonymous>",
-        "line": 497
+        "line": 479
       },
       {
         "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
         "name": "<anonymous>",
-        "line": 504
+        "line": 486
       }
     ],
     [

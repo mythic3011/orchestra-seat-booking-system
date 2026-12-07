@@ -6,7 +6,7 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `54d0fcc79bdb1f7db9880b0961401361c20984fc`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `c47b3e6c9434682354dc8fb3b3fdea4f5be72fa9`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
 Parsed 518/518 JavaScript/JSX/CJS/MJS files; 6286 functions; 96 duplicate-body groups above the size threshold.
 
