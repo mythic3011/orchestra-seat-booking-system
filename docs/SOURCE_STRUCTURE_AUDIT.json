@@ -1,5 +1,5 @@
 {
-  "head": "2ff1cc9ad1c76448322879346692a1f2653d360b",
+  "head": "006a75e75699a87922312181b454af57af9a6c92",
   "sourceState": "working tree",
   "files": [
     {
@@ -2060,10 +2060,10 @@
     },
     {
       "path": "frontend/src/components/Toast.js",
-      "sha256": "4f0c2f97cab85f2d07d12eb8d0db231dc05e2199601b5bdd813f524129322131",
-      "lines": 220,
-      "functionCount": 16,
-      "maxBranchScore": 3,
+      "sha256": "a0739b804c075ee10555febb5e2c6bb163d1b1f9bd37bf40a1380a2c2bb30e4c",
+      "lines": 244,
+      "functionCount": 18,
+      "maxBranchScore": 4,
       "maxLoopDepth": 0
     },
     {
@@ -3560,6 +3560,14 @@
       "lines": 131,
       "functionCount": 23,
       "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/toastLifecycle.test.js",
+      "sha256": "9a59101a976cef1c6e10e690a4446ec42ae9b33331224f4dd7a69bd1d5024b5c",
+      "lines": 61,
+      "functionCount": 15,
+      "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
     {

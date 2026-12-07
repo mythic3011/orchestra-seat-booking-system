@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 441 tests passed across 54 suites; production build passed.
+- Latest isolated staged-source frontend: 453 tests passed across 55 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -634,3 +634,15 @@ verification. The observed counts above describe the run, not preset compliance.
 - Serialization adds work proportional to displayed string lengths; section/ticket rendering retains its existing O(S x T) output structure. Remaining showtime-editor templates, notifications, settings listener/request lifecycle, modal ownership and complete semantic review remain open.
 
 - Refreshed AST inventory parses 522/522 files with 6,364 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Toast timer ownership and dismissal
+
+- Direct tracing of section-removal notifications confirms that `Toast.create` already escapes title/message text. The existing text serializer remains unchanged; a literal-markup control passes against both sources. No notification markup-injection finding is claimed for that path.
+- Appearance and auto-dismiss timers previously survived manual dismissal. Dismissing before the 10 ms appearance callback could add visible classes again during removal, and repeated dismiss/dismiss-all calls scheduled multiple removal delays. A module-private WeakMap now associates each toast with timer/dismissal state, shared by base and extended notification receivers. Manual dismissal cancels pending appearance/auto work; repeated dismissal keeps one removal delay. Explicit dismissal also releases timers when a caller already detached the element.
+- The close button now attaches a native listener that dispatches the existing dismiss event rather than embedding an inline event attribute. Public dismiss-event behavior is retained. The prior-source close-button test failed the inline-free attribute requirement; this does not establish that the old button failed in a normal browser or under a deployed CSP, neither of which was tested.
+- Nine initial checks have five failures against the previous source (timer ownership/idempotence and the inline-free close control), with four controls for automatic lifetime, persistence, text escaping and detached/missing elements. Three added checks cover independent toast lifetimes, public dismiss events and explicit cleanup after external detachment. All twelve pass. Initial test quote style was corrected before final verification. No new message/title escaping policy is introduced.
+- The isolated staged-source frontend passes 453 tests in 55 suites and its production build. Scoped lint passes with zero errors or warnings. Existing font/import build warnings remain. Backend source is unchanged and was not rerun. Live-browser animation/CSP acceptance is not established by DOM/timer tests.
+- Owned timer state is bounded per toast, including a single removal delay regardless of repeated dismissal calls. A WeakMap does not retain toast keys by itself; this is not a heap/garbage-collection measurement. Active notification count remains caller-controlled, and external DOM removal requires explicit dismissal for immediate timer cleanup. `notify.queue` retains its existing references until clear; queue policy, settings lifecycle and the full semantic review remain open.
+
+- Refreshed AST inventory parses 523/523 files with 6,381 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
