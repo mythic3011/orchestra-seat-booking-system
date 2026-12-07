@@ -8,10 +8,12 @@ class URLQueryManager {
   }
 
   setupPopStateListener() {
-    window.addEventListener("popstate", () => {
+    if (this.popStateHandler) { window.removeEventListener("popstate", this.popStateHandler); }
+    this.popStateHandler = () => {
       this.syncFromURL();
       this.notifySubscribers();
-    });
+    };
+    window.addEventListener("popstate", this.popStateHandler);
   }
 
   syncFromURL() {
@@ -206,6 +208,8 @@ class URLQueryManager {
   }
 
   destroy() {
+    window.removeEventListener("popstate", this.popStateHandler);
+    this.popStateHandler = null;
     this.subscribers = [];
   }
 }
