@@ -1097,3 +1097,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - The added work is one normalize-and-sort of each list, then one write per id. It does not scan the hall for each claim. Nested seat rendering that visits each seat once was not changed.
 - One regression covers a padded occupied id, a separate blocked seat, and a block that must not overwrite the occupied seat. The frontend passes 746 tests in 79 suites. These are DOM checks with availability mocked, not a live booking.
 - The AST audit parses 555 of 555 files, with 6,961 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `f0fcccef5cb1b79fd77fd0e69dffcfc81f4f93d8`, including unrelated uncommitted source that is not part of this change. GitHub has no open pull requests. This audit is structural. It does not prove the remaining semantic review.
+
+## Booking form permanent blocks
+
+- The booking form only painted `blockedSeats` for the selected showtime. A seat marked `unavailable` in the hall index, and a seat blocked for every showtime under the empty key, stayed selectable. The server already rejects both through `blockedSeatIds`.
+- The form now collects those permanent ids plus the selected showtime's list, then normalizes them once. An occupied id is not overwritten. Another showtime's list is not applied. `data-status` remains `occupied`.
+- The added walk is linear in the hall index plus the two block lists. It does not scan the hall once per blocked id.
+- One regression covers a padded occupied id, an unavailable seat, a permanent block, the selected showtime, and a block that belongs to a different showtime. The frontend passes 747 tests in 79 suites. These are DOM checks with availability mocked, not a live booking.
+- The AST audit parses 555 of 555 files, with 6,965 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `e4d2ab87115dd75ef2b65996cc1132f0e06c4df4`, including unrelated uncommitted source that is not part of this change. This audit is structural. It does not prove the remaining semantic review.

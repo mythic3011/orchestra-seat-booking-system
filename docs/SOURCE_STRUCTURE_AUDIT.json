@@ -1,5 +1,5 @@
 {
-  "head": "f0fcccef5cb1b79fd77fd0e69dffcfc81f4f93d8",
+  "head": "e4d2ab87115dd75ef2b65996cc1132f0e06c4df4",
   "sourceState": "working tree",
   "files": [
     {
@@ -3100,9 +3100,9 @@
     },
     {
       "path": "frontend/src/pages/user/booking/steps.js",
-      "sha256": "bc88816237e33e66679ef5c82b6f571346cb85ccebcf28192e67cd0276b7b495",
-      "lines": 689,
-      "functionCount": 20,
+      "sha256": "cde8249d447c7192625ac52d6854cefb032d52034ef996b5b9c8d7de74b5c9ad",
+      "lines": 685,
+      "functionCount": 21,
       "maxBranchScore": 14,
       "maxLoopDepth": 2
     },
@@ -3428,9 +3428,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/bookingRenderLifecycle.test.js",
-      "sha256": "d7470523363dd1bdb0fe5be332e91dfeb6ac5c9ccd4335a219a9f8f5f9426d15",
-      "lines": 184,
-      "functionCount": 34,
+      "sha256": "dfaa11a2410f99e9b8dfafbbf2e8a952cb203cfb01f5906f24887ffa02cfe46b",
+      "lines": 213,
+      "functionCount": 37,
       "maxBranchScore": 4,
       "maxLoopDepth": 1
     },
