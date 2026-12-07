@@ -14,6 +14,7 @@ import dayjs from "dayjs";
 
 import { apiClient, performanceAPI, handleApiError } from "./apiClient.js";
 import { ResponseExtractor } from "./responseExtractor.js";
+import { startingPrice } from "@utils/catalogPrice.js";
 
 const hasPerformanceStatus = (performance, status) =>
   performance.ticketingInfo?.status === status || performance.status === status;
@@ -25,27 +26,6 @@ export async function batchUpdateSeatStatus(performanceId, showtimeId, seatIds, 
   return response.data;
 }
 
-const minimumPositivePrice = (entries, getPrice) => {
-  let minimum = null;
-  entries.forEach(entry => {
-    const price = getPrice(entry);
-    if (price !== null && price !== undefined && price > 0) {
-      minimum = minimum === null ? Number(price) : Math.min(minimum, price);
-    }
-  });
-  return minimum;
-};
-
-const getStartingPrice = (performance) => {
-  let minimum = null;
-  if (Array.isArray(performance.ticketTypes)) {
-    minimum = minimumPositivePrice(performance.ticketTypes, ticket => ticket.price || ticket.basePrice);
-  }
-  if (!minimum && Array.isArray(performance.pricingSections)) {
-    minimum = minimumPositivePrice(performance.pricingSections, section => section.basePrice || section.price);
-  }
-  return minimum || performance.price || performance.basePrice || 0;
-};
 
 /**
  * @description Performance service for managing performance data
@@ -214,7 +194,7 @@ export const performanceService = {
       if (hasPerformanceStatus(performance, "sold_out")) { soldOut++; }
       if (hasPerformanceStatus(performance, "upcoming") ||
           (!performance.ticketingInfo?.status && !performance.status)) { upcoming++; }
-      const price = getStartingPrice(performance);
+      const price = startingPrice(performance);
       if (price > 0) {
         minPrice = minPrice === null ? Number(price) : Math.min(minPrice, price);
         maxPrice = maxPrice === null ? Number(price) : Math.max(maxPrice, price);

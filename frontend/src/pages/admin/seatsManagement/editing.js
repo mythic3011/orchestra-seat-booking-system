@@ -7,7 +7,6 @@ import { bookingService } from "@services/bookingService.js";
 import { buildSeatDetails, buildSeatStatusMap, getSeatStatus } from "@utils/seatStatusCalculator.js";
 import { getSeatStatusColor, TailwindColors } from "@utils/colors.js";
 import { seatUtils } from "@utils/booking/seatUtils.js";
-import { initializeSeatDetails } from "@utils/booking/seatUtils.js";
 import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
 import { reportingUtils } from "@utils/reports/reporting.js";
 import { keyboard } from "@utils/ui/keyboard.js";
@@ -17,6 +16,59 @@ import { escapeHtml } from "@utils/utils.js";
 
 const seatEditors = new WeakMap();
 const pendingBatches = new WeakSet();
+
+const changedInventorySeats = (performance, showtime, draft, touched, statusMap) => {
+  const indexMap = performance.seatMap?.indexMap;
+  const showtimeId = showtime?.id ?? showtime?.showtimeId ?? "";
+  if (!indexMap || showtimeId === "" || !touched.size) {
+    return null;
+  }
+  const blocked = new Set((performance.seatMap.blockedSeats?.[String(showtimeId)] || [])
+    .map((id) => String(id).trim().toLowerCase()));
+  const changes = { blocked: [], available: [] };
+  for (const id of touched) {
+    const detail = draft[id];
+    const seat = indexMap[id];
+    const live = getSeatStatus(statusMap, id)?.status;
+    if (!seat || seat.unavailable || live === "booked" || live === "reserved") {
+      continue;
+    }
+    const currentlyBlocked = blocked.has(id.trim().toLowerCase());
+    if (detail?.status === "blocked" && !currentlyBlocked) {
+      changes.blocked.push(id);
+    } else if (detail?.status === "available" && currentlyBlocked) {
+      changes.available.push(id);
+    }
+  }
+  return changes.blocked.length || changes.available.length ? { showtimeId: String(showtimeId), changes } : null;
+};
+
+const rememberInventoryChange = (performance, showtimeId, changes, statusMap) => {
+  const normalize = (id) => String(id).trim().toLowerCase();
+  const current = new Set(performance.seatMap.blockedSeats?.[showtimeId] || []);
+  for (const id of changes.blocked) {current.add(id);}
+  for (const id of changes.available) {
+    const key = normalize(id);
+    for (const existing of current) {
+      if (normalize(existing) === key) {current.delete(existing);}
+    }
+  }
+  performance.seatMap = {
+    ...performance.seatMap,
+    blockedSeats: { ...(performance.seatMap.blockedSeats || {}), [showtimeId]: [...current] },
+  };
+  for (const id of changes.available) {
+    const key = id.trim().toLowerCase();
+    if (statusMap.get(key)?.status === "blocked") {statusMap.delete(key);}
+  }
+  for (const id of changes.blocked) {
+    const key = id.trim().toLowerCase();
+    if (!statusMap.has(key)) {
+      statusMap.set(key, { status: "blocked", booking: null, seatTicket: null });
+    }
+  }
+};
+
 
 export const seatEditingMethods = {
   updateStats() {
@@ -141,6 +193,7 @@ export const seatEditingMethods = {
       indexMap ? {} : this.initializeSeatDetails(layout.rows, layout.seatsPerRow);
     const seatIds = indexMap || draft;
     const selectedSeats = new Set();
+    const touchedSeats = new Set();
     const seatElements = new Map();
     const seatTypes = this.getSeatTypes();
     const modalId = "editSeatsModal";
@@ -303,6 +356,7 @@ export const seatEditingMethods = {
         }
         const sectionIndex = select.selectedOptions[0].dataset.sectionIndex;
         for (const id of selectedSeats) {
+          touchedSeats.add(id);
           const detail = { ...draft[id] };
           if (sectionIndex !== "") {
             detail.status = "assigned";
@@ -323,14 +377,27 @@ export const seatEditingMethods = {
         save.disabled = true;
         const updatedShowtimes = showtimes.slice();
         updatedShowtimes[showtimeIndex] = { ...showtime, seatDetails: draft };
+        const inventory = changedInventorySeats(performance, showtime, draft, touchedSeats, this.seatStatusMap);
         try {
           try {
+            if (inventory) {
+              for (const status of ["blocked", "available"]) {
+                const ids = inventory.changes[status];
+                if (ids.length) {
+                  await batchUpdateSeatStatus(performance.id, inventory.showtimeId, ids, status);
+                }
+              }
+            }
             await performanceService.update(performance.id, { showtimes: updatedShowtimes });
           } catch {
             if (isCurrent() && !closed) {notify.error("Failed to save seat layout");}
             return;
           }
           if (!isCurrent()) {return;}
+          if (inventory) {
+            this.seatStatusMap ||= new Map();
+            rememberInventoryChange(performance, inventory.showtimeId, inventory.changes, this.seatStatusMap);
+          }
           showtime.seatDetails = draft;
           if (!closed) {closeModal(modalId);}
           this.renderSeatMap();

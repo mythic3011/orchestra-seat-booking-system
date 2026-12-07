@@ -2,6 +2,8 @@
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 
+import { sectionFirstPrice } from "@utils/catalogPrice.js";
+
 import { BookingCard } from "@components/BookingCard.js";
 import { createEmptyState } from "@components/EmptyState.js";
 import { FormComponents } from "@components/FormComponents.js";
@@ -272,34 +274,8 @@ export default {
   },
 
   getMinPrice(performance) {
-    let minPrice = null;
-
-    // Check pricingSections
-    if (performance.pricingSections && Array.isArray(performance.pricingSections)) {
-      const prices = performance.pricingSections
-        .map(ps => ps.basePrice || ps.price)
-        .filter(price => price != null && price > 0);
-      if (prices.length > 0) {
-        minPrice = Math.min(...prices);
-      }
-    }
-
-    // Check ticketTypes
-    if (!minPrice && performance.ticketTypes && Array.isArray(performance.ticketTypes)) {
-      const prices = performance.ticketTypes
-        .map(tt => tt.price || tt.basePrice)
-        .filter(price => price != null && price > 0);
-      if (prices.length > 0) {
-        minPrice = Math.min(...prices);
-      }
-    }
-
-    // Fallback to direct price fields
-    if (!minPrice) {
-      minPrice = performance.price || performance.basePrice;
-    }
-
-    return minPrice ? `HKD ${minPrice.toLocaleString()}` : "HKD 500";
+    const price = sectionFirstPrice(performance);
+    return price ? `HKD ${price.toLocaleString()}` : "HKD 500";
   },
 
   renderQuickActions() {

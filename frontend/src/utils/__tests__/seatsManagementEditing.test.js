@@ -256,6 +256,74 @@ test("closing before a delayed setup cannot attach to replacement markup", async
   expect(tooltipDestroy).toHaveBeenCalledOnce();
 });
 
+test("indexed availability is stored in showtime inventory before the layout write", async () => {
+  const seatId = "main-a1";
+  page.selectedPerformance.venue = { layout: { sections: [{ name: "Main" }] } };
+  page.selectedPerformance.seatMap = { indexMap: { [seatId]: { sectionName: "Main" } }, blockedSeats: { s1: [] } };
+  page.seatStatusMap = new Map();
+  page.getSeatTypes = () => [{ value: "blocked", label: "Blocked" }, { value: "available", label: "Available" }];
+  page.generateInteractiveSeatMap.mockReturnValue(
+    `<svg><g class="interactive-seat" data-full-id="${seatId}"><rect></rect></g></svg>`
+  );
+  await page.editSeats();
+  $(modal()).find(".interactive-seat").trigger("click");
+  modal().querySelector("#status-select").value = "blocked";
+  click("apply-btn");
+  click("save-seats-btn");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(updateInventory).toHaveBeenCalledExactlyOnceWith("p1", "s1", [seatId], "blocked");
+  expect(update.mock.invocationCallOrder[0]).toBeGreaterThan(updateInventory.mock.invocationCallOrder[0]);
+  expect(page.selectedPerformance.seatMap.blockedSeats.s1).toEqual([seatId]);
+  expect(page.seatStatusMap.get(seatId).status).toBe("blocked");
+});
+
+test("an inventory rejection leaves the seat layout unchanged", async () => {
+  const seatId = "main-a1";
+  const details = page.selectedShowtime.seatDetails;
+  page.selectedPerformance.venue = { layout: { sections: [{ name: "Main" }] } };
+  page.selectedPerformance.seatMap = { indexMap: { [seatId]: {} }, blockedSeats: { s1: [] } };
+  page.seatStatusMap = new Map();
+  page.getSeatTypes = () => [{ value: "blocked", label: "Blocked" }];
+  page.generateInteractiveSeatMap.mockReturnValue(
+    `<svg><g class="interactive-seat" data-full-id="${seatId}"><rect></rect></g></svg>`
+  );
+  updateInventory.mockRejectedValueOnce(new Error("booked"));
+  await page.editSeats();
+  $(modal()).find(".interactive-seat").trigger("click");
+  modal().querySelector("#status-select").value = "blocked";
+  click("apply-btn");
+  click("save-seats-btn");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(update).not.toHaveBeenCalled();
+  expect(page.selectedShowtime.seatDetails).toBe(details);
+  expect(page.selectedPerformance.seatMap.blockedSeats.s1).toEqual([]);
+  expect(notify.error).toHaveBeenCalledOnce();
+});
+
+test("making a blocked indexed seat available removes that inventory entry", async () => {
+  const seatId = "main-a1";
+  page.selectedPerformance.venue = { layout: { sections: [{ name: "Main" }] } };
+  page.selectedPerformance.seatMap = {
+    indexMap: { [seatId]: {} },
+    blockedSeats: { s1: ["Main-A1"] },
+  };
+  page.seatStatusMap = new Map([[seatId, { status: "blocked" }]]);
+  page.selectedShowtime.seatDetails[seatId] = { status: "blocked" };
+  page.getSeatTypes = () => [{ value: "available", label: "Available" }];
+  page.generateInteractiveSeatMap.mockReturnValue(
+    `<svg><g class="interactive-seat" data-full-id="${seatId}"><rect></rect></g></svg>`
+  );
+  await page.editSeats();
+  $(modal()).find(".interactive-seat").trigger("click");
+  modal().querySelector("#status-select").value = "available";
+  click("apply-btn");
+  click("save-seats-btn");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(updateInventory).toHaveBeenCalledExactlyOnceWith("p1", "s1", [seatId], "available");
+  expect(page.selectedPerformance.seatMap.blockedSeats.s1).toEqual([]);
+  expect(page.seatStatusMap.has(seatId)).toBe(false);
+});
+
 test("the sectioned map saves its canonical seat ID and accepts pricing section zero", async () => {
   page.selectedPerformance.venue = { layout: { sections: [{ name: "Main" }] } };
   page.selectedPerformance.seatMap = { indexMap: { "main-a1": { sectionName: "Main" } } };
