@@ -7,6 +7,7 @@
  */
 
 import Fuse from "fuse.js";
+import { escapeHtml } from "@utils/utils.js";
 import { URLQueryManager } from "@utils/core/URLQueryManager.js";
 
 const DEFAULT_FILTER_PARAMS = {
@@ -311,7 +312,7 @@ class PerformanceFilter {
                   class="w-full px-4 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 >
                   ${venueOptions.map((opt) => `
-                    <option value="${opt.value}" ${opt.value === this.filters.venue ? "selected" : ""}>
+                    <option value="${this.escapeHtml(opt.value)}" ${opt.value === this.filters.venue ? "selected" : ""}>
                       ${this.escapeHtml(opt.label)}
                     </option>
                   `).join("")}
@@ -326,7 +327,7 @@ class PerformanceFilter {
                   class="w-full px-4 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 >
                   ${GENRE_OPTIONS.map((opt) => `
-                    <option value="${opt.value}" ${opt.value === this.filters.genre ? "selected" : ""}>
+                    <option value="${this.escapeHtml(opt.value)}" ${opt.value === this.filters.genre ? "selected" : ""}>
                       ${opt.label}
                     </option>
                   `).join("")}
@@ -341,7 +342,7 @@ class PerformanceFilter {
                   class="w-full px-4 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 >
                   ${STATUS_OPTIONS.map((opt) => `
-                    <option value="${opt.value}" ${opt.value === this.filters.status ? "selected" : ""}>
+                    <option value="${this.escapeHtml(opt.value)}" ${opt.value === this.filters.status ? "selected" : ""}>
                       ${opt.label}
                     </option>
                   `).join("")}
@@ -357,7 +358,7 @@ class PerformanceFilter {
                 <input
                   type="date"
                   id="filter-date-from"
-                  value="${this.filters.dateFrom || ""}"
+                  value="${this.escapeHtml(this.filters.dateFrom || "")}"
                   class="flex-1 sm:w-40 px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 />
               </div>
@@ -366,7 +367,7 @@ class PerformanceFilter {
                 <input
                   type="date"
                   id="filter-date-to"
-                  value="${this.filters.dateTo || ""}"
+                  value="${this.escapeHtml(this.filters.dateTo || "")}"
                   class="flex-1 sm:w-40 px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 />
               </div>
@@ -397,9 +398,7 @@ class PerformanceFilter {
   }
 
   escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+    return escapeHtml(text);
   }
 
 
