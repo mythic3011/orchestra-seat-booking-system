@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 513 tests passed across 62 suites; production build passed.
+- Latest isolated staged-source frontend: 517 tests passed across 63 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -732,3 +732,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - The isolated frontend passes 513 tests in 62 suites. Final-source focused checks also pass after changing the controller reference to `window.AbortController` for the existing browser/lint environment. Scoped lint has zero errors and 37 existing console warnings. Production builds retain existing font/import warnings. Backend tests and live browser/server E2E were not rerun.
 - Pending work is bounded to one current request across repeated monitor ticks; fetch receives the abort signal. A transport or parser ignoring cancellation can finish after restart, but cannot publish stale status. No new request timeout or retry policy is introduced. Explicit callers such as `checkDatabase` can still consume/log their returned old result; this correction guards monitor cache and `logHealth` publication rather than canceling caller continuations. Startup enables health monitoring only in development; full App shutdown and broader initialization review remain open.
 - Refreshed AST inventory parses 531/531 files with 6,490 functions, 80 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included; full semantic review remains open.
+
+
+## Scrollbar initialization and reused-instance configuration
+
+- Direct review of the full wrapper and the installed OverlayScrollbars 2.17.1 implementation confirms that the library uses a WeakMap to reuse existing target instances; repeated initialization alone is not evidence of duplicate instances or a memory leak. Its factory returns an existing instance without applying new options. The wrapper previously passed later configurations only through that factory, silently discarding them.
+- The wrapper now queries the existing instance and applies its computed configuration through `instance.options`, preserving the returned instance identity. First initialization still passes the same configuration to the factory. Existing shallow default/override merging remains unchanged; no new deep-merge or automatic destruction policy is introduced.
+- Four adapter tests use a stub matching the directly inspected reuse contract. Two fail against the old wrapper (reconfiguration and a synthetic target matching both startup selectors), with default initialization and missing-target controls passing. All four pass after correction. Current source search found no rendered element with those selector classes; the overlap is a fixture, not an observed production failure. Real browser scrollbar geometry/observers are not qualified by the stub.
+- The isolated frontend passes 517 tests in 63 suites and its production build; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Wrapper traversal is O(N) calls for N matched targets, excluding library work; the change adds an instance lookup/update rather than a persistent registry. No runtime speed or heap improvement is claimed.
+- Direct caller review found user view/edit/add modals discard returned scrollbar instances and remove modal DOM during close. Explicit resource release on those paths remains unqualified; no leak is claimed from the WeakMap alone. App startup discards the bulk helper return (which currently is undefined), and broader modal/route teardown remains open. Backend tests and live browser/server E2E were not rerun.
+- Refreshed AST evidence parses 532/532 files with 6,500 functions, 80 duplicate-body groups and 40 complexity candidates; every recorded source hash matches. Pending source remains included; full semantic and initialization review remain open.

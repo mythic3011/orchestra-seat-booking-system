@@ -1,5 +1,5 @@
 {
-  "head": "6adde4f4c7165aa29746af6ea388f7b1d806a0c7",
+  "head": "72a52ebe5f704be980c5af203da589ff75132682",
   "sourceState": "working tree",
   "files": [
     {
@@ -3515,6 +3515,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/scrollbar.test.js",
+      "sha256": "ce69b9d33f2fc4ec2034bf3fee4c98620a37536f39dc8755a90fd76f9c0ecb51",
+      "lines": 32,
+      "functionCount": 10,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/seatDetailsPricing.test.js",
       "sha256": "09dce9f44cb8ef92ccffc221bfb436ce994a85915884fa25ee27bbdd4a16382f",
       "lines": 52,
@@ -4196,10 +4204,10 @@
     },
     {
       "path": "frontend/src/utils/ui/scrollbar.js",
-      "sha256": "d9c5d742b4bc1276ef03297d482cac979edee3c0f399ac0407a32d5d1fefc3bb",
-      "lines": 93,
+      "sha256": "e2e0cc3245170cea43a00843d9605f8e5189bbe8bf6df335059e79f2ef92cd68",
+      "lines": 98,
       "functionCount": 10,
-      "maxBranchScore": 4,
+      "maxBranchScore": 5,
       "maxLoopDepth": 0
     },
     {
