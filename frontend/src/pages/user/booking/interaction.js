@@ -1,3 +1,4 @@
+import $ from "jquery";
 import page from "page";
 import Swal from "sweetalert2";
 import { ROUTES } from "@config/routes.js";
@@ -14,20 +15,50 @@ import { bookingOutcomeCopy } from "@utils/booking/bookingStatusCopy.js";
 import { notify } from "@utils/ui/notification.js";
 import { escapeHtml } from "@utils/utils.js";
 
+const interactionStates = new WeakMap();
+let nextInteractionId = 0;
+
+function releaseInteractions(owner) {
+  const state = interactionStates.get(owner);
+  if (!state) {return;}
+  interactionStates.delete(owner);
+  if (state.setupTimer !== null) {clearTimeout(state.setupTimer);}
+  for (const timer of state.clampTimers) {clearTimeout(timer);}
+  state.$root.off(state.namespace);
+  if (owner._pz === state.panzoom) {owner._pz = null;}
+  try {
+    state.panzoom?.dispose();
+  } finally {
+    state.tooltipCleanup?.();
+  }
+}
+
 export const bookingInteractionMethods = {
   attachEventListeners() {
+    releaseInteractions(this);
+    const root = document.getElementById("bookingContent");
+    if (!root?.isConnected) {return;}
+    const $root = $(root);
+    const state = {
+      $root,
+      namespace: `.bookingInteractions${++nextInteractionId}`,
+      setupTimer: null,
+      clampTimers: new Set(),
+      panzoom: null,
+      tooltipCleanup: null,
+    };
+    interactionStates.set(this, state);
+    const isCurrent = () => interactionStates.get(this) === state && root.isConnected;
     const self = this;
 
-    $(document)
-      .off("click", ".seat-btn")
-      .on("click", ".seat-btn", function () {
+    $root
+      .on(`click${state.namespace}`, ".seat-btn", function () {
         const seatId = $(this).data("seat");
         self.toggleSeat(seatId);
       });
 
-    $(document)
-      .off("click", "g.interactive-seat")
-      .on("click", "g.interactive-seat", function (e) {
+    $root
+      .on(`click${state.namespace}`, "g.interactive-seat", function (e) {
         const fullId = $(this).attr("data-full-id");
         const seatStatus = $(this).attr("data-status");
 
@@ -42,9 +73,8 @@ export const bookingInteractionMethods = {
         self.toggleSeat(fullId);
       });
 
-    $(document)
-      .off("keydown", "g.interactive-seat")
-      .on("keydown", "g.interactive-seat", function (e) {
+    $root
+      .on(`keydown${state.namespace}`, "g.interactive-seat", function (e) {
         if (e.key !== "Enter" && e.key !== " ") {return;}
         const fullId = $(this).attr("data-full-id");
         const seatStatus = $(this).attr("data-status");
@@ -61,21 +91,22 @@ export const bookingInteractionMethods = {
         self.toggleSeat(fullId);
       });
 
-    if (this._pz && this._pz.dispose) {
-      try {
-        this._pz.dispose();
-      } catch (e) { }
+    const map = root.querySelector("#seatMap");
+    if (map) {
+      state.setupTimer = setTimeout(() => {
+        state.setupTimer = null;
+        if (!isCurrent() || !map.isConnected || root.querySelector("#seatMap") !== map) {return;}
+        this._pz = state.panzoom = initSeatMapPanzoom(map);
+        const svg = map.querySelector("svg");
+        if (svg) {
+          state.tooltipCleanup = attachSeatTooltipListeners(svg);
+          $(svg).find("g.interactive-seat").attr("tabindex", "0");
+        }
+      }, 100);
     }
-    setTimeout(() => {
-      this._pz = initSeatMapPanzoom();
-      attachSeatTooltipListeners("#seatMap svg");
-      const $seats = $("#seatMap svg g.interactive-seat");
-      $seats.attr("tabindex", "0");
-    }, 100);
 
-    $(document)
-      .off("click", ".zoom-btn")
-      .on("click", ".zoom-btn", function () {
+    $root
+      .on(`click${state.namespace}`, ".zoom-btn", function () {
         const action = $(this).data("zoom");
         if (!self._pz) {return;}
         if (action === "in") {self._pz.smoothZoom(0, 0, 1.15);}
@@ -84,15 +115,20 @@ export const bookingInteractionMethods = {
           if (self._pz._fit) {self._pz._fit();}
           else if (self._pz._center) {self._pz._center();}
         }
-        if (self._pz._clamp) {setTimeout(() => self._pz._clamp(), 160);}
+        const panzoom = state.panzoom;
+        if (panzoom?._clamp) {
+          const timer = setTimeout(() => {
+            state.clampTimers.delete(timer);
+            if (isCurrent() && state.panzoom === panzoom) {panzoom._clamp();}
+          }, 160);
+          state.clampTimers.add(timer);
+        }
       });
 
-    $(document)
-      .off("wheel.seatzoom")
-      .on("wheel.seatzoom", function () { });
-    $(document)
-      .off("click", "#continueToTickets")
-      .on("click", "#continueToTickets", async function () {
+    $root
+      .on(`wheel${state.namespace}`, function () { });
+    $root
+      .on(`click${state.namespace}`, "#continueToTickets", async function () {
         if (self.selectedSeats.length > 0) {
           self.bookingStep = 2;
           await self.renderBookingForm();
@@ -102,9 +138,8 @@ export const bookingInteractionMethods = {
         }
       });
 
-    $(document)
-      .off("click", ".assign-ticket-btn")
-      .on("click", ".assign-ticket-btn", async function () {
+    $root
+      .on(`click${state.namespace}`, ".assign-ticket-btn", async function () {
         const seat = $(this).data("seat");
         const ticketData = $(this).data("ticket");
         self.seatTicketTypes[seat] = ticketData;
@@ -112,26 +147,23 @@ export const bookingInteractionMethods = {
         self.updateProgressSteps();
       });
 
-    $(document)
-      .off("click", ".change-ticket-btn")
-      .on("click", ".change-ticket-btn", async function () {
+    $root
+      .on(`click${state.namespace}`, ".change-ticket-btn", async function () {
         const seat = $(this).data("seat");
         delete self.seatTicketTypes[seat];
         await self.renderBookingForm();
         self.updateProgressSteps();
       });
 
-    $(document)
-      .off("click", "#backToSeats")
-      .on("click", "#backToSeats", async function () {
+    $root
+      .on(`click${state.namespace}`, "#backToSeats", async function () {
         self.bookingStep = 1;
         await self.renderBookingForm();
         self.updateProgressSteps();
       });
 
-    $(document)
-      .off("click", "#continueToReview")
-      .on("click", "#continueToReview", async function () {
+    $root
+      .on(`click${state.namespace}`, "#continueToReview", async function () {
         const allAssigned = self.selectedSeats.every(
           (seat) => self.seatTicketTypes[seat]
         );
@@ -144,24 +176,22 @@ export const bookingInteractionMethods = {
         }
       });
 
-    $(document)
-      .off("click", "#backToTickets")
-      .on("click", "#backToTickets", async function () {
+    $root
+      .on(`click${state.namespace}`, "#backToTickets", async function () {
         self.bookingStep = 2;
         await self.renderBookingForm();
         self.updateProgressSteps();
       });
 
-    $(document)
-      .off("click", "#continueToBooking")
-      .on("click", "#continueToBooking", async function () {
+    $root
+      .on(`click${state.namespace}`, "#continueToBooking", async function () {
         const user = storage.getUser();
 
         // Validate guest information if not logged in
         if (!user) {
-          const guestName = $("#guestName").val()?.trim();
-          const guestEmail = $("#guestEmail").val()?.trim();
-          const guestPhone = $("#guestPhone").val()?.trim();
+          const guestName = $root.find("#guestName").val()?.trim();
+          const guestEmail = $root.find("#guestEmail").val()?.trim();
+          const guestPhone = $root.find("#guestPhone").val()?.trim();
 
           if (!guestName || !guestEmail || !guestPhone) {
             notify.error("Please fill in all contact information");
@@ -180,24 +210,22 @@ export const bookingInteractionMethods = {
         self.updateProgressSteps();
       });
 
-    $(document)
-      .off("click", "#backToReview")
-      .on("click", "#backToReview", async function () {
+    $root
+      .on(`click${state.namespace}`, "#backToReview", async function () {
         self.bookingStep = 3;
         await self.renderBookingForm();
         self.updateProgressSteps();
       });
 
-    $(document)
-      .off("click", "#submitBooking")
-      .on("click", "#submitBooking", function () {
-        if (!$("#submitBooking").prop("disabled")) {
+    $root
+      .on(`click${state.namespace}`, "#submitBooking", function () {
+        if (!$(this).prop("disabled")) {
           self.confirmBooking();
         }
       });
 
     // Add real-time validation for guest form fields
-    $("#guestEmail").on("blur", function () {
+    $root.on(`blur${state.namespace}`, "#guestEmail", function () {
       const email = $(this).val()?.trim();
       if (email) {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -213,7 +241,7 @@ export const bookingInteractionMethods = {
       }
     });
 
-    $("#guestPhone").on("blur", function () {
+    $root.on(`blur${state.namespace}`, "#guestPhone", function () {
       const phone = $(this).val()?.trim();
       if (phone && phone.length < 8) {
         $(this).addClass("border-red-500");
@@ -226,7 +254,7 @@ export const bookingInteractionMethods = {
       }
     });
 
-    $("#guestName").on("blur", function () {
+    $root.on(`blur${state.namespace}`, "#guestName", function () {
       const name = $(this).val()?.trim();
       if (name && name.length < 2) {
         $(this).addClass("border-red-500");
@@ -238,6 +266,10 @@ export const bookingInteractionMethods = {
         $(this).next(".error-message").remove();
       }
     });
+  },
+
+  cleanup() {
+    releaseInteractions(this);
   },
 
   computeRowLabel(section, rowIndex) {
