@@ -77,6 +77,22 @@ test("page booking load preserves a numeric-zero showtime viewer", async () => {
   expect(document.getElementById("seat-map-content").textContent).toBe("Seat map");
 });
 
+test("page booking load records an occupancy claim for every showtime", async () => {
+  vi.spyOn(bookingService, "fetchBookingsByPerformance").mockResolvedValue([]);
+  vi.spyOn(performanceService, "getAvailability").mockResolvedValue({
+    availability: { showtimes: [{ id: 0, occupiedSeatIds: [" HALL-A9 "] }, { id: 1, occupiedSeatIds: [] }] },
+  });
+  const context = { ...contextFor(showtimeBookingMethods), _bookingsCache: new Map(), _cacheTTL: 30000,
+    updateShowtimeStats: vi.fn(), renderLoadingState: () => "", renderSeatMapError: vi.fn(),
+    _selectedShowtimeId: 0, _bookingsLoaded: false, _bookingsData: null };
+  context._currentPerformance.id = "p1";
+  document.body.innerHTML = "<div id=\"seat-map-content\">Seat map</div>";
+  await context.loadBookingData(0, 0);
+  expect(context._occupiedByShowtime.get("0")).toEqual(["hall-a9"]);
+  expect(context._occupiedByShowtime.get("1")).toEqual([]);
+  expect(performanceService.getAvailability).toHaveBeenCalledExactlyOnceWith("p1");
+});
+
 test("page polling refreshes a numeric-zero showtime", async () => {
   vi.useFakeTimers();
   vi.spyOn(performanceService, "getAvailability").mockResolvedValue({ availability: { occupiedSeatIds: [] } });

@@ -39,3 +39,15 @@ it("keeps legacy and blocked claims consistent after details load and on refresh
   expect([...document.querySelectorAll(".showtime-item")].map((item) => item.querySelector(".text-green-700").textContent)).toEqual(["3", "3"]);
   document.body.innerHTML = "";
 });
+
+it("counts an occupancy claim that has no booking row", () => {
+  const page = makePage(true);
+  page._occupiedByShowtime = new Map([["0", [" HALL-A2 "]], ["b", ["hall-a2"]]]);
+  expect(cards(page).map((card) => card.values)).toEqual([["6", "2", "2", "67%"], ["6", "2", "2", "67%"]]);
+});
+
+it("keeps server counts when a loaded showtime has no occupancy list", () => {
+  const page = makePage(true);
+  page._occupiedByShowtime = new Map([["0", []]]);
+  expect(cards(page).map((card) => card.values)).toEqual([["6", "3", "1", "50%"], ["6", "4", "0", "33%"]]);
+});

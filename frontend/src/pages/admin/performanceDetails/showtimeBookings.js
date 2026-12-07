@@ -1,5 +1,6 @@
 import { hasShowtimeId } from "@utils/bookingInventory.js";
-import { buildSeatStatusMap, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
+import { calculateBookingStatistics, normalizeOccupiedSeatIds, showtimeClaimMap } from "@utils/seatStatusCalculator.js";
+import { performanceService } from "@services/performanceService.js";
 import page from "page";
 import { bookingService } from "@services/bookingService.js";
 import { performanceAPI } from "@services/index.js";
@@ -268,9 +269,9 @@ export const showtimeBookingMethods = {
       if (!showtime) {return;}
 
       const totalSeats = showtime.totalSeats ?? this._currentPerformance?.capacityPerShowtime ?? this.calculateTotalSeatsFromSeatMap() ?? 0;
-      const { bookedSeats, availableSeats, occupancyPercentage } = calculateBookingStatistics(
-        buildSeatStatusMap(this._bookingsData, this._currentPerformance?.seatMap, showtimeId), totalSeats,
-      );
+      const stats = this.showtimeInventoryStats(showtimeId, totalSeats);
+      if (!stats) {return;}
+      const { bookedSeats, availableSeats, occupancyPercentage } = stats;
 
       const statsContainer = item.querySelector(".grid.grid-cols-2");
       if (statsContainer) {
@@ -294,6 +295,13 @@ export const showtimeBookingMethods = {
         }
       }
     });
+  },
+
+  showtimeInventoryStats(showtimeId, totalSeats) {
+    const statusMap = showtimeClaimMap(
+      this._bookingsData, this._currentPerformance?.seatMap, showtimeId, this._occupiedByShowtime,
+    );
+    return statusMap ? calculateBookingStatistics(statusMap, totalSeats) : null;
   },
 
   calculateTotalSeatsFromSeatMap() {
@@ -340,8 +348,10 @@ export const showtimeBookingMethods = {
     const cacheKey = `bookings-${performance.id}`;
     const cachedData = this._bookingsCache.get(cacheKey);
 
-    if (cachedData && Date.now() - cachedData.timestamp < this._cacheTTL) {
+    if (cachedData && cachedData.occupiedByShowtime instanceof Map &&
+        Date.now() - cachedData.timestamp < this._cacheTTL) {
       this._bookingsData = cachedData.data;
+      this._occupiedByShowtime = cachedData.occupiedByShowtime;
       this._bookingsLoaded = true;
       return;
     }
@@ -362,21 +372,34 @@ export const showtimeBookingMethods = {
     }
 
     try {
-      const bookings = await bookingService.fetchBookingsByPerformance(performance.id, {
-        maxRetries: maxRetries,
-        retryDelay: 1000
-      });
+      const [bookings, availabilityResult] = await Promise.all([
+        bookingService.fetchBookingsByPerformance(performance.id, {
+          maxRetries: maxRetries,
+          retryDelay: 1000
+        }),
+        performanceService.getAvailability(performance.id),
+      ]);
 
       if (controller.signal.aborted || this._abortController !== controller) {
         return;
       }
+      const showtimes = (availabilityResult?.availability || availabilityResult)?.showtimes;
+      if (!Array.isArray(showtimes) || showtimes.some((showtime) => !Array.isArray(showtime?.occupiedSeatIds))) {
+        throw new Error("Availability response did not include occupied seats");
+      }
+      const occupiedByShowtime = new Map(showtimes.map((showtime) => [
+        String(showtime.id ?? showtime.showtimeId),
+        normalizeOccupiedSeatIds(showtime.occupiedSeatIds),
+      ]));
 
       this._bookingsData = bookings;
+      this._occupiedByShowtime = occupiedByShowtime;
       this._bookingsLoaded = true;
       this._bookingsLoading = false;
 
       this._bookingsCache.set(cacheKey, {
         data: bookings,
+        occupiedByShowtime,
         timestamp: Date.now(),
       });
 

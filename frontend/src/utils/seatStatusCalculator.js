@@ -71,15 +71,6 @@ export function buildSeatStatusMap(bookings, seatMap, showtimeId = null) {
   return statusMap;
 }
 
-/**
- * Mark occupancy-table claims that have no booking row.
- * Existing booking statuses, including reserved, stay in place.
- * The returned map is the same map that was passed in.
- *
- * @param {Map} statusMap - Seat status map from bookings and blocks
- * @param {Array} occupiedSeatIds - Occupied seat ids for this showtime
- * @returns {Map} The same status map, with unlisted claims marked booked
- */
 export function normalizeOccupiedSeatIds(occupiedSeatIds) {
   const seen = new Set();
   const normalized = [];
@@ -93,6 +84,23 @@ export function normalizeOccupiedSeatIds(occupiedSeatIds) {
   return normalized;
 }
 
+export function showtimeClaimMap(bookings, seatMap, showtimeId, occupiedByShowtime) {
+  const map = buildSeatStatusMap(bookings, seatMap, showtimeId);
+  if (!(occupiedByShowtime instanceof Map)) {return map;}
+  const ids = occupiedByShowtime.get(String(showtimeId));
+  if (!Array.isArray(ids)) {return null;}
+  return claimUnlistedOccupiedSeats(map, ids);
+}
+
+/**
+ * Mark occupancy-table claims that have no booking row.
+ * Existing booking statuses, including reserved, stay in place.
+ * The returned map is the same map that was passed in.
+ *
+ * @param {Map} statusMap - Seat status map from bookings and blocks
+ * @param {Array} occupiedSeatIds - Occupied seat ids for this showtime
+ * @returns {Map} The same status map, with unlisted claims marked booked
+ */
 export function claimUnlistedOccupiedSeats(statusMap, occupiedSeatIds) {
   const map = statusMap instanceof Map ? statusMap : new Map();
   for (const seatId of normalizeOccupiedSeatIds(occupiedSeatIds)) {

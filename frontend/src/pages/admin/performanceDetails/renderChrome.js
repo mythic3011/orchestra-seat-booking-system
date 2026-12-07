@@ -1,5 +1,4 @@
 import { hasShowtimeId } from "@utils/bookingInventory.js";
-import { buildSeatStatusMap, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
 import dayjs from "dayjs";
 import { getPerformanceImageUrl, getImageFallbackSvg } from "@utils/imageUtils.js";
 import { escapeHtml } from "@utils/utils.js";
@@ -528,9 +527,7 @@ export const renderChromeMethods = {
             const dayOfWeek = dayjs(st.dateTime || st.datetime).format("dddd");
 
             const totalSeats = st.totalSeats ?? this._currentPerformance?.capacityPerShowtime ?? this.calculateTotalSeatsFromSeatMap() ?? 0;
-            const stats = this._bookingsLoaded ? calculateBookingStatistics(
-              buildSeatStatusMap(this._bookingsData, this._currentPerformance?.seatMap, showtimeId), totalSeats,
-            ) : null;
+            const stats = this._bookingsLoaded ? this.showtimeInventoryStats(showtimeId, totalSeats) : null;
             const bookedSeats = stats?.bookedSeats ?? st.bookedSeats ?? 0;
             const availableSeats = stats?.availableSeats ?? st.availableSeats ?? totalSeats;
             const occupancyPercentage = stats?.occupancyPercentage ?? (totalSeats > 0

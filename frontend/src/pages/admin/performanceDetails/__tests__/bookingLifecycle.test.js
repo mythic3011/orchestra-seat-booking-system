@@ -7,6 +7,9 @@ vi.mock("@services/bookingService.js", () => ({
   bookingService: { fetchBookingsByPerformance: vi.fn() },
 }));
 vi.mock("@services/index.js", () => ({ performanceAPI: {} }));
+vi.mock("@services/performanceService.js", () => ({
+  performanceService: { getAvailability: vi.fn(async () => ({ availability: { showtimes: [] } })) },
+}));
 
 describe.each([
   ["page", showtimeBookingMethods],

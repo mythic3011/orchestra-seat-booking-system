@@ -922,6 +922,9 @@ export const seatMapMethods = {
         if (this.detectBookingChanges(bookings) || occupancyChanged) {
           this._bookingsData = bookings;
           this._occupiedSeatIds = normalizedOccupiedSeatIds;
+          if (this._occupiedByShowtime instanceof Map) {
+            this._occupiedByShowtime.set(String(showtimeId), normalizedOccupiedSeatIds);
+          }
           this._seatStatusMap = claimUnlistedOccupiedSeats(
             buildSeatStatusMap(bookings, performance.seatMap, showtimeId),
             normalizedOccupiedSeatIds,
