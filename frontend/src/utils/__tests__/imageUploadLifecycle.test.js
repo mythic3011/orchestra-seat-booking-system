@@ -1,15 +1,19 @@
-import { beforeEach, afterEach, expect, test, vi } from "vitest";
+import { beforeEach, afterEach, expect, test, vi, describe } from "vitest";
 import $ from "jquery";
 const { read, validate, upload, success, error } = vi.hoisted(() => ({ read: vi.fn(), validate: vi.fn(), upload: vi.fn(), success: vi.fn(), error: vi.fn() }));
 vi.mock("../core/fileHandler.js", () => ({ fileHandler: { readAsDataURL: read, validateFile: validate, upload } }));
 vi.mock("../ui/notification.js", () => ({ notify: { success, error } }));
-import { initImageUpload, clearImageUpload } from "../../components/ImageUpload.js";
+import * as rootUpload from "../../components/ImageUpload.js";
+import * as legacyUpload from "../../components/forms/ImageUpload.js";
 let originalDollar;
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 const render = () => { document.body.innerHTML = "<input id=\"file\" type=\"file\"><div id=\"preview\"></div>"; };
 const change = (files = [{ name: "sample" }]) => { const input = document.getElementById("file"); Object.defineProperty(input, "files", { value: files, configurable: true }); return $(input).triggerHandler("change"); };
 beforeEach(() => { originalDollar = globalThis.$; globalThis.$ = $; vi.resetAllMocks(); validate.mockReturnValue(true); read.mockResolvedValue("data:image/png;base64,AA"); render(); });
 afterEach(() => { document.body.innerHTML = ""; globalThis.$ = originalDollar; });
+for (const [name, api] of [["root", rootUpload], ["forms", legacyUpload]]) {
+  const { initImageUpload, clearImageUpload } = api;
+  describe(name, () => {
 test("repeated initialization reads a selection once", async () => { initImageUpload("file", "preview"); initImageUpload("file", "preview"); await change(); expect(read).toHaveBeenCalledTimes(1); });
 test("a newer selection owns preview and callbacks", async () => {
   const old = deferred(); read.mockReturnValueOnce(old.promise).mockResolvedValue("data:image/png;base64,BB"); const selected = vi.fn(); initImageUpload("file", "preview", { onImageSelect: selected });
@@ -38,3 +42,6 @@ test("stale upload completion cannot notify or call completion", async () => {
   expect(success).not.toHaveBeenCalled(); expect(complete).not.toHaveBeenCalled();
 });
 test("ordinary selection keeps preview and callback behavior", async () => { const selected = vi.fn(); initImageUpload("file", "preview", { onImageSelect: selected }); await change(); expect(document.querySelector("img")).not.toBeNull(); expect(selected).toHaveBeenCalledTimes(1); });
+
+  });
+}

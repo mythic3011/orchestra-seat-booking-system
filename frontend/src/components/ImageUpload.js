@@ -12,7 +12,6 @@ export function createImageUpload({
   preview = true,
   previewSize = "24",
   accept = "image/*",
-  maxSize = 5,
   required = false,
   defaultImage = null,
   helpText = "PNG, JPG, GIF up to 5MB",
