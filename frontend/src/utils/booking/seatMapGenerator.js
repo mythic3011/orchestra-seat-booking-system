@@ -237,6 +237,7 @@ export const seatMapGenerator = {
     interactive
   ) {
     let html = "";
+    const selectedIds = new Set(selectedSeats);
 
     layoutConfig.sections.forEach((section, sectionIndex) => {
       const layout = sectionLayouts[sectionIndex];
@@ -305,7 +306,7 @@ export const seatMapGenerator = {
             String(seatDetail.status || "").toLowerCase()
           );
           const isSelected =
-            selectedSeats.includes(fullId) || selectedSeats.includes(seatId);
+            selectedIds.has(fullId) || selectedIds.has(seatId);
           const seatX = seatPosition(columnNumber);
           const seatColor = isSelected
             ? SeatStatusColors.selected.rgb
@@ -349,6 +350,7 @@ export const seatMapGenerator = {
     viewport = null
   ) {
     let html = "";
+    const selectedIds = new Set(selectedSeats);
     const bufferRows = 2;
     layoutConfig.sections.forEach((section, sectionIndex) => {
       const layout = sectionLayouts[sectionIndex];
@@ -441,7 +443,7 @@ export const seatMapGenerator = {
               String(seatDetail.status || "").toLowerCase()
             );
             const isSelected =
-              selectedSeats.includes(fullId) || selectedSeats.includes(seatId);
+              selectedIds.has(fullId) || selectedIds.has(seatId);
 
             const seatX = seatPosition(columnNumber);
 
@@ -754,6 +756,7 @@ export const seatMapGenerator = {
     interactive = true
   ) {
     let html = "";
+    const selectedIds = new Set(selectedSeats);
 
     for (let row = 0; row < rows; row++) {
       const rowY =
@@ -765,7 +768,7 @@ export const seatMapGenerator = {
         const seatNumber = seat + 1;
         const seatId = `${rowLetter}${seatNumber}`;
         const seatDetail = seatDetails[seatId] || { status: "available" };
-        const isSelected = selectedSeats.includes(seatId);
+        const isSelected = selectedIds.has(seatId);
 
         const seatColor = isSelected
           ? SeatStatusColors.selected.rgb
