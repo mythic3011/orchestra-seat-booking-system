@@ -2,8 +2,8 @@ import dayjs from "dayjs";
 import $ from "jquery";
 import Swal from "sweetalert2";
 import { createModal, openModal, closeModal } from "@components/Modal.js";
-import { performanceService } from "@services/performanceService.js";
-import { buildSeatDetails } from "@utils/seatStatusCalculator.js";
+import { batchUpdateSeatStatus, performanceService } from "@services/performanceService.js";
+import { buildSeatDetails, buildSeatStatusMap } from "@utils/seatStatusCalculator.js";
 import { getSectionColor } from "@utils/colors.js";
 import { seatUtils } from "@utils/booking/seatUtils.js";
 import { initializeSeatDetails } from "@utils/booking/seatUtils.js";
@@ -14,6 +14,7 @@ import { notify } from "@utils/ui/notification.js";
 import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
 
 const seatEditors = new WeakMap();
+const pendingBatches = new WeakSet();
 
 export const seatEditingMethods = {
   updateStats() {
@@ -205,7 +206,7 @@ export const seatEditingMethods = {
     let panzoom = null;
     let tooltip = null;
     let closed = false;
-    const editor = { saving: false, dispose: null };
+    const editor = { saving: false, dispose: null, save };
     const isCurrent = () => seatEditors.get(this) === editor &&
       this.selectedPerformance === performance && this.selectedShowtime === showtime &&
       performance.showtimes === showtimes && showtimes[showtimeIndex] === showtime &&
@@ -298,7 +299,7 @@ export const seatEditingMethods = {
         renderMap();
       })
       .on("click.seatEditor", "#save-seats-btn", async () => {
-        if (!canEdit()) {return;}
+        if (!canEdit() || pendingBatches.has(this)) {return;}
         editor.saving = true;
         save.disabled = true;
         const updatedShowtimes = showtimes.slice();
@@ -324,11 +325,69 @@ export const seatEditingMethods = {
       });
 
     openModal(modalId, { onOpen: renderMap });
+  },
 
+  saveSeatEditorDraft() {
+    seatEditors.get(this)?.save.click();
   },
 
   async batchOperations() {
-    const result = await Swal.fire({
+    const performance = this.selectedPerformance;
+    const showtime = this.selectedShowtime;
+    const showtimeId = showtime?.id ?? showtime?.showtimeId ?? "";
+    const indexMap = performance?.seatMap?.indexMap;
+    if (!performance?.id || showtimeId === "" || !indexMap) {
+      notify.warning("Select a showtime with a seat map");
+      return;
+    }
+    const root = document.getElementById("seatMapContainer");
+    const isCurrent = () => root?.isConnected && document.getElementById("seatMapContainer") === root &&
+      this.selectedPerformance === performance && this.selectedShowtime === showtime;
+    const apply = async (status, matches, popup) => {
+      if (!isCurrent() || pendingBatches.has(this) || seatEditors.get(this)?.saving) {return;}
+      const statusMap = this.seatStatusMap;
+      const blocked = new Set(performance.seatMap.blockedSeats?.[String(showtimeId)] || []);
+      const ids = [];
+      for (const [id, seat] of Object.entries(indexMap)) {
+        const currentStatus = statusMap?.get(id)?.status;
+        if (seat.unavailable || currentStatus === "booked" || currentStatus === "reserved" ||
+            !matches(seat)) {continue;}
+        if (status === "available" ? blocked.has(id) : !blocked.has(id) && currentStatus !== "blocked") {
+          ids.push(id);
+        }
+      }
+      if (!ids.length) {
+        notify.info("No matching seats need an update");
+        return;
+      }
+      pendingBatches.add(this);
+      try {
+        try {
+          await batchUpdateSeatStatus(performance.id, String(showtimeId), ids, status);
+        } catch {
+          if (isCurrent()) {notify.error("Failed to update seats");}
+          return;
+        }
+        if (!isCurrent()) {return;}
+        if (Swal.getPopup() === popup) {Swal.close();}
+        try {
+          const refreshed = await performanceService.getById(performance.id);
+          if (!isCurrent()) {return;}
+          if (!refreshed?.seatMap?.indexMap) {throw new Error("Seat map unavailable");}
+          performance.seatMap = refreshed.seatMap;
+          this.seatStatusMap = buildSeatStatusMap(this.bookingsData, refreshed.seatMap, showtimeId);
+          this.renderSeatMap();
+          this.updateStats();
+        } catch {
+          if (isCurrent()) {notify.warning("Seats were updated. Reload to see their current status.");}
+          return;
+        }
+        notify.success(status === "blocked" ? "Seats blocked" : "Seat blocks removed");
+      } finally {
+        pendingBatches.delete(this);
+      }
+    };
+    await Swal.fire({
       title:
         "<i class=\"fas fa-layer-group text-purple-600 mr-2\"></i>Batch Operations",
       html: `
@@ -350,100 +409,41 @@ export const seatEditingMethods = {
       showCancelButton: true,
       showConfirmButton: false,
       cancelButtonText: "Close",
-      didOpen: () => {
-        document
-          .getElementById("block-all")
-          .addEventListener("click", async () => {
-            const confirm = await Swal.fire({
-              title: "Block All Seats?",
-              text: "This will block all seats in this showtime",
-              icon: "warning",
-              showCancelButton: true,
-              confirmButtonText: "Yes, block all",
-            });
-
-            if (confirm.isConfirmed) {
-              Object.keys(this.selectedShowtime.seatDetails).forEach(
-                (seatId) => {
-                  this.selectedShowtime.seatDetails[seatId].status = "blocked";
-                }
-              );
-              await this.saveChanges();
-              this.renderSeatMap();
-              this.updateStats();
-              Swal.close();
-              notify.success("All seats blocked");
-            }
+      didOpen: (popup) => {
+        popup.querySelector("#block-all").addEventListener("click", async () => {
+          const confirm = await Swal.fire({
+            title: "Block All Seats?",
+            text: "This will block unbooked seats in this showtime",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Yes, block all",
           });
-
-        document
-          .getElementById("available-all")
-          .addEventListener("click", async () => {
-            Object.keys(this.selectedShowtime.seatDetails).forEach((seatId) => {
-              this.selectedShowtime.seatDetails[seatId].status = "available";
-            });
-            await this.saveChanges();
-            this.renderSeatMap();
-            this.updateStats();
-            Swal.close();
-            notify.success("All seats made available");
+          if (confirm.isConfirmed) {await apply("blocked", () => true, popup);}
+        });
+        popup.querySelector("#available-all").addEventListener("click", () =>
+          apply("available", () => true, popup));
+        popup.querySelector("#block-row").addEventListener("click", async () => {
+          const { value } = await Swal.fire({
+            title: "Enter Row Letter",
+            input: "text",
+            inputPlaceholder: "e.g., A, B, C",
+            showCancelButton: true,
           });
-
-        document
-          .getElementById("block-row")
-          .addEventListener("click", async () => {
-            const { value: row } = await Swal.fire({
-              title: "Enter Row Letter",
-              input: "text",
-              inputPlaceholder: "e.g., A, B, C",
-              showCancelButton: true,
-            });
-
-            if (row) {
-              const rowUpper = row.toUpperCase();
-              Object.keys(this.selectedShowtime.seatDetails).forEach(
-                (seatId) => {
-                  if (seatId.startsWith(rowUpper)) {
-                    this.selectedShowtime.seatDetails[seatId].status =
-                      "blocked";
-                  }
-                }
-              );
-              await this.saveChanges();
-              this.renderSeatMap();
-              this.updateStats();
-              Swal.close();
-              notify.success(`Row ${rowUpper} blocked`);
-            }
+          const row = value?.trim().toUpperCase();
+          if (row) {await apply("blocked", seat => seat.rowLabel?.toUpperCase() === row, popup);}
+        });
+        popup.querySelector("#block-column").addEventListener("click", async () => {
+          const { value } = await Swal.fire({
+            title: "Enter Seat Number",
+            input: "number",
+            inputPlaceholder: "e.g., 1, 2, 3",
+            showCancelButton: true,
           });
-
-        document
-          .getElementById("block-column")
-          .addEventListener("click", async () => {
-            const { value: col } = await Swal.fire({
-              title: "Enter Seat Number",
-              input: "number",
-              inputPlaceholder: "e.g., 1, 2, 3",
-              showCancelButton: true,
-            });
-
-            if (col) {
-              Object.keys(this.selectedShowtime.seatDetails).forEach(
-                (seatId) => {
-                  const seatNum = seatId.match(/\d+/)?.[0];
-                  if (seatNum === col) {
-                    this.selectedShowtime.seatDetails[seatId].status =
-                      "blocked";
-                  }
-                }
-              );
-              await this.saveChanges();
-              this.renderSeatMap();
-              this.updateStats();
-              Swal.close();
-              notify.success(`Column ${col} blocked`);
-            }
-          });
+          const number = Number(value);
+          if (Number.isSafeInteger(number) && number > 0) {
+            await apply("blocked", seat => seat.seatNumber === number, popup);
+          }
+        });
       },
     });
   },
@@ -487,19 +487,6 @@ export const seatEditingMethods = {
     URL.revokeObjectURL(url);
 
     notify.success("Seat map exported successfully!");
-  },
-
-  async saveChanges() {
-    try {
-      await performanceService.update(
-        this.selectedPerformance.id,
-        this.selectedPerformance
-      );
-      notify.success("Seat layout saved successfully");
-    } catch (error) {
-      console.error("Error saving seat layout:", error);
-      notify.error("Failed to save seat layout");
-    }
   },
 
   async advancedSelection() {

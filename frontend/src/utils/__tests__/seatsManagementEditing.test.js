@@ -1,14 +1,22 @@
 import $ from "jquery";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-const { update, notify, panzoom, dispose, tooltipDestroy } = vi.hoisted(() => ({
+const { update, updateInventory, getById, fire, getPopup, notify, panzoom, dispose, tooltipDestroy } = vi.hoisted(() => ({
   update: vi.fn(),
-  notify: { error: vi.fn(), success: vi.fn(), warning: vi.fn() },
+  updateInventory: vi.fn(),
+  getById: vi.fn(),
+  fire: vi.fn(),
+  getPopup: vi.fn(),
+  notify: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() },
   panzoom: vi.fn(),
   dispose: vi.fn(),
   tooltipDestroy: vi.fn(),
 }));
-vi.mock("@services/performanceService.js", () => ({ performanceService: { update } }));
+vi.mock("@services/performanceService.js", () => ({
+  performanceService: { update, getById },
+  batchUpdateSeatStatus: updateInventory,
+}));
+vi.mock("sweetalert2", () => ({ default: { fire, getPopup, close: vi.fn() } }));
 vi.mock("@utils/ui/notification.js", () => ({ notify }));
 vi.mock("@utils/panzoomSeatMap.js", () => ({ initSeatMapPanzoom: panzoom }));
 vi.mock("@utils/ui/seatMapTooltip.js", () => ({
@@ -16,6 +24,8 @@ vi.mock("@utils/ui/seatMapTooltip.js", () => ({
 }));
 import { closeModal } from "@components/Modal.js";
 import { seatEditingMethods } from "../../pages/admin/seatsManagement/editing.js";
+import { seatDataMethods } from "../../pages/admin/seatsManagement/data.js";
+import { keyboard } from "@utils/ui/keyboard.js";
 
 let page;
 const modal = () => document.getElementById("editSeatsModal");
@@ -33,6 +43,10 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   update.mockReset().mockResolvedValue({});
+  updateInventory.mockReset().mockResolvedValue({});
+  getById.mockReset();
+  fire.mockReset();
+  getPopup.mockReset();
   panzoom.mockReturnValue({ dispose });
   document.body.innerHTML = "<div id=\"seatMapContainer\"></div>";
   const showtime = { id: "s1", seatLayout: { rows: 1, seatsPerRow: 1 }, seatDetails: { A1: { status: "available" } } };
@@ -143,4 +157,95 @@ test("page cleanup disposes the editor and suppresses a late save completion", a
   expect(page.selectedShowtime.seatDetails.A1.status).toBe("available");
   expect(page.updateStats).not.toHaveBeenCalled();
   expect(notify.success).not.toHaveBeenCalled();
+});
+
+async function openBatch() {
+  const seatMap = {
+    indexMap: {
+      "level-2-aa1": { rowLabel: "AA", seatNumber: 1 },
+      "level-2-a11": { rowLabel: "A", seatNumber: 11 },
+      "level-2-aa3": { rowLabel: "AA", seatNumber: 3 },
+      "level-2-aa4": { rowLabel: "AA", seatNumber: 4, unavailable: true },
+    },
+    blockedSeats: { s1: [], s2: ["level-2-aa1"] },
+  };
+  page.selectedPerformance.seatMap = seatMap;
+  page.seatStatusMap = new Map([["level-2-aa3", { status: "reserved" }]]);
+  const popup = document.createElement("div");
+  document.body.append(popup);
+  fire.mockImplementationOnce(config => {
+    popup.innerHTML = config.html;
+    config.didOpen(popup);
+    return Promise.resolve({ isConfirmed: false });
+  });
+  getPopup.mockReturnValue(popup);
+  await page.batchOperations();
+  return { popup, seatMap };
+}
+
+test.each([["block-row", " aa "], ["block-column", 1]])("batch %s uses canonical seat IDs and refreshes inventory", async (button, value) => {
+  const { popup, seatMap } = await openBatch();
+  fire.mockResolvedValueOnce({ value });
+  getById.mockResolvedValueOnce({ seatMap: { ...seatMap, blockedSeats: { ...seatMap.blockedSeats, s1: ["level-2-aa1"] } } });
+  popup.querySelector(`#${button}`).click();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(updateInventory).toHaveBeenCalledExactlyOnceWith("p1", "s1", ["level-2-aa1"], "blocked");
+  expect(update).not.toHaveBeenCalled();
+  expect(page.seatStatusMap.get("level-2-aa1")?.status).toBe("blocked");
+  expect(page.renderSeatMap).toHaveBeenCalledOnce();
+});
+
+test("failed unblocking preserves canonical state and reports the failure once", async () => {
+  const { popup, seatMap } = await openBatch();
+  seatMap.blockedSeats.s1 = ["level-2-aa1"];
+  updateInventory.mockRejectedValueOnce(new Error("unavailable"));
+  popup.querySelector("#available-all").click();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(updateInventory).toHaveBeenCalledExactlyOnceWith("p1", "s1", ["level-2-aa1"], "available");
+  expect(seatMap.blockedSeats.s1).toEqual(["level-2-aa1"]);
+  expect(getById).not.toHaveBeenCalled();
+  expect(notify.error).toHaveBeenCalledOnce();
+  expect(notify.success).not.toHaveBeenCalled();
+});
+
+test("a completed update followed by a failed refresh reports that distinction", async () => {
+  const { popup } = await openBatch();
+  fire.mockResolvedValueOnce({ isConfirmed: true });
+  getById.mockRejectedValueOnce(new Error("unavailable"));
+  popup.querySelector("#block-all").click();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(updateInventory).toHaveBeenCalledExactlyOnceWith("p1", "s1", ["level-2-aa1", "level-2-a11"], "blocked");
+  expect(notify.warning).toHaveBeenCalledWith("Seats were updated. Reload to see their current status.");
+  expect(notify.error).not.toHaveBeenCalled();
+});
+
+test("a batch confirmation cannot target a newly selected showtime", async () => {
+  const { popup } = await openBatch();
+  let confirm;
+  fire.mockImplementationOnce(() => new Promise(resolve => { confirm = resolve; }));
+  popup.querySelector("#block-all").click();
+  page.selectedShowtime = page.selectedPerformance.showtimes[1];
+  confirm({ isConfirmed: true });
+  await vi.advanceTimersByTimeAsync(0);
+  expect(updateInventory).not.toHaveBeenCalled();
+  expect(notify.success).not.toHaveBeenCalled();
+});
+
+test("the save shortcut uses the editor's save action and reports no premature success", async () => {
+  const bind = vi.spyOn(keyboard, "bind").mockImplementation(() => {});
+  try {
+    seatDataMethods.setupKeyboardShortcuts.call(page);
+    const [, saveDraft] = bind.mock.calls.find(([keys]) => keys === "ctrl+s, command+s");
+    saveDraft({ preventDefault() {} });
+    expect(update).not.toHaveBeenCalled();
+    await edit();
+    notify.success.mockClear();
+    saveDraft({ preventDefault() {} });
+    expect(update).toHaveBeenCalledOnce();
+    expect(notify.success).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(notify.success).toHaveBeenCalledOnce();
+  } finally {
+    bind.mockRestore();
+  }
 });

@@ -158,10 +158,7 @@ export const seatDataMethods = {
 
     keyboard.bind("ctrl+s, command+s", (e) => {
       e.preventDefault();
-      if (this.selectedShowtime) {
-        this.saveChanges();
-        notify.success("Changes saved");
-      }
+      this.saveSeatEditorDraft();
     });
 
     keyboard.bind("ctrl+z, command+z", (e) => {

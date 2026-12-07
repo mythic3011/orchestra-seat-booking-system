@@ -63,7 +63,6 @@ export const seatMapViewMethods = {
     if (showtime.seatDetails) {
       Object.entries(showtime.seatDetails).forEach(([seatId, detail]) => {
         if (seatDetails[seatId]) {
-          seatDetails[seatId].status = detail.status || seatDetails[seatId].status;
           if (detail.sectionIndex !== undefined) {
             seatDetails[seatId].sectionIndex = detail.sectionIndex;
           }

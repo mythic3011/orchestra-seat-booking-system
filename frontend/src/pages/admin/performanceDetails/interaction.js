@@ -2,6 +2,7 @@ import page from "page";
 import { getSeatColor } from "@utils/seatStatusCalculator.js";
 import { ROUTES } from "@config/routes.js";
 import { escapeHtml } from "@utils/utils.js";
+import { batchUpdateSeatStatus } from "@services/performanceService.js";
 
 export const interactionMethods = {
   async afterRender(params) {
@@ -1139,27 +1140,7 @@ export const interactionMethods = {
     this.showSeatUpdateLoading(seatIds);
 
     try {
-      const response = await fetch(
-        `/api/performances/${performanceId}/seats/batch-update`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            showtimeId: this._selectedShowtimeId,
-            seatIds: seatIds,
-            status: status,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Failed to update seats: ${response.statusText}`);
-      }
-
-      const result = await response.json();
+      const result = await batchUpdateSeatStatus(performanceId, this._selectedShowtimeId, seatIds, status);
 
       this.updateSeatColorsImmediately(seatIds, status);
 

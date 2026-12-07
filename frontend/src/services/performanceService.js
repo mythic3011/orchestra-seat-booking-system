@@ -12,11 +12,18 @@
 
 import dayjs from "dayjs";
 
-import { performanceAPI, handleApiError } from "./apiClient.js";
+import { apiClient, performanceAPI, handleApiError } from "./apiClient.js";
 import { ResponseExtractor } from "./responseExtractor.js";
 
 const hasPerformanceStatus = (performance, status) =>
   performance.ticketingInfo?.status === status || performance.status === status;
+
+export async function batchUpdateSeatStatus(performanceId, showtimeId, seatIds, status) {
+  const response = await apiClient.post(`/performances/${performanceId}/seats/batch-update`, {
+    showtimeId, seatIds, status,
+  });
+  return response.data;
+}
 
 const minimumPositivePrice = (entries, getPrice) => {
   let minimum = null;
