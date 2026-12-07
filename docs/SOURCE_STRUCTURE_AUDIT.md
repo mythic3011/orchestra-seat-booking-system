@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `1aa0a7cef58442e23a19f40d7c52c57cd65a031f`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `52825b842926cbd1f2a001e2f6ef6c49bf588e8d`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 554/554 JavaScript/JSX/CJS/MJS files; 6903 functions; 75 duplicate-body groups above the size threshold.
+Parsed 555/555 JavaScript/JSX/CJS/MJS files; 6915 functions; 75 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -26,7 +26,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/services/venueService.js:179 | <anonymous> | 28 | 2 |
 | frontend/src/utils/booking/seatMapGenerator.js:242 | <anonymous> | 28 | 2 |
 | e2e-role-tests/scripts/monitorProduction.js:322 | runMonitoring | 26 | 0 |
-| frontend/src/pages/admin/seatsManagement/editing.js:367 | apply | 26 | 1 |
+| frontend/src/pages/admin/seatsManagement/editing.js:434 | apply | 26 | 1 |
 | backend/src/services/performanceService.js:392 | <anonymous> | 26 | 1 |
 | frontend/src/components/VenueLayoutEditorSVG.js:93 | renderSVGPreview | 25 | 2 |
 | frontend/src/components/BookingCard.js:90 | renderGrid | 25 | 0 |

@@ -1,5 +1,5 @@
 {
-  "head": "1aa0a7cef58442e23a19f40d7c52c57cd65a031f",
+  "head": "52825b842926cbd1f2a001e2f6ef6c49bf588e8d",
   "sourceState": "working tree",
   "files": [
     {
@@ -1996,10 +1996,10 @@
     },
     {
       "path": "frontend/src/components/PerformanceCard.js",
-      "sha256": "55f41285f4827b0ead103f31f9655cca38becdc34ac6d0130db11a516c537b25",
-      "lines": 395,
-      "functionCount": 11,
-      "maxBranchScore": 16,
+      "sha256": "e552d0596387e49c1af768f2d101bb6f101ecd7ccdfeccb53ec922320ae056c3",
+      "lines": 373,
+      "functionCount": 8,
+      "maxBranchScore": 15,
       "maxLoopDepth": 0
     },
     {
@@ -2884,11 +2884,11 @@
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
-      "sha256": "663de7469c35e716f62ff9beedb04dabb67f4bf2fa2cc74686df647aba4192d5",
-      "lines": 816,
-      "functionCount": 49,
+      "sha256": "452b71cbee18f334fbb14f7c7a88c2e5c5b385275cbb10fea0dc94b14ca34bb4",
+      "lines": 883,
+      "functionCount": 53,
       "maxBranchScore": 26,
-      "maxLoopDepth": 1
+      "maxLoopDepth": 2
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/map.js",
@@ -3004,10 +3004,10 @@
     },
     {
       "path": "frontend/src/pages/user/DashboardPage.js",
-      "sha256": "c8814cf9c77c9389a3751c1649c08241ba88af2f7730ac3f15c93490e41da99f",
-      "lines": 449,
-      "functionCount": 23,
-      "maxBranchScore": 11,
+      "sha256": "3c28e6b2628c5b22eba9e7e0afcddda806a3b01b41ed3d5d9701ad510f96dbab",
+      "lines": 425,
+      "functionCount": 19,
+      "maxBranchScore": 7,
       "maxLoopDepth": 0
     },
     {
@@ -3260,9 +3260,9 @@
     },
     {
       "path": "frontend/src/services/performanceService.js",
-      "sha256": "6d57d93ff658afef692a4c1396cab46ad1c9f38a8729b9312a2749214932e5b0",
-      "lines": 369,
-      "functionCount": 39,
+      "sha256": "9665df493f12e6f128ba68f3cf3086fbd611c252285e2cb63ae9dcd04d3db222",
+      "lines": 349,
+      "functionCount": 34,
       "maxBranchScore": 11,
       "maxLoopDepth": 0
     },
@@ -3588,9 +3588,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/performanceStats.test.js",
-      "sha256": "a4334720e815ab834209e3f8fc791876c160da3cfa01087d6ee0e2879a8a8c20",
-      "lines": 42,
-      "functionCount": 7,
+      "sha256": "53c26376ab45917410a57cf15bca3413e91a793aee3b52b6ab8cece9c4978317",
+      "lines": 92,
+      "functionCount": 15,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
@@ -3692,9 +3692,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatsManagementEditing.test.js",
-      "sha256": "d7f3084483440ca2457ced913abed7bce44beeac5f2f067bd8bce17504093d2b",
-      "lines": 533,
-      "functionCount": 64,
+      "sha256": "538096cd24a674e18288ea3ecbae4b1f5bbd2f6346212ab5eb2f06be1e024163",
+      "lines": 601,
+      "functionCount": 70,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
@@ -3984,6 +3984,14 @@
       "lines": 240,
       "functionCount": 10,
       "maxBranchScore": 13,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/catalogPrice.js",
+      "sha256": "bd58cf434d94c3779b07b4afa2ac934eeade97e77fd821dc0d124bb17c47d530",
+      "lines": 64,
+      "functionCount": 6,
+      "maxBranchScore": 8,
       "maxLoopDepth": 1
     },
     {
@@ -5481,7 +5489,7 @@
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
       "name": "apply",
-      "line": 367,
+      "line": 434,
       "lines": 52,
       "branches": 26,
       "nodes": 332,
@@ -5731,7 +5739,7 @@
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
       "name": "updateStats",
-      "line": 22,
+      "line": 74,
       "lines": 101,
       "branches": 20,
       "nodes": 320,
