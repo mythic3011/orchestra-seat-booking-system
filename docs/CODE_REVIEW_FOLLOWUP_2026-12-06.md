@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 699 tests passed across 79 suites. The production build passed.
+- Latest isolated staged-source frontend: 701 tests passed across 79 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -939,3 +939,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - Each request uses one identity comparison at completion. The page retains one current request identity per operation. Superseded network calls can still finish and their results are discarded. Removing the unused loading snapshot also avoids serializing the old map HTML during URL-driven loading.
 - The 699 frontend tests pass across 79 suites and the production build passes. Scoped lint reports zero errors and eight existing warnings. The race tests control resolution order with mocked requests. Browser history navigation, live server interaction, and the backend suite were not rerun for this change.
 - The AST audit parses all 551 files, with 6,842 functions, 75 duplicate-body groups and 41 complexity candidates. The individual seat editor still has an open availability write issue.
+
+## Seats Management counts and capacity
+
+- The panel previously recomputed hall capacity from the layout and counted configured blocks from `showtime.seatDetails`, so it could miss blocks written by the inventory endpoint. It now uses the selected showtime's capacity and counts booked, reserved and blocked seats from the same status map as the sectioned seat display. Performances with no indexed map retain legacy configured blocks, with live status taking precedence for the same seat ID. Available seats are bounded at zero.
+- Removed one full pass over the seat index that reassigned each section's capacity to its existing value. With a supplied capacity, counting takes O(U) work for U entries in the status map, plus O(K log K) for displaying K section totals in order. Legacy configuration adds one pass over its seat details. An indexed performance missing both capacity fields and a map total derives capacity by enumerating index keys.
+- Both new tests fail against the previous source. All 701 frontend tests pass in 79 suites and the production build passes. All 336 tracked frontend files match the staged export. Scoped lint reports zero errors and three existing warnings. These checks use controlled DOM and mocked network responses. Live browser/server and backend tests were not rerun.
+- The AST audit parses 551 of 551 files, with 6,842 functions, 75 duplicate-body groups and 42 complexity candidates. Individual editor availability writes and Advanced Selection handoff remain open.

@@ -6,7 +6,7 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `c28aa2fc47844294803f0c08686bcdbe9c174cb7`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `079b86000edaa150eec8884e29f1d7e0afca5fd1`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
 Parsed 551/551 JavaScript/JSX/CJS/MJS files; 6842 functions; 75 duplicate-body groups above the size threshold.
 
@@ -36,7 +36,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/db/data/bookings.js:417 | generateSoldOutPerformance | 24 | 1 |
 | frontend/src/components/venueLayout/preview.js:71 | updatePreview | 23 | 2 |
 | backend/src/db/data/bookings.js:226 | selectSeatsForBooking | 23 | 0 |
-| frontend/src/pages/admin/seatsManagement/editing.js:346 | apply | 23 | 1 |
+| frontend/src/pages/admin/seatsManagement/editing.js:336 | apply | 23 | 1 |
 | frontend/src/utils/ui/seatMapTooltip.js:71 | <anonymous> | 23 | 0 |
 | frontend/src/utils/reports/ticketGenerator.js:43 | generatePDFDefinition | 22 | 0 |
 | backend/src/services/bookingService.js:159 | <anonymous> | 22 | 1 |
