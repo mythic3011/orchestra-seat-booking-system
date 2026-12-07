@@ -1,5 +1,5 @@
 {
-  "head": "1070ab05d5c5216823b1d4c0a3fbd4ffd77f96b7",
+  "head": "5f0b62b8ce0f757540a546f1ae1c55eb5291ed1c",
   "sourceState": "working tree",
   "files": [
     {
@@ -2892,9 +2892,9 @@
     },
     {
       "path": "frontend/src/pages/admin/users/profile.js",
-      "sha256": "6ea0a0e3bf9c424b72933d79e14dba6401e091e5d32dc56eabddce974b96aadd",
-      "lines": 767,
-      "functionCount": 45,
+      "sha256": "40d79c7073bd711759f65ae4dfa90eb892f2fdd2ff9a59948eb412740c2b7955",
+      "lines": 787,
+      "functionCount": 51,
       "maxBranchScore": 12,
       "maxLoopDepth": 0
     },
@@ -3632,6 +3632,14 @@
       "lines": 50,
       "functionCount": 14,
       "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/userProfileModal.test.js",
+      "sha256": "d0d586f8fef38b85f1c3276f2242bffae513291d226234232f7cc04eb4dd061c",
+      "lines": 61,
+      "functionCount": 25,
+      "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
     {
@@ -5202,12 +5210,12 @@
       {
         "path": "frontend/src/pages/admin/users/profile.js",
         "name": "<anonymous>",
-        "line": 203
+        "line": 245
       },
       {
         "path": "frontend/src/pages/admin/users/profile.js",
         "name": "<anonymous>",
-        "line": 739
+        "line": 769
       },
       {
         "path": "frontend/src/pages/auth/RegisterPage.js",
