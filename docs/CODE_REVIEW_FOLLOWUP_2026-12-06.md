@@ -978,3 +978,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - The editor indexes O(S) visible seat elements during a redraw. An individual toggle does expected O(1) selection and marker work. Select All visits O(S) visible seats and Clear visits O(K) selected seats. The editor still redraws after Apply because the draft seat configuration has changed. Selection-only actions retain the existing SVG, pan and zoom, and tooltip handlers.
 - Two regressions fail against the old source. A Chromium smoke test used the real editor with intercepted API responses to confirm stable SVG identity through click, Select All and Clear, exclusion of a booked seat, and redraw after Apply. The 712 frontend tests pass across 79 suites and the production build passes. Scoped lint reports zero errors and two existing warnings. Live persistence and the backend suite were outside this change's verification.
 - The AST audit parses all 551 files with 6,854 functions, 75 duplicate-body groups and 43 complexity candidates. The individual-seat availability write still uses the configuration path and is open.
+
+## Authoritative checkout price tolerance
+
+- Floating-point subtraction rejected valid ticket prices and booking totals exactly one cent from the server quote. The server now builds inclusive bounds from integer cents. Prices just outside the bounds still fail. The saved ticket prices and total come from the server quote.
+- Checkout adds each quoted price to the total during the pricing loop. It removes the second traversal and repeat conversion of each ticket price. Runtime and result space are still O(T) for T tickets.
+- Four boundary checks fail against the previous source. All 240 backend tests across 38 suites pass in an isolated checkout with the pricing change. These checks exercise the pricing helper without a live database.
+- The AST audit parses all 551 JavaScript-family files with 6,863 functions, 75 duplicate-body groups and 43 complexity candidates. The inventory includes working-tree source and records its hashes. Review of malformed server pricing rows and individual-seat availability writes remains open.

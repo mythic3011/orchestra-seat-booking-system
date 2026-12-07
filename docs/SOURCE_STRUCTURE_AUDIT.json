@@ -1,5 +1,5 @@
 {
-  "head": "ae51bc9e8810b6f6026b20dd008d8b011474e5a9",
+  "head": "af0b0e84e252836cc24aab6160cacfeee2017afa",
   "sourceState": "working tree",
   "files": [
     {
@@ -1140,10 +1140,10 @@
     },
     {
       "path": "backend/src/services/helpers/__tests__/bookingPricing.test.js",
-      "sha256": "783411fa81681c89b10a3d6f91d5d9bdb09ec26e6b08f1b9062bb2f2f0774cb7",
-      "lines": 78,
-      "functionCount": 14,
-      "maxBranchScore": 1,
+      "sha256": "c82cfb971ef7888934113043f37a14aa4d19e3f976186f69480495b2de22b087",
+      "lines": 104,
+      "functionCount": 23,
+      "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
     {
@@ -1196,8 +1196,8 @@
     },
     {
       "path": "backend/src/services/helpers/bookingPricing.js",
-      "sha256": "2451c71b72407163ef652fae06a73d5a3d284726d686ccd9b897619be3490e1e",
-      "lines": 86,
+      "sha256": "ad892afe7d3eb18d4fb39212032c66299bcdfcb21076d0e8cdbcbed24a70917a",
+      "lines": 91,
       "functionCount": 4,
       "maxBranchScore": 18,
       "maxLoopDepth": 1
