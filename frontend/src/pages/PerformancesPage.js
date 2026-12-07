@@ -107,7 +107,7 @@ export default {
       });
 
       this.renderStatsBar();
-      this.displayPerformances(this.performances);
+      this.displayPerformances(filter.applyFilters(this.performances));
       this.setupEventListeners();
       $("#totalCount").text(this.performances.length);
     } catch (error) {

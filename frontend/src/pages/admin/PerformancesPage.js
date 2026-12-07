@@ -156,7 +156,7 @@ export default {
         this.displayPerformances(filtered);
       });
 
-      this.displayPerformances(this.performances);
+      this.displayPerformances(this.performanceFilter.applyFilters(this.performances));
       this.setupEventListeners();
     } catch (error) {
       console.error("Error loading performances:", error);
