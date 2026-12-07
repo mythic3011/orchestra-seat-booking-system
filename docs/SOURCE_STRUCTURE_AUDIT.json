@@ -1,5 +1,5 @@
 {
-  "head": "6301517617b012dab3469ba9b6e8dfbde6466393",
+  "head": "c8ce06b00341d1297f3060b71564ce69e09aed63",
   "sourceState": "working tree",
   "files": [
     {
@@ -1980,9 +1980,9 @@
     },
     {
       "path": "frontend/src/components/PerformanceFilter.js",
-      "sha256": "d099f4ba2253191e550a6ef0adc5ab96b69ec50483c2330db67edf09aa67f053",
-      "lines": 690,
-      "functionCount": 60,
+      "sha256": "d2294f703595fe91a8103e19bbec91808251a09e8d14d4be095c2ac6ed77780b",
+      "lines": 715,
+      "functionCount": 62,
       "maxBranchScore": 14,
       "maxLoopDepth": 1
     },
@@ -3387,6 +3387,22 @@
       "maxLoopDepth": 1
     },
     {
+      "path": "frontend/src/utils/__tests__/performanceFilterEscaping.test.js",
+      "sha256": "09c2bf6f630f9227c00fc99ff5d573afa1457192c35974c338b08235d5e1e377",
+      "lines": 31,
+      "functionCount": 5,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/performanceFilterLifecycle.test.js",
+      "sha256": "2950240b5273c590b0cd199b8c0e85a750ca7d6495cb21af872ef7a17a82e838",
+      "lines": 85,
+      "functionCount": 18,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/performanceQueues.test.js",
       "sha256": "ce02986d7b73f5598c3a66f185a3dfd39c013cba89546c1139776d8db7b32ab3",
       "lines": 98,
@@ -3644,8 +3660,8 @@
     },
     {
       "path": "frontend/src/utils/core/URLQueryManager.js",
-      "sha256": "87c7750d923ac0e05305be3e85353eaf853919b56421e054cd7d1bc7dab0cc56",
-      "lines": 215,
+      "sha256": "b8373c017744e05d1ce62b0e463b440c198db6a2098f6fc64f2c4e44c3a6aa51",
+      "lines": 219,
       "functionCount": 25,
       "maxBranchScore": 6,
       "maxLoopDepth": 1
@@ -5248,12 +5264,12 @@
       {
         "path": "frontend/src/utils/core/URLQueryManager.js",
         "name": "<anonymous>",
-        "line": 35
+        "line": 37
       },
       {
         "path": "frontend/src/utils/core/URLQueryManager.js",
         "name": "<anonymous>",
-        "line": 189
+        "line": 191
       }
     ],
     [

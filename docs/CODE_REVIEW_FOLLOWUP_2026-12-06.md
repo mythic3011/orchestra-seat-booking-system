@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 326 tests passed across 41 suites; production build passed.
+- Latest isolated staged-source frontend: 344 tests passed across 43 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -491,3 +491,19 @@ verification. The observed counts above describe the run, not preset compliance.
 - Ownership checks add O(1) work per completion/callback and one current state/handler collection. Rendering/filtering costs remain those of their existing owners, and in-flight HTTP requests are ignored when stale rather than cancelled. Tests use a controlled filter to qualify the page boundary; they do not prove disposal of the real filter's internal listeners/timers. Direct-source leads in `PerformanceFilter` include global element/listener ownership and attribute escaping, which require their own regressions. Home-page featured loading also remains under lifecycle review. Live browser/server acceptance and full semantic review remain open.
 
 - Refreshed AST inventory parses 509/509 files with 6,113 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Performance-filter attribute boundaries
+
+- URL-derived search/date values and venue option IDs could break out of HTML attributes. The component's local text-node serializer did not escape quotes, also truncating ordinary quoted search text. Its public escape method now delegates to the shared HTML-escaping owner, and all dynamic input/option values use it. Autocomplete labels retain literal text behavior.
+- Five tests fail against the previous source and pass after correction: URL search/dateFrom/dateTo attribute boundaries, venue option ID/name boundaries, and quoted search/autocomplete text round trips. The payload checks demonstrate controlled DOM attribute/element injection; real-browser script execution was not tested. Invalid date strings remain invalid input values rather than being silently normalized into dates.
+
+## Performance-filter listeners and pending search ownership
+
+- Global element lookups attached controls to another filter and wrote autocomplete/UI state into the first matching component. Control, dropdown and UI lookups now remain inside the captured component container. Existing IDs are retained for compatibility; this is not a unique-ID/accessibility redesign.
+- Each render replaces one abort controller for fixed control/document listeners. Autocomplete rows use a separate controller, released on result replacement, hiding, rerender or destruction, so repeated suggestions do not retain old row handlers until page teardown. Destruction also clears the pending search and releases its URL manager. The URL manager now retains/removes its own popstate callback, including idempotent destruction and replacement setup, without removing another manager's listener.
+- One cancellation method owns pending search work. Clearing filters, explicit replacement, autocomplete selection and rerender cancel the preceding typed search before changing state. Completed timers clear their reference. This prevents an old search value overwriting the user's newer action.
+- Ten initial real-component tests reproduce nine failures against the previous lifecycle implementation, with normal debouncing as a control. Three added tests cover component-local autocomplete, retained-row destruction and immediate release on suggestion replacement. Scoped ID selectors initially exposed a duplicate-ID selector inconsistency in the DOM test environment; container-scoped attribute selectors were used and rerun. The final isolated frontend passes 344 tests in 43 suites and its production build. Scoped lint has zero errors and two existing console warnings. Existing font/import build warnings remain. Backend source is unchanged and was not rerun.
+- Fixed listeners and the search timer are bounded per live component; suggestion listeners use O(R) state for R currently rendered results and are released on replacement. The internal search path supplies at most ten suggestions, while direct public calls can supply more. URL synchronization still uses the existing generic value parser and filter schema: numeric/boolean-looking search values and multi-showtime date semantics remain review leads. Search-index construction, fuzzy-search cost and live browser keyboard/navigation acceptance are not qualified by these DOM/timer checks. Complete semantic review remains open.
+
+- Refreshed AST inventory parses 511/511 files with 6,138 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
