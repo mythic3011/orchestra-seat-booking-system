@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 485 tests passed across 59 suites; production build passed.
+- Latest isolated staged-source frontend: 487 tests passed across 59 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -688,3 +688,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Four integration checks exercise both renderer paths. Two ordinary coordinate/width/index controls pass against the old source; two operation-count checks fail, recording 32,896 seat-pattern reads for 256 aisles. The corrected implementation passes a bound of 512 reads while preserving all 256 aisle markers. These deterministic checks establish the affected traversal bound, not a browser latency benchmark or a bound on JavaScript string allocation.
 - The isolated staged-source frontend passes 485 tests in 59 suites and its production build. Focused final-source tests also pass after whitespace/quote corrections; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend and live browser/server tests were not rerun.
 - Per-seat coordinate lookup still scans aisle patterns and creates width prefixes; selected-seat membership, numbering and placeholder rendering have separate costs. This change does not make the whole renderer linear or prove virtualization avoids offscreen seat work. Those paths, remaining initialization and broader semantic coverage stay open.
+
+
+## Per-render column geometry reuse
+
+- Direct tracing confirmed visible seats and offscreen placeholder rows recalculate identical X coordinates for each row. The renderer now creates one column resolver per section render and shares it with placeholders. A local Map caches each column's existing coordinate calculation; no persistent layout-identity cache is introduced. Standalone placeholder generation creates its own resolver by default. Existing numbering, IDs and coordinate arithmetic stay with their existing owners.
+- Two added integration regressions check every seat/placeholder X coordinate for a 12-column, unequal-aisle-width fixture and compare one versus 64 rows in both renderer modes. Both fail against the prior source: pattern reads increase from 53 to 3,266. After correction, the read count is independent of row count for this fixture and all coordinates remain unchanged. The earlier four aisle controls also pass.
+- For R rows, C distinct requested columns and A aisle segments, repeated coordinate work changes from O(R*C*A) to O(C*A + R*C), with O(C) cache space per section render. The single-column calculator still scans patterns and allocates a width prefix. This does not establish a linear whole-render bound: selection membership, numbering, output construction and placeholder creation retain their own costs. Offscreen rows still emit seat placeholders.
+- The isolated staged-source frontend passes 487 tests in 59 suites and its production build; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun. No production latency or heap benchmark is claimed.
+- Refreshed AST evidence parses 527/527 files with 6,428 functions, 80 duplicate-body groups and 40 complexity candidates. All recorded source hashes match. Pending working-tree source remains included; full semantic review and initialization coverage remain open.
