@@ -1,5 +1,5 @@
 {
-  "head": "9c46a961759a2f45347e325eb61dbb7783db1b12",
+  "head": "89747486d0a2ecd94d207ae7be220c50940d6e8a",
   "sourceState": "working tree",
   "files": [
     {
@@ -2612,7 +2612,7 @@
     },
     {
       "path": "frontend/src/pages/PerformancesPage.js",
-      "sha256": "0967b35c044f3d80b95a5228efe35ce29bdb8c42273075ddcd32c8f4151d5a10",
+      "sha256": "43a242f4d11f2d11ab7621d9987a0a7859367743cdac12692e9caaf729245995",
       "lines": 262,
       "functionCount": 15,
       "maxBranchScore": 6,
@@ -2644,7 +2644,7 @@
     },
     {
       "path": "frontend/src/pages/admin/PerformancesPage.js",
-      "sha256": "cea3d737c475821c076bd388b1c71abd5ddfed0f2c3a1755bd7b9d51ac659b5e",
+      "sha256": "8dd4e920d0e8bb32db18652abd5b879414a147854ec879f531cd72da5c3114cf",
       "lines": 175,
       "functionCount": 3,
       "maxBranchScore": 2,
@@ -3419,6 +3419,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/performanceListInitialFilters.test.js",
+      "sha256": "0341576aba5da4822cceaea0c0998f76b35832d3af4b3c79d7de75c2d60d84a1",
+      "lines": 47,
+      "functionCount": 20,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/performanceQueues.test.js",
       "sha256": "ce02986d7b73f5598c3a66f185a3dfd39c013cba89546c1139776d8db7b32ab3",
       "lines": 98,
@@ -4116,8 +4124,8 @@
     },
     {
       "path": "frontend/vitest.config.js",
-      "sha256": "39505f605cfa461fcbfbe87d3b65c0ec7895ec7727a1ebfec65627e2bac204db",
-      "lines": 23,
+      "sha256": "fcd420c80684d848e2f7b8f9a044ca5451b289745eff97ba1e9d7de6ad106c78",
+      "lines": 24,
       "functionCount": 0,
       "maxBranchScore": 0,
       "maxLoopDepth": 0

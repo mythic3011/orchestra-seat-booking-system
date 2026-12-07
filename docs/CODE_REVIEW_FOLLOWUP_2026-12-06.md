@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 377 tests passed across 47 suites; production build passed.
+- Latest isolated staged-source frontend: 383 tests passed across 48 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -549,3 +549,14 @@ verification. The observed counts above describe the run, not preset compliance.
 - The subscription stores one callback per live filter; each history notification updates the fixed filter schema plus existing consumer filtering/rendering costs. These are DOM/history-event checks, not live-browser navigation acceptance. Both listing-page callers still initially pass the unfiltered catalogue to display despite initializing filter controls from URL state; this is a separate confirmed source lead requiring page-level regression coverage. Multi-showtime date matching and full semantic review also remain open.
 
 - Refreshed AST inventory parses 515/515 files with 6,197 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Initial URL filters on public and administrative listings
+
+- Both pages initialized real filter controls from URL values but initially displayed the entire fetched catalogue. Initial display now calls the existing filter owner before rendering, just as later filter callbacks do. Full source data remains retained for subsequent filtering and catalogue statistics.
+- Six page-level checks use the real filter with controlled data/services and display/event methods: matching search and no-match search reproduce four failures against the previous page source; empty-query behavior supplies two controls. The first post-fix assertion compared full search-result objects and exposed the existing fuzzy-search `titlePinyin` enrichment; assertions now compare selected record identities while also verifying that source data is retained.
+- Test initialization initially failed because Vitest lacked the production `@` source alias. Its config now declares the same alias; production module resolution is unchanged. This config change enabled the old-page regressions before either page was fixed.
+- The isolated staged-source frontend passes 383 tests in 48 suites and its production build. Scoped lint reports zero errors, 49 existing source warnings (predominantly unused administrative imports/constants), and one ignored-config notice. Existing font/import build warnings remain. Backend source is unchanged and was not rerun. These checks qualify the initial filter/display boundary rather than actual card/table rendering or server acceptance.
+- Filtering costs remain with `PerformanceFilter`; initialization now pays the same filtering work required by the visible URL query. Administrative initialization still lacks request-state checks after awaits, and list actions use broad document-handler removal and delayed dropdown listener setup. Existing cleanup in `performances/seatTemplates.js` destroys only the filter. Those lifecycle paths require separate regression coverage and remain open; full semantic review is incomplete.
+
+- Refreshed AST inventory parses 516/516 files with 6,217 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
