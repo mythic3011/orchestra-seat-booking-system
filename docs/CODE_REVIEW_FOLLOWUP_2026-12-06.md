@@ -1076,3 +1076,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - The unrouted `performanceDetailsView` component still recounts bookings only. It is not the page served by the router.
 - Two card regressions and one load regression cover an unlisted claim, a showtime with no occupancy list, and the stored id map. The frontend passes 742 tests in 79 suites. These are DOM checks with availability mocked, not a live booking.
 - The AST audit parses 555 of 555 files, with 6,952 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `ea96ab5b08798bd3c8485733e000a3ca0349a53c`, including unrelated uncommitted source that is not part of this change. This audit is structural. It does not prove the remaining semantic review.
+
+## Details component occupancy claims
+
+- The unrouted performance details component still built its showtime counts and seat map from bookings alone. It now reads the same per-showtime occupied-seat list as the routed page. An unlisted claim is counted and drawn as booked. An existing booking status stays in place. If the selected showtime has no occupied-seat list, the map is not drawn and the count is left blank.
+- The added pass is linear in that showtime's occupied ids. The component is still not mounted by the router.
+- Two regressions cover the count and the seat-status map. The frontend passes 744 tests in 79 suites. These are DOM checks with availability mocked, not a live booking.
+- The AST audit parses 555 of 555 files, with 6,958 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `f7954553fbf10f2547a7108ccd0372c873e83ab3`, including unrelated uncommitted source that is not part of this change. This audit is structural. It does not prove the remaining semantic review.

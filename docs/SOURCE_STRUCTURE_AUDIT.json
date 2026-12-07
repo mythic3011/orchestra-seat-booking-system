@@ -1,5 +1,5 @@
 {
-  "head": "ea96ab5b08798bd3c8485733e000a3ca0349a53c",
+  "head": "f7954553fbf10f2547a7108ccd0372c873e83ab3",
   "sourceState": "working tree",
   "files": [
     {
@@ -2220,10 +2220,10 @@
     },
     {
       "path": "frontend/src/components/admin/performanceDetailsView/bookings.js",
-      "sha256": "aed5ab65360ae014c5f065beb073dc829a67574d5dd973cd39b5bdf9ad18bfcd",
-      "lines": 315,
-      "functionCount": 14,
-      "maxBranchScore": 15,
+      "sha256": "d3d5a3752b30b23b5cfd87d5f572029bdbbd1cb7f4cb2966d3521090e0e73438",
+      "lines": 334,
+      "functionCount": 16,
+      "maxBranchScore": 19,
       "maxLoopDepth": 0
     },
     {
@@ -2236,8 +2236,8 @@
     },
     {
       "path": "frontend/src/components/admin/performanceDetailsView/seatMap.js",
-      "sha256": "4d7bc7980ad3749276fae435c7d75423f0fb41f90f574ee8dfcb2c5de45efe24",
-      "lines": 284,
+      "sha256": "609e3ac5a690b7212cb6df59bc4477e3be0ebee5cc6e02dcf587c02df8c0c744",
+      "lines": 291,
       "functionCount": 9,
       "maxBranchScore": 8,
       "maxLoopDepth": 2
@@ -3396,9 +3396,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/adminShowtimeSelection.test.js",
-      "sha256": "9236dd4756ccc5971d0b40158ace25d80bd43210133cd0c0a1148b303555ca4f",
-      "lines": 108,
-      "functionCount": 13,
+      "sha256": "ab01096e5595f0e9a6a5dc0fe3bd48a09245b30369c5ba3afc058b0b99eacb09",
+      "lines": 132,
+      "functionCount": 17,
       "maxBranchScore": 3,
       "maxLoopDepth": 1
     },
@@ -5176,7 +5176,7 @@
       {
         "path": "frontend/src/components/admin/performanceDetailsView/bookings.js",
         "name": "calculateTotalSeatsFromSeatMap",
-        "line": 84
+        "line": 89
       },
       {
         "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",
@@ -5188,7 +5188,7 @@
       {
         "path": "frontend/src/components/admin/performanceDetailsView/seatMap.js",
         "name": "computeRowLabel",
-        "line": 244
+        "line": 251
       },
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
