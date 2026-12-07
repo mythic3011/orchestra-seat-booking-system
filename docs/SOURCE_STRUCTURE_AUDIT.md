@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `d6e01695b4c262f31398eddf5cc3434d9fa1160f`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `5f1cb06edd3b734d53d705d38b0ff012a148ad88`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 535/535 JavaScript/JSX/CJS/MJS files; 6573 functions; 76 duplicate-body groups above the size threshold.
+Parsed 536/536 JavaScript/JSX/CJS/MJS files; 6582 functions; 76 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -20,11 +20,11 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/services/bookingService.js:488 | <anonymous> | 34 | 1 |
 | frontend/src/services/validationService.js:272 | getValidationErrors | 33 | 1 |
 | frontend/src/pages/admin/performanceDetails/interaction.js:45 | <anonymous> | 33 | 0 |
-| frontend/src/utils/booking/seatMapGenerator.js:353 | <anonymous> | 30 | 2 |
+| frontend/src/utils/booking/seatMapGenerator.js:355 | <anonymous> | 30 | 2 |
 | backend/src/utils/seatIdHelper.js:149 | validateSeatTicketStructure | 30 | 1 |
 | frontend/src/pages/user/ProfilePage.js:52 | render | 29 | 0 |
 | backend/src/services/venueService.js:179 | <anonymous> | 28 | 2 |
-| frontend/src/utils/booking/seatMapGenerator.js:241 | <anonymous> | 28 | 2 |
+| frontend/src/utils/booking/seatMapGenerator.js:242 | <anonymous> | 28 | 2 |
 | e2e-role-tests/scripts/monitorProduction.js:322 | runMonitoring | 26 | 0 |
 | backend/src/services/performanceService.js:391 | <anonymous> | 26 | 1 |
 | frontend/src/components/VenueLayoutEditorSVG.js:93 | renderSVGPreview | 25 | 2 |

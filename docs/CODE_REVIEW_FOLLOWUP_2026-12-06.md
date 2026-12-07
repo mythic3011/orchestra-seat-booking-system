@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 561 tests passed across 66 suites; production build passed.
+- Latest isolated staged-source frontend: 567 tests passed across 67 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -789,3 +789,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - The eight existing lifecycle cases now run through both public paths. Before consolidation, seven forms-path checks fail while all eight root checks and the forms ordinary-selection control pass. After consolidation, all sixteen pass. The isolated frontend passes 561 tests in 66 suites and its production build. Scoped lint has zero errors and three existing console warnings. Existing font/import build warnings remain; no backend or live browser/server E2E rerun is claimed.
 - Consolidation removes the legacy implementation and its separate lifecycle state, preventing future fixes from drifting between paths. No asymptotic, bundle-size, heap or latency improvement is claimed. Independent image-data reads, actual upload cancellation/server effects, content/URL handling, markup serialization and route teardown remain open.
 - Refreshed AST evidence parses 535/535 files with 6,573 functions, 76 duplicate-body groups and 40 complexity candidates. Every source hash matches. Pending source remains included; full semantic review remains open.
+
+
+## Selection membership indexing in seat rendering
+
+- Direct review found ordinary, virtualized and legacy rendering each calls array `includes` for every emitted seat (twice for full/short aliases in layout paths). Each renderer now builds one local Set from the selected-seat array and queries that snapshot. Existing full/short ID matching, duplicate handling, selected styling and input immutability are retained. No persistent selection cache or invalidation mechanism is introduced.
+- Six integration checks cover the three paths. Three operation-count regressions fail against the preceding source: a six-seat, 1,000-missing-ID fixture reads 12,000 array entries in each layout path and 6,000 in legacy rendering. The corrected implementation passes a 2,000-read bound in each path. Three ordinary controls pass against both sources and check selected A1/B2 styling, full/short aliases, duplicates and a frozen source array.
+- Selection work changes from O(S*K) repeated array comparisons to one O(K) index construction plus indexed lookups for S emitted seats, with O(U) extra space for U distinct selected IDs. Expected selection work is O(K+S) under ordinary Set lookup costs; this is not a whole-render bound or browser latency benchmark. Selection is snapshotted at render entry. No contract is claimed for custom callbacks/proxies mutating the source selection during a synchronous render.
+- The isolated frontend passes 567 tests in 67 suites and its production build. Scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun. Numbering, per-column geometry, placeholder output, generated markup safety and browser interaction retain separate costs/qualification limits.
+- Refreshed AST evidence parses 536/536 files with 6,582 functions, 76 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending source remains included; full semantic review remains open.

@@ -1,5 +1,5 @@
 {
-  "head": "d6e01695b4c262f31398eddf5cc3434d9fa1160f",
+  "head": "5f1cb06edd3b734d53d705d38b0ff012a148ad88",
   "sourceState": "working tree",
   "files": [
     {
@@ -3723,6 +3723,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/booking/__tests__/selectionRendering.test.js",
+      "sha256": "df27005405d8e3d661ef85ab3913b2060ab43b59152525648d480d29e44646cb",
+      "lines": 26,
+      "functionCount": 9,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/booking/aisleLayout.js",
       "sha256": "d48e1fcf5fece97604289f19a3f0586c835584eb4d4bd1526f8d0d55435097a7",
       "lines": 81,
@@ -3756,8 +3764,8 @@
     },
     {
       "path": "frontend/src/utils/booking/seatMapGenerator.js",
-      "sha256": "b0fe6640956eee67f70513eb5b2782d6dd3f25f75224857f2ad038a32c1f599b",
-      "lines": 884,
+      "sha256": "bca3e25c1f8fc2a499a0138598f9f37a37067da5f7a970891f93d64222b78e16",
+      "lines": 887,
       "functionCount": 40,
       "maxBranchScore": 30,
       "maxLoopDepth": 2
@@ -4877,7 +4885,7 @@
       {
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
         "name": "getSeatColorFn",
-        "line": 573
+        "line": 575
       }
     ],
     [
@@ -5043,7 +5051,7 @@
       {
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
         "name": "computeRowLabel",
-        "line": 532
+        "line": 534
       }
     ],
     [
@@ -5281,12 +5289,12 @@
     {
       "path": "frontend/src/utils/booking/seatMapGenerator.js",
       "name": "<anonymous>",
-      "line": 353,
+      "line": 355,
       "lines": 131,
       "branches": 30,
       "nodes": 532,
       "maxLoopDepth": 2,
-      "bodyHash": "2da7798c6f8e8d22eaba19ae824130ab641d2b499e7e18328eb21669442cfa4b"
+      "bodyHash": "c9a59702f7c2af13ddfd71865f04a5d03642177b0815fd3fc1ab27bdbded0329"
     },
     {
       "path": "backend/src/utils/seatIdHelper.js",
@@ -5321,12 +5329,12 @@
     {
       "path": "frontend/src/utils/booking/seatMapGenerator.js",
       "name": "<anonymous>",
-      "line": 241,
+      "line": 242,
       "lines": 98,
       "branches": 28,
       "nodes": 519,
       "maxLoopDepth": 2,
-      "bodyHash": "ecfa5430e5ed5154c41324eed47f9006e8fc22748f20346ea7f6c2a4d937e085"
+      "bodyHash": "1d9c45d8ee9ae79e280beef40a60fe831320570b221abba0d17bb785ca4eb5a5"
     },
     {
       "path": "e2e-role-tests/scripts/monitorProduction.js",
