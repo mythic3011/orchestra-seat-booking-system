@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 282 tests passed across 37 suites; production build passed.
+- Latest isolated staged-source frontend: 294 tests passed across 38 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -446,3 +446,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - Caller tracing found no active production consumers of these exports. Other direct-source leads in this file remain unqualified: cross-function memoization cache collisions/retention, virtual-scroller update geometry/listener ownership, and worker object-URL ownership. The legacy utility index also references names not exported by this module; broader index compatibility requires a separate ownership review. This slice does not establish all-code semantic completion or browser/server acceptance.
 
 - Refreshed AST inventory parses 504/504 files with 6,008 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Memoized result ownership and render invalidation
+
+- All memoized wrappers shared one argument-key/result map, so a second function could return the first function's answer without executing. Each argument-key bucket now uses a weak map keyed by a private wrapper identity. This keeps pattern/global invalidation in the existing cache owner and prevents sharing across wrappers, including wrappers around the same function. A discarded wrapper is not retained by its result bucket. Searches found no external readers of the cache values or active production callers of these helpers.
+- Optimized rendering treated falsy results as uncached and compared only dependencies still present in the current array. An explicit successful-initialization flag now caches false, zero, empty string, null and undefined; dependency length changes invalidate removed entries. Exceptions still propagate and later calls retry. The existing dependency-based policy remains; arbitrary render arguments are not added to the cache key.
+- Twelve tests pass, including ten failures against the previous source and controls for memoized undefined/failure retry and ordinary dependency changes/render failure retry. The isolated frontend passes 294 tests in 38 suites and its production build. Scoped lint has no errors and two existing console warnings. Build font/import warnings remain. Backend source is unchanged and was not rerun for this slice.
+- Memoized lookup retains expected O(1) map work after key generation, now with a second weak-map lookup. Default JSON argument serialization still traverses the arguments and is not a collision-free encoding of every JavaScript value. Distinct argument keys remain unbounded until invalidation; no eviction limit or asynchronous rejection-cache policy is introduced. Dependency checking takes O(D) for D entries, with an O(D) snapshot on successful recomputation. No garbage-collection timing or measured runtime speedup is claimed. Complete semantic review and browser/server acceptance remain open.
+
+- Refreshed AST inventory parses 505/505 files with 6,031 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
