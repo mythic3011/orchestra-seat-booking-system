@@ -1,5 +1,5 @@
 {
-  "head": "f3603ef2916db99d45882e692a5ce1480e3e3d3f",
+  "head": "82075c3b987df1fb014a9613fef704d8f9598298",
   "sourceState": "working tree",
   "files": [
     {
@@ -2412,10 +2412,10 @@
     },
     {
       "path": "frontend/src/components/data/StatsCard.js",
-      "sha256": "2f55dfc42355ba5877f4a6d044b74754eba4829337f2a9318fa224d1611f9336",
-      "lines": 147,
-      "functionCount": 3,
-      "maxBranchScore": 14,
+      "sha256": "80584e167ec7e10e2bd94c41c5c3e485fb370e912da61b1f1822ee002dec208a",
+      "lines": 2,
+      "functionCount": 0,
+      "maxBranchScore": 0,
       "maxLoopDepth": 0
     },
     {
@@ -2436,10 +2436,10 @@
     },
     {
       "path": "frontend/src/components/forms/FormComponents.js",
-      "sha256": "e17cd9743a9029a79076bf8c1e2ee4d1db4e4211d7ac10e5aa7727a7a98980e4",
-      "lines": 592,
-      "functionCount": 25,
-      "maxBranchScore": 8,
+      "sha256": "4a28d46b80b286402bd868f471723212aa33556c49741db84ee2ae2cf737e702",
+      "lines": 2,
+      "functionCount": 0,
+      "maxBranchScore": 0,
       "maxLoopDepth": 0
     },
     {
@@ -2660,8 +2660,8 @@
     },
     {
       "path": "frontend/src/pages/admin/SettingsPage.js",
-      "sha256": "d5b90ff8e155b37cf411b885289b0cb8c6e1fffde4b6f22f77c5f338c5578aff",
-      "lines": 1102,
+      "sha256": "42df0682fb936cc522057b06851eb0f45e414ca69580809ad4d69ce8f8389c9c",
+      "lines": 1101,
       "functionCount": 48,
       "maxBranchScore": 21,
       "maxLoopDepth": 0
@@ -3569,6 +3569,14 @@
       "functionCount": 26,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/settingsPricing.test.js",
+      "sha256": "4713fbae123b16e7aad6a375c85f3e0623a17b4a95e82487f52cc60104961d86",
+      "lines": 55,
+      "functionCount": 23,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/utils/__tests__/toastLifecycle.test.js",
@@ -4741,186 +4749,6 @@
     ],
     [
       {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "select",
-        "line": 4
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "select",
-        "line": 4
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "input",
-        "line": 38
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "input",
-        "line": 38
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "textarea",
-        "line": 70
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "textarea",
-        "line": 70
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "button",
-        "line": 95
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "button",
-        "line": 95
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "filterBar",
-        "line": 151
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "filterBar",
-        "line": 151
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "statCard",
-        "line": 188
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "statCard",
-        "line": 188
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "actionButton",
-        "line": 199
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "actionButton",
-        "line": 199
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "badge",
-        "line": 289
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "badge",
-        "line": 289
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "infoBox",
-        "line": 328
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "infoBox",
-        "line": 328
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "pageHeader",
-        "line": 382
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "pageHeader",
-        "line": 382
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "table",
-        "line": 404
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "table",
-        "line": 404
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "<anonymous>",
-        "line": 438
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "<anonymous>",
-        "line": 438
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "dataTable",
-        "line": 458
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "dataTable",
-        "line": 458
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "<anonymous>",
-        "line": 512
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "<anonymous>",
-        "line": 512
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/FormComponents.js",
-        "name": "<anonymous>",
-        "line": 560
-      },
-      {
-        "path": "frontend/src/components/forms/FormComponents.js",
-        "name": "<anonymous>",
-        "line": 560
-      }
-    ],
-    [
-      {
         "path": "frontend/src/components/ImageUpload.js",
         "name": "createImageUpload",
         "line": 5
@@ -5018,18 +4846,6 @@
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
         "name": "getSeatColorFn",
         "line": 585
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/StatsCard.js",
-        "name": "createStatsCard",
-        "line": 1
-      },
-      {
-        "path": "frontend/src/components/data/StatsCard.js",
-        "name": "createStatsCard",
-        "line": 1
       }
     ],
     [
@@ -5664,11 +5480,11 @@
       "path": "frontend/src/pages/admin/SettingsPage.js",
       "name": "showTicketTypeModal",
       "line": 675,
-      "lines": 249,
+      "lines": 248,
       "branches": 21,
       "nodes": 287,
       "maxLoopDepth": 0,
-      "bodyHash": "d5e8f94270238207517e15774ec5250023895709bb28e1aa99a34c78b1cdf582"
+      "bodyHash": "157a87d75181f27d57da1e1cbaf4c1a4190afec6d8a9236b7e11e9070981f9a0"
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",

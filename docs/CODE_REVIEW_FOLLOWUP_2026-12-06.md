@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 469 tests passed across 56 suites; production build passed.
+- Latest isolated staged-source frontend: 477 tests passed across 57 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -658,3 +658,16 @@ verification. The observed counts above describe the run, not preset compliance.
 - Request/view ownership adds constant current state. Listener work stays bounded across repeated setup instead of accumulating handlers with each visit. Root-scoped tab changes still scan the page's tabs/panels; ticket rendering retains sorting plus output costs. Stale HTTP and mutation work may finish, but cannot install list results in a later view. No production latency or heap measurement is claimed.
 
 - Refreshed AST inventory parses 524/524 files with 6,415 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included; parsing is not complete semantic review.
+
+
+## Ticket pricing unit preservation
+
+- The booking calculators own the meaning of `discount`: it is the fraction payable. Opening a multiplier of 1.5 in the percentage editor previously left 1.5 visible and saved 0.015 unchanged. Numeric zero also fell through truthy defaults to full price. The editor now preserves zero with nullish defaults and converts the current input only when its unit changes, including the initial multiplier-to-percentage presentation.
+- Eight checks cover numeric/string markups, zero, repeated unit changes, edited amounts, ordinary discounts, unchanged-unit events, and blank validation. Five initial checks failed against the preceding source; the ordinary-discount control passed. All eight now pass. This does not change backend schema, permitted ranges or ticket-type ID policy.
+- The isolated frontend passes 477 tests in 57 suites and its production build. Pricing scoped lint has zero errors and six existing settings warnings. Backend tests were not rerun; live browser/server behavior remains unqualified.
+
+## Shared form and stats implementation ownership
+
+- Direct reads and normalized exported-AST comparison confirmed duplicate FormComponents implementations and duplicate StatsCard implementations. Existing direct consumers establish the root component modules as the implementation owners. The forms/data compatibility paths now explicitly re-export those owners, preserving exported names and import paths while removing 737 duplicated lines. This avoids separate copies drifting during later fixes; it does not claim a runtime complexity or latency improvement.
+- The isolated staged-source frontend passes all 477 tests across 57 suites and its production build after consolidation. Scoped lint passes with no errors or warnings. Existing font-resolution and mixed static/dynamic import build warnings remain.
+- Refreshed working-tree inventory parses 525/525 files with 6,410 functions, 80 duplicate-body groups and 40 complexity candidates. Every recorded source hash was verified. This includes pending working-tree source; structural parsing is not complete semantic review. Broader review, deployment acceptance and live browser/server E2E remain open.
