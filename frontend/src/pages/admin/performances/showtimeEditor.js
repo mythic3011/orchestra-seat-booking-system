@@ -1038,8 +1038,7 @@ export const showtimeEditorMethods = {
         </div>
       </div>
     `;
-    })
-      .join("");
+    });
 
     return html;
   },
