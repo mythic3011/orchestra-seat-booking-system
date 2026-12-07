@@ -1,3 +1,4 @@
+vi.mock("@/store/constants.js", () => ({ constants: { initialize: async () => ({}) } }));
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import $ from "jquery";
 const { tickets, performances, venues, error } = vi.hoisted(() => ({ tickets: vi.fn(), performances: vi.fn(), venues: vi.fn(), error: vi.fn() }));

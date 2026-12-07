@@ -1,3 +1,4 @@
+import { constants } from "@/store/constants.js";
 import { PerformanceFilter } from "@components/PerformanceFilter.js";
 import { ResponseExtractor, ticketTypeService, performanceAPI, venueAPI, handleApiError } from "@services/index.js";
 import { performanceHelperMethods } from "./performances/helpers.js";
@@ -76,6 +77,7 @@ export default {
       const [performancesResponse, venuesResponse] = await Promise.all([
         performanceAPI.getAll(),
         venueAPI.getAll(),
+        constants.initialize(),
       ]);
       if (!isCurrent()) { return; }
       this.ticketTypes = ticketTypes;

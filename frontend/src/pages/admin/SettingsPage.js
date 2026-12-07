@@ -8,8 +8,7 @@ import { ticketTypeAPI, handleApiError } from "@services/apiClient.js";
 import { ResponseExtractor } from "@services/responseExtractor.js";
 import { SwalColors } from "@utils/colors.js";
 
-// System default ticket type IDs (from seeder)
-const SYSTEM_TICKET_TYPE_IDS = ["adult", "child", "senior", "student", "vip"];
+import { constants, SYSTEM_TICKET_TYPE_IDS } from "@/store/constants.js";
 
 export default {
   title: "Settings | Admin",
@@ -580,6 +579,7 @@ export default {
 
   async loadTicketTypes() {
     try {
+      await constants.initialize();
       const response = await ticketTypeAPI.getAll();
       this.ticketTypes = ResponseExtractor.extract(response, "ticketTypes");
       this.renderTicketTypes();

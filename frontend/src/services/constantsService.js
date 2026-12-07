@@ -36,9 +36,9 @@ class ConstantsService {
         try {
             const response = await apiClient.get("/constants");
             if (this._request === request) {
-                this.constants = response.data;
+                this.constants = response;
             }
-            return response.data;
+            return response;
         } catch (error) {
             if (this._request === request) {
                 this.error = error;
