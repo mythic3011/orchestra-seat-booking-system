@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 505 tests passed across 61 suites; production build passed.
+- Latest isolated staged-source frontend: 513 tests passed across 62 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -723,3 +723,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Owned listener count is constant across repeated startup helper calls instead of growing with setup count. No claim is made about URL eligibility, modified-click semantics, dynamic-selector safety, modal content escaping, animation/focus lifetime, or full App shutdown. Backend tests and live browser/server E2E were not rerun.
 - Direct source review also identified remaining health-monitor risks: interval ticks can overlap pending fetch/JSON work, stopping does not invalidate pending status/log writes, and older responses can replace newer status. These are open source-confirmed leads without reproduction or a shipped fix in this slice. Development startup currently enables that monitor; production startup does not.
 - Refreshed AST inventory parses 530/530 files with 6,469 functions, 80 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches; pending source remains included. Full semantic and initialization review remain open.
+
+
+## Health monitor request ownership
+
+- Eight checks reproduce six failures against the preceding source: manual-call overlap, polling overlap during JSON parsing, stale response/body writes after stop, old completion replacing restarted status, and missing transport abort/stale-error suppression. Current failure/retry and database-result/interval-ownership controls pass against both implementations. All eight pass after correction.
+- A module-owned request identity now spans fetch plus JSON parsing. Manual checks and polling ticks share its pending promise. Settlement releases only its own slot. Stop invalidates the slot before aborting transport, preventing late success, parsing completion or error from replacing cached status or calling `logHealth`. Restart always performs cleanup, including a pending manual check with no active interval. Existing cached status remains available until a current check replaces it, and stale callers still receive their own resolved status objects.
+- The isolated frontend passes 513 tests in 62 suites. Final-source focused checks also pass after changing the controller reference to `window.AbortController` for the existing browser/lint environment. Scoped lint has zero errors and 37 existing console warnings. Production builds retain existing font/import warnings. Backend tests and live browser/server E2E were not rerun.
+- Pending work is bounded to one current request across repeated monitor ticks; fetch receives the abort signal. A transport or parser ignoring cancellation can finish after restart, but cannot publish stale status. No new request timeout or retry policy is introduced. Explicit callers such as `checkDatabase` can still consume/log their returned old result; this correction guards monitor cache and `logHealth` publication rather than canceling caller continuations. Startup enables health monitoring only in development; full App shutdown and broader initialization review remain open.
+- Refreshed AST inventory parses 531/531 files with 6,490 functions, 80 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included; full semantic review remains open.

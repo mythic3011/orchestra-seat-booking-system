@@ -1,5 +1,5 @@
 {
-  "head": "33d7ca70bd9f89106ce0288ac14af926ff72a280",
+  "head": "6adde4f4c7165aa29746af6ea388f7b1d806a0c7",
   "sourceState": "working tree",
   "files": [
     {
@@ -3395,6 +3395,14 @@
       "maxLoopDepth": 1
     },
     {
+      "path": "frontend/src/utils/__tests__/healthCheck.test.js",
+      "sha256": "780bc3a84f87c3672794885b76b1cd2a7f478abfd1936052ac6fdb4edd8589e6",
+      "lines": 56,
+      "functionCount": 18,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/homeLifecycle.test.js",
       "sha256": "f7972d7ca51ab98ed3bf4422ddd3f0f20cad31baad46c3f9b0ac9e192a43f178",
       "lines": 81,
@@ -3924,9 +3932,9 @@
     },
     {
       "path": "frontend/src/utils/healthCheck.js",
-      "sha256": "a801f98050072550fa97d57ae6b87a228f503dbc94365134ec5e22e2fa8a4306",
-      "lines": 216,
-      "functionCount": 8,
+      "sha256": "d8788381a75c2535f757bff299cfda28476cc51e01f75cc5d97b8464b5f71339",
+      "lines": 237,
+      "functionCount": 11,
       "maxBranchScore": 8,
       "maxLoopDepth": 0
     },
