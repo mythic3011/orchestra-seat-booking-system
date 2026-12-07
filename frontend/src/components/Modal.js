@@ -1,3 +1,7 @@
+import $ from "jquery";
+
+const MODAL_CONTROL_NAMESPACE = ".modalControls";
+
 /**
  * @file Modal.js
  * @description Modal component utilities for creating and managing modal dialogs
@@ -120,9 +124,9 @@ export function closeModal(modalId, options = {}) {
  * @returns {void}
  */
 export function initModalCloseHandlers() {
-  $(document).off(".modal");
+  $(document).off(MODAL_CONTROL_NAMESPACE);
 
-  $(document).on("click.modal", ".modal-close", function (e) {
+  $(document).on(`click${MODAL_CONTROL_NAMESPACE}`, ".modal-close", function (e) {
     e.preventDefault();
     e.stopPropagation();
 
@@ -133,7 +137,7 @@ export function initModalCloseHandlers() {
     }
   });
 
-  $(document).on("click.modal", "[data-modal-overlay]", function (e) {
+  $(document).on(`click${MODAL_CONTROL_NAMESPACE}`, "[data-modal-overlay]", function (e) {
     if ($(e.target).is(this)) {
       const modalId = $(this).attr("id");
       if (modalId) {
@@ -142,7 +146,7 @@ export function initModalCloseHandlers() {
     }
   });
 
-  $(document).on("keydown.modal", function (e) {
+  $(document).on(`keydown${MODAL_CONTROL_NAMESPACE}`, function (e) {
     if (e.key === "Escape") {
       const $visibleModal = $("[id$='Modal']:visible").last();
 
@@ -158,7 +162,7 @@ export function initModalCloseHandlers() {
  * @returns {void}
  */
 export function cleanupModalHandlers() {
-  $(document).off(".modal");
+  $(document).off(MODAL_CONTROL_NAMESPACE);
 }
 
 /**
