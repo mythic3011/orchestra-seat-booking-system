@@ -1,5 +1,5 @@
 {
-  "head": "9e6aa79c0cd176eed10521a7048984d31935cd2b",
+  "head": "c96c219db52cd2fb4901a7e12aa78d570a2a76b5",
   "sourceState": "working tree",
   "files": [
     {
@@ -3084,10 +3084,18 @@
     },
     {
       "path": "frontend/src/router/index.js",
-      "sha256": "bd1d0697fcb6bce2fe28d45f6721ac783c5776c066f3acee7b3f5f46246b9130",
-      "lines": 180,
-      "functionCount": 31,
-      "maxBranchScore": 7,
+      "sha256": "92ed9d02341df1e389f8154dcce74f5ec38ef438f978994180836c0cfbd15f1c",
+      "lines": 123,
+      "functionCount": 29,
+      "maxBranchScore": 3,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/router/pageLoader.js",
+      "sha256": "1e2e8d9116adad77aa5d16897208e37b0df241bc1617544d5b1f24b7a906b555",
+      "lines": 68,
+      "functionCount": 4,
+      "maxBranchScore": 11,
       "maxLoopDepth": 0
     },
     {
@@ -3352,6 +3360,14 @@
       "lines": 28,
       "functionCount": 4,
       "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/pageLoader.test.js",
+      "sha256": "73c5e0fc1b5fba781189d5da8c2bc2192c429d75ea91e088825493c7eed9bf39",
+      "lines": 99,
+      "functionCount": 28,
+      "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
     {

@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 304 tests passed across 39 suites; production build passed.
+- Latest isolated staged-source frontend: 316 tests passed across 40 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -471,3 +471,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - The separate pending user-retirement draft reads account state before its transaction and locks the active-admin set without an explicit order. Those account-lifecycle concerns remain open alongside the unanswered deletion-policy decision. No account-retirement or reset-policy edits are included in this delivery. Backend source is unchanged and its previously recorded 234-test/38-suite qualification was not rerun.
 
 - Refreshed AST inventory parses 506/506 files with 6,057 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included; complete semantic review remains unproven.
+
+
+## Router transition ownership and page-load initialization
+
+- The active router awaited page rendering/setup without retaining navigation ownership. A slow previous render or setup failure could replace the current page, run stale setup, or overwrite its title/scroll state. Page loading now has one dedicated owner, imported by the router, with a distinct state object per transition, including repeated navigation to the same module with different parameters. Ownership checks follow async boundaries and potentially reentrant cleanup, SEO and navigation callbacks.
+- The pending working-tree cleanup behavior is incorporated and qualified in this slice: the previous module is cleaned once, partial current setup is cleaned on failure, and cleanup errors are reported while replacement navigation proceeds. A failed module is not cleaned a second time during the next transition. Stale failures cannot replace current content. Error messages are escaped using the existing HTML helper, and null rejection values retain the generic error view.
+- Nine initial tests ran against a verbatim extraction of the previous working-tree loader body (including its pending cleanup block): seven failed and two ordinary-navigation/cleanup-error controls passed. After correction, those nine and three added reentrant-navigation tests pass. A test fixture quote syntax error was corrected before recording that baseline. The isolated frontend passes 316 tests in 40 suites and its production build, which resolves the router's new owner import. Scoped lint has zero errors and five console warnings, including assertions of reported errors. Existing font/import build warnings remain. Backend source is unchanged and was not rerun.
+- Transition bookkeeping takes O(1) work/state per invocation and retains one current transition; outstanding render/setup promises retain their own state until completion. Superseded work is ignored at router-owned boundaries rather than cancelled. Individual page modules must still guard their own async side effects and release resources in cleanup; this change cannot prevent arbitrary DOM writes inside a page's unresolved `afterRender`. Live browser/server navigation acceptance remains unverified. Broader startup/session monitoring and legacy lazy-loading/index concerns remain under review; complete semantic coverage is not established.
+
+- Refreshed AST inventory parses 508/508 files with 6,087 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
