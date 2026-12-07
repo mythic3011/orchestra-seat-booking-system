@@ -323,14 +323,14 @@ export const bookingInteractionMethods = {
   },
 
   updateSeatSelection() {
-    const self = this;
+    const selectedIds = new Set(this.selectedSeats);
     const isSelectionDisabled = this.bookingStep !== 1;
 
     $("#seatMap svg g.interactive-seat").each(function () {
       const fullId = $(this).attr("data-full-id");
       const seatId = $(this).attr("data-seat-id");
       const id = fullId || seatId;
-      const isSelected = self.selectedSeats.includes(id);
+      const isSelected = selectedIds.has(id);
       const isBooked = $(this).attr("data-status") === "occupied";
 
       // Disable pointer events on steps 2+
