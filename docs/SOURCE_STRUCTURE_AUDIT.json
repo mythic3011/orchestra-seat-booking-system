@@ -1,5 +1,5 @@
 {
-  "head": "fcf849a2bb4a3288ac291e30f9c4dc76917bdde3",
+  "head": "a74a5eada58d46e2afc2c3e8d314f08191c3d1a7",
   "sourceState": "working tree",
   "files": [
     {
@@ -3043,10 +3043,18 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/pages/user/booking/errorView.js",
+      "sha256": "65d4b0e3dd4893b4102e0db8f3404e838c2bac987b67863f5ece0271e7d6f647",
+      "lines": 98,
+      "functionCount": 3,
+      "maxBranchScore": 6,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/pages/user/booking/interaction.js",
-      "sha256": "d0ff5dd8935fe220bf5d1896acf04aafc68b737c77a23435d0b942715ad28df8",
-      "lines": 648,
-      "functionCount": 41,
+      "sha256": "6b8fda9e7cab35c0214bf83c7926bc8f7f0ed1d583f661866e2f8e736e4befe5",
+      "lines": 577,
+      "functionCount": 39,
       "maxBranchScore": 20,
       "maxLoopDepth": 1
     },
@@ -3068,8 +3076,8 @@
     },
     {
       "path": "frontend/src/pages/user/booking/steps.js",
-      "sha256": "f7e14e6a85521fe1d8a81003f94549609511bba6659aaec454135ad9c883d401",
-      "lines": 685,
+      "sha256": "9fb414fbc75d3ebc44a581dff29e1f7bcab597736dbd10ea26511502cc557db6",
+      "lines": 688,
       "functionCount": 22,
       "maxBranchScore": 11,
       "maxLoopDepth": 2
@@ -3369,6 +3377,14 @@
       "functionCount": 6,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/bookingErrorLifecycle.test.js",
+      "sha256": "7f3d6179b971cc578a2825aa1c49b8192baa31d6ae7f0561f097dfb75529e844",
+      "lines": 120,
+      "functionCount": 20,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/utils/__tests__/bookingInteractionLifecycle.test.js",
@@ -5086,7 +5102,7 @@
       {
         "path": "frontend/src/pages/user/booking/interaction.js",
         "name": "computeRowLabel",
-        "line": 283
+        "line": 285
       },
       {
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
@@ -5599,7 +5615,7 @@
     {
       "path": "frontend/src/pages/user/booking/interaction.js",
       "name": "confirmBooking",
-      "line": 389,
+      "line": 391,
       "lines": 180,
       "branches": 20,
       "nodes": 475,
