@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `7100440cae0b133d4ab4df97942509e82e8362ea`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `65fff61230a27d1d87c55d15513cf9b44eae4afa`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 552/552 JavaScript/JSX/CJS/MJS files; 6876 functions; 75 duplicate-body groups above the size threshold.
+Parsed 553/553 JavaScript/JSX/CJS/MJS files; 6888 functions; 75 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -44,7 +44,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | frontend/src/components/admin/PerformanceWizardHandler.js:812 | saveCurrentStep | 22 | 0 |
 | backend/src/utils/seatIdHelper.js:262 | <anonymous> | 22 | 0 |
 | backend/src/services/performanceService.js:694 | calculateSeatPrice | 22 | 1 |
-| backend/src/models/Booking.js:100 | <anonymous> | 22 | 0 |
+| backend/src/models/Booking.js:101 | <anonymous> | 22 | 0 |
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
 
 ## Exact body duplication candidates

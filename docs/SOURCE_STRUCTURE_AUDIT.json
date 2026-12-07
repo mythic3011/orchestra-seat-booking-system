@@ -1,5 +1,5 @@
 {
-  "head": "7100440cae0b133d4ab4df97942509e82e8362ea",
+  "head": "65fff61230a27d1d87c55d15513cf9b44eae4afa",
   "sourceState": "working tree",
   "files": [
     {
@@ -884,16 +884,16 @@
     },
     {
       "path": "backend/src/models/Booking.js",
-      "sha256": "b5f5ec2b05553dead4530faf89346d2dbf0ded43d8da44d268a99b7b66579620",
-      "lines": 215,
+      "sha256": "fc3e115b650189c87d64b1f2003aebedff0b0f1eaf53ef0730d62000dff79bba",
+      "lines": 216,
       "functionCount": 2,
       "maxBranchScore": 22,
       "maxLoopDepth": 0
     },
     {
       "path": "backend/src/models/BookingPaymentAdjustment.js",
-      "sha256": "e2a9334e9552c0c3f101dbe21847d006d093182b130a61f6c64947887ebbda1e",
-      "lines": 15,
+      "sha256": "d560d887a75f89d04804f6bbff01beede6b08e9aeeda5098bd420977b77f4007",
+      "lines": 16,
       "functionCount": 0,
       "maxBranchScore": 0,
       "maxLoopDepth": 0
@@ -1148,9 +1148,9 @@
     },
     {
       "path": "backend/src/services/helpers/__tests__/bookingPricing.test.js",
-      "sha256": "c82cfb971ef7888934113043f37a14aa4d19e3f976186f69480495b2de22b087",
-      "lines": 104,
-      "functionCount": 23,
+      "sha256": "68e42dbe85f64cb22cea82edc323629f254c72568fbb341e67da0c39b4375433",
+      "lines": 132,
+      "functionCount": 34,
       "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
@@ -1204,10 +1204,10 @@
     },
     {
       "path": "backend/src/services/helpers/bookingPricing.js",
-      "sha256": "ad892afe7d3eb18d4fb39212032c66299bcdfcb21076d0e8cdbcbed24a70917a",
-      "lines": 91,
-      "functionCount": 4,
-      "maxBranchScore": 18,
+      "sha256": "50ba4d3b71a3c65ccff55735e8a08435bdf5d72c8f31426df96e82cf31d5d5a5",
+      "lines": 98,
+      "functionCount": 5,
+      "maxBranchScore": 21,
       "maxLoopDepth": 1
     },
     {
@@ -1416,6 +1416,14 @@
       "lines": 154,
       "functionCount": 20,
       "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/utils/bookingAmounts.js",
+      "sha256": "55f1bad6f8ad0756cb34177ad58abaec3d8e40bfaf223728b9ce4c15fdaa3bf9",
+      "lines": 6,
+      "functionCount": 0,
+      "maxBranchScore": 0,
       "maxLoopDepth": 0
     },
     {
@@ -5645,7 +5653,7 @@
     {
       "path": "backend/src/models/Booking.js",
       "name": "<anonymous>",
-      "line": 100,
+      "line": 101,
       "lines": 35,
       "branches": 22,
       "nodes": 220,
@@ -5691,6 +5699,16 @@
       "nodes": 265,
       "maxLoopDepth": 0,
       "bodyHash": "cf8d8181315b9d9ad1741aaed5037d10718e635b23a75e66a32da9005e0020bb"
+    },
+    {
+      "path": "backend/src/services/helpers/bookingPricing.js",
+      "name": "applyServerAuthoritativePricing",
+      "line": 26,
+      "lines": 69,
+      "branches": 21,
+      "nodes": 280,
+      "maxLoopDepth": 1,
+      "bodyHash": "9dd7f8c9137740b014aa634e11608a3153171efc7928db3e4b417939da8b0194"
     },
     {
       "path": "backend/src/utils/SeatNumberingSystem.js",
