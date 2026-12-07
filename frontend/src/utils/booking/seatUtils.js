@@ -30,10 +30,22 @@ export const selectRowRange = (seatDetails, layout, startRow, endRow) => {
   const selectedSeats = [];
   const startCode = startRow.charCodeAt(0);
   const endCode = endRow.charCodeAt(0);
+  if (startCode > endCode) {return selectedSeats;}
+
+  const seatsByRow = new Map();
+  for (const fullId of Object.keys(seatDetails)) {
+    const parsed = parseSeatId(fullId);
+    if (!parsed) {continue;}
+    const row = parsed.rowLabel.toLowerCase();
+    if (!seatsByRow.has(row)) {seatsByRow.set(row, []);}
+    seatsByRow.get(row).push(fullId);
+  }
 
   for (let code = startCode; code <= endCode; code++) {
-    const rowLetter = String.fromCharCode(code);
-    selectedSeats.push(...selectRow(seatDetails, layout, rowLetter));
+    const rowLetter = String.fromCharCode(code).toLowerCase();
+    for (const fullId of seatsByRow.get(rowLetter) || []) {
+      selectedSeats.push(fullId);
+    }
   }
 
   return selectedSeats;
