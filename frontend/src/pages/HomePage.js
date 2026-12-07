@@ -1,10 +1,10 @@
 
-import dayjs from "dayjs";
 
-import { FormComponents } from "@components/FormComponents.js";
 import { createLoadingState } from "@components/LoadingState.js";
 import { PerformanceCard } from "@components/PerformanceCard.js";
 import { performanceService } from "@services/performanceService.js";
+
+const FEATURED_PERFORMANCE_LIMIT = 6;
 
 export default {
   title: "Home | Western Orchestral Music Performance",
@@ -60,12 +60,20 @@ export default {
     `;
   },
 
-  async afterRender() {
-    this.loadFeaturedPerformances();
+  afterRender() {
+    return this.loadFeaturedPerformances();
   },
 
   async loadFeaturedPerformances() {
-    $("#featuredPerformances").html(`
+    this.cleanup();
+    const target = document.getElementById("featuredPerformances");
+    if (!target) { return; }
+    const state = {};
+    this._featuredLoad = state;
+    const isCurrent = () => this._featuredLoad === state && target.isConnected &&
+      document.getElementById("featuredPerformances") === target;
+    const $target = $(target);
+    $target.html(`
       <div class="col-span-3">
         ${createLoadingState({ message: "Loading performances..." })}
       </div>
@@ -73,12 +81,17 @@ export default {
 
     try {
       const performances = await performanceService.getAll();
-      const featured = performances
-        .filter((p) => p.ticketingInfo?.status !== "sold_out")
-        .slice(0, 6);
+      if (!isCurrent()) { return; }
+      const featured = [];
+      for (const performance of performances) {
+        if (performance.ticketingInfo?.status !== "sold_out") {
+          featured.push(performance);
+          if (featured.length === FEATURED_PERFORMANCE_LIMIT) { break; }
+        }
+      }
 
       if (featured.length === 0) {
-        $("#featuredPerformances").html(`
+        $target.html(`
           <div class="col-span-3 text-center py-12">
             <i class="fas fa-music text-6xl text-gray-300 mb-4"></i>
             <p class="text-xl text-gray-600">No performances available at the moment</p>
@@ -91,19 +104,19 @@ export default {
       const cardsHTML = featured
         .map((perf) => PerformanceCard.renderGridCard(perf))
         .join("");
-      $("#featuredPerformances").html(cardsHTML);
+      $target.html(cardsHTML);
 
-      $("#featuredPerformances")
-        .find("[data-performance-id]")
-        .on("click", function (e) {
-          if (!$(e.target).closest("a").length) {
-            const id = $(this).data("performance-id");
-            window.location.href = `/performances/${id}`;
-          }
-        });
+      this._featuredCards = $target.find("[data-performance-id]");
+      this._featuredCards.on("click.homeFeatured", function (e) {
+        if (!$(e.target).closest("a").length) {
+          const id = $(this).data("performance-id");
+          window.location.href = `/performances/${id}`;
+        }
+      });
     } catch (error) {
+      if (!isCurrent()) { return; }
       console.error("Failed to load featured performances:", error);
-      $("#featuredPerformances").html(`
+      $target.html(`
         <div class="col-span-3 text-center py-12">
           <i class="fas fa-exclamation-circle text-6xl text-red-300 mb-4"></i>
           <p class="text-xl text-gray-600">Failed to load performances</p>
@@ -111,5 +124,11 @@ export default {
         </div>
       `);
     }
+  },
+
+  cleanup() {
+    this._featuredLoad = null;
+    this._featuredCards?.off(".homeFeatured");
+    this._featuredCards = null;
   },
 };
