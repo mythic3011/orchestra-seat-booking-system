@@ -169,3 +169,15 @@ test("an action completing after cleanup cannot update the next page's progress"
   form.resolve(); await Promise.resolve();
   expect(value.updateProgressSteps).not.toHaveBeenCalled();
 });
+
+test("occupied seat ids are normalized and a block does not replace an occupied seat", async () => {
+  const value = owner();
+  value.getBookedSeats.mockResolvedValueOnce([" HALL-A1 ", "hall-a1"]);
+  value.getBlockedSeatsForShowtime = () => ["Hall-A1", "Hall-A2"];
+  await value.renderBookingForm();
+  const seats = JSON.parse(document.querySelector("#seatMap pre").textContent);
+  expect(seats["hall-a1"]).toEqual({ status: "booked" });
+  expect(seats["hall-a2"]).toEqual({ status: "blocked" });
+  expect(seats[" HALL-A1 "]).toBeUndefined();
+  expect(Object.values(seats).some((seat) => seat.status === "reserved")).toBe(false);
+});
