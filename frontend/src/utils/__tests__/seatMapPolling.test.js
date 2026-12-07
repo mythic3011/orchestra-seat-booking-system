@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { seatMapMethods } from "@pages/admin/performanceDetails/seatMap.js";
 import { bookingService } from "@services/bookingService.js";
+import { performanceService } from "@services/performanceService.js";
 
 const deferred = () => {
   let resolve;
@@ -11,12 +12,15 @@ const deferred = () => {
 const makePage = () => ({
   ...seatMapMethods,
   _currentPerformance: { id: "p1", seatMap: { total: 2 } }, _selectedShowtimeId: "s1",
-  _bookingsData: [], _seatStatusMap: new Map(),
+  _bookingsData: [], _occupiedSeatIds: [], _seatStatusMap: new Map(),
   detectBookingChanges: vi.fn(() => true), updateAffectedSeats: vi.fn(), updateShowtimeStats: vi.fn(),
   closeContextMenu: vi.fn(),
 });
 const booking = { id: "b1", showtimeId: "s1", status: "confirmed", seats: ["a1"] };
-beforeEach(() => { vi.useFakeTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.spyOn(performanceService, "getAvailability").mockResolvedValue({ availability: { occupiedSeatIds: [] } });
+});
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
 test("polling waits for its active request before another tick fetches", async () => {
@@ -80,4 +84,16 @@ test("unchanged poll data does not update the displayed seats", async () => {
   page.startBookingPolling();
   await vi.advanceTimersByTimeAsync(30000);
   expect(page.updateAffectedSeats).not.toHaveBeenCalled();
+});
+
+test("polling marks an occupancy claim when the booking list is unchanged", async () => {
+  vi.spyOn(bookingService, "fetchBookingsByPerformance").mockResolvedValue([]);
+  performanceService.getAvailability.mockResolvedValue({ availability: { occupiedSeatIds: [" HALL-A9 "] } });
+  const page = makePage();
+  page.detectBookingChanges.mockReturnValue(false);
+  page.startBookingPolling();
+  await vi.advanceTimersByTimeAsync(30000);
+  expect(page.updateAffectedSeats).toHaveBeenCalledOnce();
+  expect(page._occupiedSeatIds).toEqual(["hall-a9"]);
+  expect(page._seatStatusMap.get("hall-a9")).toEqual({ status: "booked", booking: null, seatTicket: null });
 });

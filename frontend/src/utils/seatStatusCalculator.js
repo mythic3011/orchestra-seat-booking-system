@@ -80,11 +80,23 @@ export function buildSeatStatusMap(bookings, seatMap, showtimeId = null) {
  * @param {Array} occupiedSeatIds - Occupied seat ids for this showtime
  * @returns {Map} The same status map, with unlisted claims marked booked
  */
-export function claimUnlistedOccupiedSeats(statusMap, occupiedSeatIds) {
-  const map = statusMap instanceof Map ? statusMap : new Map();
+export function normalizeOccupiedSeatIds(occupiedSeatIds) {
+  const seen = new Set();
+  const normalized = [];
   for (const id of Array.isArray(occupiedSeatIds) ? occupiedSeatIds : []) {
     const seatId = typeof id === "string" ? id.trim().toLowerCase() : "";
-    if (!seatId || map.has(seatId)) {continue;}
+    if (!seatId || seen.has(seatId)) {continue;}
+    seen.add(seatId);
+    normalized.push(seatId);
+  }
+  normalized.sort();
+  return normalized;
+}
+
+export function claimUnlistedOccupiedSeats(statusMap, occupiedSeatIds) {
+  const map = statusMap instanceof Map ? statusMap : new Map();
+  for (const seatId of normalizeOccupiedSeatIds(occupiedSeatIds)) {
+    if (map.has(seatId)) {continue;}
     map.set(seatId, { status: "booked", booking: null, seatTicket: null });
   }
   return map;

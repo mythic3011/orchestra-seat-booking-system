@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { seatMapMethods } from "@pages/admin/performanceDetails/seatMap.js";
 import { renderChromeMethods } from "@pages/admin/performanceDetails/renderChrome.js";
 import { bookingService } from "@services/bookingService.js";
+import { performanceService } from "@services/performanceService.js";
 import { SeatMapTooltip } from "../ui/seatMapTooltip.js";
 import { buildSeatStatusMap } from "../seatStatusCalculator.js";
 
@@ -10,6 +11,7 @@ const original = { id: "b1", status: "confirmed", showtimeId: "s1", userName: "O
 const seatMap = { total: 2, indexMap: { "hall-a1": { sectionName: "Hall" }, "hall-a2": { sectionName: "Hall" } } };
 const context = () => ({ ...renderChromeMethods, ...seatMapMethods,
   _currentPerformance: { id: "p1", seatMap }, _selectedShowtimeId: "s1", _bookingsData: [original],
+  _occupiedSeatIds: [],
   _seatStatusMap: buildSeatStatusMap([original], seatMap, "s1"), _currentTicketTypes: [{ sectionName: "Hall", basePrice: 30 }],
   _selectedSeats: [], _seatFilter: null,
   updateShowtimeStats: vi.fn(), updateStatisticsPanel: vi.fn(), showContextMenu: vi.fn(),
@@ -21,7 +23,10 @@ const seats = () => {
     <g class="interactive-seat" data-full-id="hall-a2" data-status="available"><rect /></g></svg></div>`;
   return document.querySelector(".seat-map-container");
 };
-beforeEach(() => { vi.useFakeTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.spyOn(performanceService, "getAvailability").mockResolvedValue({ availability: { occupiedSeatIds: [] } });
+});
 afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); document.body.innerHTML = ""; });
 
 test.each([

@@ -4,6 +4,7 @@ import { renderChromeMethods } from "@pages/admin/performanceDetails/renderChrom
 import { showtimeBookingMethods } from "@pages/admin/performanceDetails/showtimeBookings.js";
 import { seatMapMethods } from "@pages/admin/performanceDetails/seatMap.js";
 import { bookingService } from "@services/bookingService.js";
+import { performanceService } from "@services/performanceService.js";
 
 const variants = [
   ["component", detailsBookingMethods, "renderShowtimeSelector"],
@@ -78,8 +79,9 @@ test("page booking load preserves a numeric-zero showtime viewer", async () => {
 
 test("page polling refreshes a numeric-zero showtime", async () => {
   vi.useFakeTimers();
+  vi.spyOn(performanceService, "getAvailability").mockResolvedValue({ availability: { occupiedSeatIds: [] } });
   const fetch = vi.spyOn(bookingService, "fetchBookingsByPerformance").mockResolvedValue([]);
-  const context = { ...contextFor(seatMapMethods), _selectedShowtimeId: 0,
+  const context = { ...contextFor(seatMapMethods), _selectedShowtimeId: 0, _occupiedSeatIds: [],
     detectBookingChanges: vi.fn(() => false) };
   context._currentPerformance.id = "p1";
   context.startBookingPolling();

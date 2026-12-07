@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 const { initPanzoom } = vi.hoisted(() => ({ initPanzoom: vi.fn() }));
 vi.mock("@utils/panzoomSeatMap.js", () => ({ initSeatMapPanzoom: initPanzoom }));
 import { seatMapMethods } from "@pages/admin/performanceDetails/seatMap.js";
+import { performanceService } from "@services/performanceService.js";
 import { SeatMap } from "@components/SeatMap.js";
 
 const page = () => ({ ...seatMapMethods, _currentPerformance: { id: "p1", seatMap: {} }, _bookingsData: [],
@@ -10,6 +11,7 @@ const page = () => ({ ...seatMapMethods, _currentPerformance: { id: "p1", seatMa
 });
 beforeEach(() => {
   vi.useFakeTimers(); vi.clearAllMocks();
+  vi.spyOn(performanceService, "getAvailability").mockResolvedValue({ availability: { occupiedSeatIds: [] } });
   initPanzoom.mockImplementation(() => ({ dispose: vi.fn() }));
   document.body.innerHTML = "<div id=\"seat-map-content\"></div>";
 });
@@ -97,7 +99,7 @@ test("replacing a rendered map immediately releases its resources", () => {
 
 test("removed maps cannot initialize an unrelated container", async () => {
   const view = page();
-  view.renderSeatMapForShowtime("s1");
+  await view.renderSeatMapForShowtime("s1");
   document.getElementById("seat-map-content").innerHTML = "";
   document.body.insertAdjacentHTML("beforeend", "<div class=\"seat-map-container\">Unrelated</div>");
   await vi.advanceTimersByTimeAsync(100);
@@ -107,7 +109,7 @@ test("removed maps cannot initialize an unrelated container", async () => {
 test("setup initializes the exact rendered element", async () => {
   document.body.insertAdjacentHTML("afterbegin", "<div class=\"seat-map-container\">Unrelated</div>");
   const view = page();
-  view.renderSeatMapForShowtime("s1");
+  await view.renderSeatMapForShowtime("s1");
   const container = document.querySelector("#seat-map-content .seat-map-container");
   await vi.advanceTimersByTimeAsync(100);
   expect(view.attachSeatClickHandlers.mock.calls[0][0] === container).toBe(true);
@@ -120,4 +122,30 @@ test("setup ignores a changed performance even when its old container remains", 
   view._currentPerformance = { id: "p2", seatMap: {} };
   await vi.advanceTimersByTimeAsync(100);
   expect(initPanzoom).not.toHaveBeenCalled();
+});
+
+test("a showtime map marks an occupancy claim that has no booking", async () => {
+  performanceService.getAvailability.mockResolvedValue({
+    availability: { occupiedSeatIds: [" HALL-A2 ", "hall-a2"] },
+  });
+  const view = page();
+  view._bookingsData = [{ id: "b1", status: "pending", showtimeId: "s1", seats: ["hall-a1"] }];
+  view._currentPerformance = { id: "p1", seatMap: { rows: 1, seatsPerRow: 1, total: 2 } };
+  view.renderSeatMapViewerContent = seatMapMethods.renderSeatMapViewerContent;
+  view.renderSimpleSeatMap = () => "<div class=\"seat-map-container\"></div>";
+  await view.renderSeatMapForShowtime("s1");
+  expect(view._seatStatusMap.get("hall-a1")).toMatchObject({ status: "reserved", booking: { id: "b1" } });
+  expect(view._seatStatusMap.get("hall-a2")).toEqual({ status: "booked", booking: null, seatTicket: null });
+  expect(view._occupiedSeatIds).toEqual(["hall-a2"]);
+});
+
+test("a failed availability response does not render a booking-only map", async () => {
+  performanceService.getAvailability.mockRejectedValue(new Error("unavailable"));
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const view = page();
+  view.renderSeatMapError = vi.fn();
+  await view.renderSeatMapForShowtime("s1");
+  expect(view.renderSeatMapViewerContent).not.toHaveBeenCalled();
+  expect(view.renderSeatMapError).toHaveBeenCalledOnce();
+  expect(view.startBookingPolling).not.toHaveBeenCalled();
 });

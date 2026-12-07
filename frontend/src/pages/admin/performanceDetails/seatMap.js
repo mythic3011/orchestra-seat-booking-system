@@ -2,8 +2,9 @@ import { hasShowtimeId } from "@utils/bookingInventory.js";
 import dayjs from "dayjs";
 import isEqual from "lodash/isEqual.js";
 import { SeatMap } from "@components/SeatMap.js";
-import { buildSeatStatusMap, buildSeatDetails, getSeatColor, getSeatStatus } from "@utils/seatStatusCalculator.js";
+import { buildSeatStatusMap, buildSeatDetails, claimUnlistedOccupiedSeats, getSeatColor, getSeatStatus, normalizeOccupiedSeatIds } from "@utils/seatStatusCalculator.js";
 import { bookingService } from "@services/bookingService.js";
+import { performanceService } from "@services/performanceService.js";
 import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
 import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
 import { escapeHtml } from "@utils/utils.js";
@@ -53,8 +54,10 @@ export const seatMapMethods = {
     }
   },
 
-  renderSeatMapForShowtime(showtimeId) {
+  async renderSeatMapForShowtime(showtimeId) {
     this.cleanupSeatMapView();
+    const renderToken = Symbol();
+    this._seatMapRender = renderToken;
     if (!this._bookingsData) {
       const contentContainer = document.getElementById("seat-map-content");
       if (contentContainer) {
@@ -87,10 +90,19 @@ export const seatMapMethods = {
 
 
     const contentContainer = document.getElementById("seat-map-content");
-    if (contentContainer) {
+    if (!contentContainer) {return;}
+    const performance = this._currentPerformance;
+    contentContainer.innerHTML = this.renderLoadingState();
+    try {
+      const availability = await performanceService.getAvailability(performance.id, showtimeId);
+      if (this._seatMapRender !== renderToken) {return;}
+      const occupiedSeatIds = availability?.availability?.occupiedSeatIds;
+      if (!Array.isArray(occupiedSeatIds)) {
+        throw new Error("Availability response did not include occupied seats");
+      }
+      this._occupiedSeatIds = normalizeOccupiedSeatIds(occupiedSeatIds);
       contentContainer.innerHTML = this.renderSeatMapViewerContent(showtimeId, this._bookingsData);
 
-      const performance = this._currentPerformance;
       const container = contentContainer.querySelector(".seat-map-container");
       this._seatMapSetupTimer = setTimeout(() => {
         this._seatMapSetupTimer = null;
@@ -100,12 +112,17 @@ export const seatMapMethods = {
         this.attachSeatClickHandlers(container);
         this._panzoomInstance = initSeatMapPanzoom(container);
       }, 100);
+      this.startBookingPolling();
+    } catch (error) {
+      if (this._seatMapRender !== renderToken) {return;}
+      console.error("Failed to load seat availability:", error);
+      this._occupiedSeatIds = null;
+      this.renderSeatMapError("Seat availability could not be loaded.");
     }
-
-    this.startBookingPolling();
   },
 
   cleanupSeatMapView() {
+    this._seatMapRender = null;
     clearTimeout(this._seatMapSetupTimer);
     this._seatMapSetupTimer = null;
     if (this._panzoomInstance) {
@@ -163,7 +180,10 @@ export const seatMapMethods = {
       seatMapTotal: seatMap.total
     });
 
-    this._seatStatusMap = buildSeatStatusMap(bookings, seatMap, showtimeId);
+    this._seatStatusMap = claimUnlistedOccupiedSeats(
+      buildSeatStatusMap(bookings, seatMap, showtimeId),
+      this._occupiedSeatIds,
+    );
     this._selectedShowtimeId = showtimeId;
 
     console.log("Seat status map built with", this._seatStatusMap.size, "entries");
@@ -884,15 +904,28 @@ export const seatMapMethods = {
 
       requestPending = true;
       try {
-        const bookings = await bookingService.fetchBookingsByPerformance(
-          performance.id,
-          { maxRetries: 1, retryDelay: 500 }
-        );
+        const [bookings, availability] = await Promise.all([
+          bookingService.fetchBookingsByPerformance(
+            performance.id,
+            { maxRetries: 1, retryDelay: 500 }
+          ),
+          performanceService.getAvailability(performance.id, showtimeId),
+        ]);
         if (!isCurrent()) {return;}
+        const occupiedSeatIds = availability?.availability?.occupiedSeatIds;
+        if (!Array.isArray(occupiedSeatIds)) {
+          throw new Error("Availability response did not include occupied seats");
+        }
+        const normalizedOccupiedSeatIds = normalizeOccupiedSeatIds(occupiedSeatIds);
+        const occupancyChanged = !isEqual(this._occupiedSeatIds, normalizedOccupiedSeatIds);
 
-        if (this.detectBookingChanges(bookings)) {
+        if (this.detectBookingChanges(bookings) || occupancyChanged) {
           this._bookingsData = bookings;
-          this._seatStatusMap = buildSeatStatusMap(bookings, performance.seatMap, showtimeId);
+          this._occupiedSeatIds = normalizedOccupiedSeatIds;
+          this._seatStatusMap = claimUnlistedOccupiedSeats(
+            buildSeatStatusMap(bookings, performance.seatMap, showtimeId),
+            normalizedOccupiedSeatIds,
+          );
           this.updateAffectedSeats();
           this.updateShowtimeStats();
         }
@@ -1048,6 +1081,7 @@ export const seatMapMethods = {
     this._bookingsError = null;
     this._selectedShowtimeId = null;
     this._seatStatusMap = null;
+    this._occupiedSeatIds = null;
     this._editMode = true;
     this._selectedSeats = [];
     this._contextMenu = null;
