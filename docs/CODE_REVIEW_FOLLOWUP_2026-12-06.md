@@ -1083,3 +1083,9 @@ verification. The observed counts above describe the run, not preset compliance.
 - The added pass is linear in that showtime's occupied ids. The component is still not mounted by the router.
 - Two regressions cover the count and the seat-status map. The frontend passes 744 tests in 79 suites. These are DOM checks with availability mocked, not a live booking.
 - The AST audit parses 555 of 555 files, with 6,958 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `f7954553fbf10f2547a7108ccd0372c873e83ab3`, including unrelated uncommitted source that is not part of this change. This audit is structural. It does not prove the remaining semantic review.
+
+## Reusable seat viewer occupancy claims
+
+- `SeatMapViewer` built its status map from bookings only. A caller can now pass `occupiedSeatIds`. Those ids are normalized once, an existing booking status stays in place, and an unlisted id is marked booked with no booking record. `updateOccupiedSeats` redraws from the new list. Omitting the list still draws the booking map, because this class does not fetch availability itself and nothing in the router mounts it.
+- One regression covers a pending booking that stays reserved while an unlisted claim becomes booked. The frontend passes 745 tests in 79 suites. These are DOM checks, not a live booking.
+- The AST audit parses 555 of 555 files, with 6,960 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `f4b049e2116cdb5f2a27785f0e2a05cbc6be8e24`, including unrelated uncommitted source that is not part of this change. This audit is structural. It does not prove the remaining semantic review.

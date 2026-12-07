@@ -1,5 +1,5 @@
 {
-  "head": "f7954553fbf10f2547a7108ccd0372c873e83ab3",
+  "head": "f4b049e2116cdb5f2a27785f0e2a05cbc6be8e24",
   "sourceState": "working tree",
   "files": [
     {
@@ -2044,9 +2044,9 @@
     },
     {
       "path": "frontend/src/components/SeatMapViewer.js",
-      "sha256": "aff7ba77b00c1efb6bdc9c7159edee0dd52117ced90e1418214ba7b5f6488ee5",
-      "lines": 259,
-      "functionCount": 22,
+      "sha256": "3b3d974baf2b966c67a728a0cbc557133c752ee457bbe6865cd3a36e312761c6",
+      "lines": 264,
+      "functionCount": 23,
       "maxBranchScore": 14,
       "maxLoopDepth": 1
     },
@@ -3684,9 +3684,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatMapViewer.test.js",
-      "sha256": "2039a49e719ee996f063287ceb6e02b388c2e7f650695e1d34d56fa0e757f891",
-      "lines": 131,
-      "functionCount": 23,
+      "sha256": "de846fdd1339bc92f6911a1871ed758be1d1f51b09fa00573f737e2140a2aa84",
+      "lines": 143,
+      "functionCount": 24,
       "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
