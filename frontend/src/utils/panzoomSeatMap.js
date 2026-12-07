@@ -1,5 +1,13 @@
+let nextPanzoomId = 0;
+
 class CustomSVGPanZoom {
   constructor(svg, layer, options = {}) {
+    this.eventNamespace = `.panzoom${++nextPanzoomId}`;
+    this.destroyed = false;
+    this.timers = new Set();
+    this.transformFrame = null;
+    this.zoomFrame = null;
+    this.$hint = null;
     this.$svg = $(svg);
     this.$layer = $(layer);
     this.svg = this.$svg[0];
@@ -31,6 +39,7 @@ class CustomSVGPanZoom {
     this.containerSize = this._getContainerSize();
     this.contentSize = this._getContentSize();
 
+    this.boundStopPropagation = event => event.stopPropagation();
     this.boundHandleWheel = this._handleWheel.bind(this);
     this.boundHandleTouchStart = this._handleTouchStart.bind(this);
     this.boundHandleTouchMove = this._handleTouchMove.bind(this);
@@ -77,7 +86,7 @@ class CustomSVGPanZoom {
     this.svg.addEventListener("wheel", this.boundHandleWheel, {
       passive: false,
     });
-    this.$svg.on("mousedown.panzoom", (e) => this._handleMouseDown(e));
+    this.$svg.on(`mousedown${this.eventNamespace}`, (e) => this._handleMouseDown(e));
     this.svg.addEventListener("touchstart", this.boundHandleTouchStart, {
       passive: true,
     });
@@ -87,6 +96,9 @@ class CustomSVGPanZoom {
     this.svg.addEventListener("touchend", this.boundHandleTouchEnd, {
       passive: true,
     });
+    for (const event of ["wheel", "touchstart", "touchmove"]) {
+      this.svg.addEventListener(event, this.boundStopPropagation, { passive: true });
+    }
   }
 
   _handleWheel(e) {
@@ -123,8 +135,9 @@ class CustomSVGPanZoom {
     this.$layer.css("transition", "none");
 
     $(document)
-      .on("mousemove.panzoom", (e) => this._handleMouseMove(e))
-      .on("mouseup.panzoom", (e) => this._handleMouseUp(e));
+      .off(`mousemove${this.eventNamespace} mouseup${this.eventNamespace}`)
+      .on(`mousemove${this.eventNamespace}`, (e) => this._handleMouseMove(e))
+      .on(`mouseup${this.eventNamespace}`, (e) => this._handleMouseUp(e));
   }
 
   _handleMouseMove(e) {
@@ -155,7 +168,7 @@ class CustomSVGPanZoom {
     this.isPanCandidate = false;
     this.$layer.css("transition", "none");
 
-    $(document).off("mousemove.panzoom mouseup.panzoom");
+    $(document).off(`mousemove${this.eventNamespace} mouseup${this.eventNamespace}`);
   }
 
   _handleTouchStart(e) {
@@ -291,7 +304,10 @@ class CustomSVGPanZoom {
   }
 
   _updateTransform(immediate = false) {
+    if (this.destroyed) {return;}
     if (immediate) {
+      if (this.transformFrame !== null) {cancelAnimationFrame(this.transformFrame);}
+      this.transformFrame = null;
       const t = `translate(${this.panX}, ${this.panY}) scale(${this.scale})`;
       this.layer.setAttribute("transform", t);
       this.pendingUpdate = false;
@@ -301,7 +317,9 @@ class CustomSVGPanZoom {
     if (this.pendingUpdate) {return;}
 
     this.pendingUpdate = true;
-    requestAnimationFrame(() => {
+    this.transformFrame = requestAnimationFrame(() => {
+      this.transformFrame = null;
+      if (this.destroyed) {return;}
       const t = `translate(${this.panX}, ${this.panY}) scale(${this.scale})`;
       this.layer.setAttribute("transform", t);
       this.pendingUpdate = false;
@@ -309,6 +327,8 @@ class CustomSVGPanZoom {
   }
 
   _animateZoom(targetScale, duration = 150) {
+    if (this.destroyed) {return;}
+    if (this.zoomFrame !== null) {cancelAnimationFrame(this.zoomFrame);}
     this.isZooming = true;
 
     this.containerSize = this._getContainerSize();
@@ -334,6 +354,8 @@ class CustomSVGPanZoom {
     const ease = (t) => 1 - Math.pow(1 - t, 3);
 
     const step = (now) => {
+      this.zoomFrame = null;
+      if (this.destroyed) {return;}
       const t = Math.min(1, (now - start) / duration);
       const k = ease(t);
       this.scale = startScale + (newScale - startScale) * k;
@@ -342,12 +364,12 @@ class CustomSVGPanZoom {
       this._clampPan();
       this._updateTransform(true);
       if (t < 1) {
-        requestAnimationFrame(step);
+        this.zoomFrame = requestAnimationFrame(step);
       } else {
         this.isZooming = false;
       }
     };
-    requestAnimationFrame(step);
+    this.zoomFrame = requestAnimationFrame(step);
   }
 
   smoothZoom(x, y, scaleBy) {
@@ -440,13 +462,40 @@ class CustomSVGPanZoom {
     this._updateTransform();
   }
 
+  schedule(callback, delay) {
+    if (this.destroyed) {return null;}
+    const timer = setTimeout(() => {
+      this.timers.delete(timer);
+      if (!this.destroyed) {callback();}
+    }, delay);
+    this.timers.add(timer);
+    return timer;
+  }
+
   destroy() {
+    if (this.destroyed) {return;}
+    this.destroyed = true;
+    for (const timer of this.timers) {clearTimeout(timer);}
+    this.timers.clear();
+    if (this.transformFrame !== null) {cancelAnimationFrame(this.transformFrame);}
+    if (this.zoomFrame !== null) {cancelAnimationFrame(this.zoomFrame);}
+    this.transformFrame = null;
+    this.zoomFrame = null;
+    this.pendingUpdate = false;
+    this.isZooming = false;
+    this.isPanning = false;
+    this.isPanCandidate = false;
+    this.$hint?.remove();
+    this.$hint = null;
     this.svg.removeEventListener("wheel", this.boundHandleWheel);
     this.svg.removeEventListener("touchstart", this.boundHandleTouchStart);
     this.svg.removeEventListener("touchmove", this.boundHandleTouchMove);
     this.svg.removeEventListener("touchend", this.boundHandleTouchEnd);
-    this.$svg.off(".panzoom");
-    $(document).off(".panzoom");
+    this.$svg.off(this.eventNamespace);
+    $(document).off(this.eventNamespace);
+    for (const event of ["wheel", "touchstart", "touchmove"]) {
+      this.svg.removeEventListener(event, this.boundStopPropagation);
+    }
 
     if (this.$layer && this.$layer.length) {
       this.$layer.css("willChange", "auto");
@@ -485,16 +534,7 @@ export function initSeatMapPanzoom(containerSelector = "#seatMap") {
     zoomSensitivity: 0.1,
   });
 
-  const svg = $svg[0];
-  svg.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true });
-  svg.addEventListener("touchstart", (e) => e.stopPropagation(), {
-    passive: true,
-  });
-  svg.addEventListener("touchmove", (e) => e.stopPropagation(), {
-    passive: true,
-  });
-
-  $(document).on("keydown.panzoom", (e) => {
+  $(document).on(`keydown${instance.eventNamespace}`, (e) => {
     const $activeEl = $(document.activeElement);
     if (
       !$svg[0].contains(document.activeElement) &&
@@ -543,7 +583,7 @@ export function initSeatMapPanzoom(containerSelector = "#seatMap") {
     }
   });
 
-  setTimeout(() => {
+  instance.schedule(() => {
     instance.resize();
     instance.fit();
   }, 100);
@@ -552,7 +592,7 @@ export function initSeatMapPanzoom(containerSelector = "#seatMap") {
     "ontouchstart" in window || navigator.maxTouchPoints > 0;
 
   if (isTouchDevice) {
-    const $hint = $("<div></div>")
+    const $hint = instance.$hint = $("<div></div>")
       .addClass(
         "fixed bottom-20 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs px-4 py-2 rounded-full shadow-lg z-50 pointer-events-none"
       )
@@ -560,9 +600,9 @@ export function initSeatMapPanzoom(containerSelector = "#seatMap") {
       .css("opacity", "0.9")
       .appendTo("body");
 
-    setTimeout(() => {
+    instance.schedule(() => {
       $hint.css("transition", "opacity 0.5s").css("opacity", "0");
-      setTimeout(() => $hint.remove(), 500);
+      instance.schedule(() => { $hint.remove(); instance.$hint = null; }, 500);
     }, 3000);
   }
 
