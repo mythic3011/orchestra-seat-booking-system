@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 242 tests passed across 34 suites; production build passed.
+- Latest isolated staged-source frontend: 256 tests passed across 35 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -413,3 +413,14 @@ verification. The observed counts above describe the run, not preset compliance.
 - This qualifies page-level setup cancellation and disposal calls with a controlled pan/zoom initializer. The actual pan/zoom utility still uses a shared document event namespace, delayed fitting/hints and animation frames; full instance-local teardown requires its own review and regressions. Browser navigation and touch acceptance remain unverified. Backend source is unchanged and was not rerun for this slice.
 
 - Refreshed working-tree AST inventory parses 501/501 files, 5,938 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. This includes pending source and does not establish complete semantic review.
+
+
+## Pan/zoom instance teardown and queued work
+
+- Every pan/zoom instance used the same jQuery document namespace. Disposing one removed other maps' keyboard/drag listeners. Repeated drag starts could also add duplicate move listeners. Each instance now owns a distinct namespace and replaces only its own drag listeners.
+- Anonymous native wheel/touch propagation guards survived disposal. Those guards now have an instance-owned function reference and are removed with the gesture listeners. Both public controller disposal and direct instance destruction cancel delayed fit/hint callbacks, remove the owned hint, cancel transform/zoom frames and reset transient gesture/animation state. Destruction is idempotent.
+- Repeated zoom actions previously scheduled independent animation chains. A new zoom replaces the pending animation; at most one transform frame and one zoom frame remain queued per instance. The internal timer collection removes completed callbacks and is cleared on destruction. The fit/hint call sites schedule only a constant number of timers. This bounds queued work for those paths; browser SVG geometry/layout costs and animation smoothness have not been profiled.
+- Fourteen tests use real jQuery/DOM listeners with controlled timers and frame queues. Eleven regressions fail before correction; three controls cover live keyboard/fit behavior, an SVG zoom transform and ordinary hint expiry. The isolated delivered frontend passes 256 tests in 35 suites and its production build. Scoped lint has no errors and one existing unused catch-variable warning. Build font/import warnings remain as previously documented. Real browser wheel/touch gestures and rendering performance remain unverified.
+- Direct-source review also identifies a delayed initializer and an incompatible tooltip-constructor call in `components/SeatMapViewer.js`; those consumer paths still require caller tracing and regression qualification. Passing utility tests do not establish complete caller lifecycle correctness. Backend source is unchanged and was not rerun for this slice.
+
+- Refreshed AST inventory parses 502/502 files with 5,959 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending source remains included; complete semantic review remains unproven.

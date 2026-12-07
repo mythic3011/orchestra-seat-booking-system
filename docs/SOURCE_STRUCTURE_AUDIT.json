@@ -1,5 +1,5 @@
 {
-  "head": "1e9c589e7014d96a3426295290b39831c065b521",
+  "head": "579713db3087db316a6eef42bc01651276db4e2c",
   "sourceState": "working tree",
   "files": [
     {
@@ -3355,6 +3355,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/panzoomLifecycle.test.js",
+      "sha256": "817f5b045c5174bb152be49eac13196b20c32b7eb6f83d6951249cacc74c26bf",
+      "lines": 121,
+      "functionCount": 21,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/seatDetailsPricing.test.js",
       "sha256": "09dce9f44cb8ef92ccffc221bfb436ce994a85915884fa25ee27bbdd4a16382f",
       "lines": 52,
@@ -3748,11 +3756,11 @@
     },
     {
       "path": "frontend/src/utils/panzoomSeatMap.js",
-      "sha256": "65a5b605e61a79d56f62f981f529ac309d9848cee04857148e7a29a9070b3982",
-      "lines": 630,
+      "sha256": "c9a8e1a75d5024e68f018acb411a0606bf4f53c9b1c212081ee67f3c11b3055a",
+      "lines": 670,
       "functionCount": 68,
       "maxBranchScore": 20,
-      "maxLoopDepth": 0
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/utils/performance.js",
@@ -5559,7 +5567,7 @@
     {
       "path": "frontend/src/utils/panzoomSeatMap.js",
       "name": "<anonymous>",
-      "line": 497,
+      "line": 537,
       "lines": 48,
       "branches": 20,
       "nodes": 159,
