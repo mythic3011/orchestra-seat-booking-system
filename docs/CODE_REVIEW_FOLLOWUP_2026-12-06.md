@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 638 tests passed across 73 suites; production build passed.
+- Latest isolated staged-source frontend: 642 tests passed across 74 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -857,3 +857,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - The isolated staged frontend passes 638 tests in 73 suites and its production build. All 330 tracked frontend files in the validation export match staged content. Scoped lint has zero errors and three existing warnings (two in interactions and the moved submission console warning). Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun.
 - Already-sent API requests continue; this change does not cancel, reverse or automatically retry a booking. The receiver's submission flag remains held until its current flow settles, including during navigation. An already-open global SweetAlert dialog is not automatically closed by page cleanup; its later action is guarded. Server idempotency, network ambiguity, session changes during request transport, provider/cache side effects, selection changes during awaited form rendering and shared-tooltip singleton ownership retain separate review limits. No ticket-price/expiry/retirement policy changed; the full semantic review remains open.
 - Refreshed AST evidence parses 545/545 files with 6,710 functions, 76 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Booking selection update complexity — 2026-12-07
+
+- Direct review found that `updateSeatSelection` scans `selectedSeats` for every interactive DOM seat, even after the seat-map renderers had been corrected. It now constructs one local Set per update. Membership work changes from O(S*K) array comparisons to expected O(K+S) work with O(U) additional space for U distinct IDs under ordinary Set lookup costs. Label rendering, DOM writes, sorting during toggles and summary rendering retain their separate costs; this is not a whole-interaction latency benchmark.
+- Four DOM tests cover operation counts, full-ID precedence and short-ID fallback, duplicates, frozen input, occupied-seat preservation, styling, summary/progress callbacks, empty selection and later-step restrictions. Against the preceding source, the operation-count regression records 9,000 numeric array reads for eight DOM seats and 1,000 missing selected IDs, exceeding its 3,000-read bound; all three behavior controls pass. All four pass after the fix. The count includes selection-label rendering. Existing unavailable-seat behavior is preserved; availability reconciliation and stale selected-seat presentation remain separate review items.
+- The isolated staged frontend passes 642 tests in 74 suites and its production build. All 331 tracked frontend files match their staged bytes in the validation export. Scoped lint has zero errors and two existing interaction warnings. Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun.
+- Refreshed AST evidence parses 546/546 files with 6,723 functions, 76 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included; mechanical AST coverage does not establish full semantic review.

@@ -1,5 +1,5 @@
 {
-  "head": "f656995c83bf92e9b2a8501743fe23c0d0c82fe7",
+  "head": "f437be5e41a19693d5e44c0c512af9405c7067c8",
   "sourceState": "working tree",
   "files": [
     {
@@ -3052,7 +3052,7 @@
     },
     {
       "path": "frontend/src/pages/user/booking/interaction.js",
-      "sha256": "72d83888efb358f923105a3c8655e1a63a8dde0918d468f9fc320d955830af52",
+      "sha256": "8f8e553850bdd3f42202abcd0c69b005648f94a0c9e3017d11fb984daf25a884",
       "lines": 392,
       "functionCount": 36,
       "maxBranchScore": 8,
@@ -3416,6 +3416,14 @@
       "lines": 72,
       "functionCount": 5,
       "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/bookingSelection.test.js",
+      "sha256": "45cc3fc724c2c887d62afa7a18569778a4a6439bb127d0133c0c156e6fe08900",
+      "lines": 72,
+      "functionCount": 13,
+      "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
     {
