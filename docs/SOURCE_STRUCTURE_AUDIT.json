@@ -1,5 +1,5 @@
 {
-  "head": "c9314f5c3e1900bd4a19817b7bc4a5e7d6dadfeb",
+  "head": "81a1f233d575878febfb078befa905d1d524c2ee",
   "sourceState": "working tree",
   "files": [
     {
@@ -3060,8 +3060,8 @@
     },
     {
       "path": "frontend/src/pages/user/booking/steps.js",
-      "sha256": "be35289cfda9a37acd68d44caaec354d426eef0d2c4edb1d68eaaf575adc9407",
-      "lines": 674,
+      "sha256": "35e9e73c1a6f96df941090c8d8245fa920ea531c5c8be83b367857543403d41a",
+      "lines": 675,
       "functionCount": 22,
       "maxBranchScore": 9,
       "maxLoopDepth": 2
@@ -3632,6 +3632,14 @@
       "lines": 43,
       "functionCount": 10,
       "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/ticketSelectionRendering.test.js",
+      "sha256": "98429ddf1358c259e22191b69c771f40c1df4f2284787cc3475b0ea450f79160",
+      "lines": 48,
+      "functionCount": 9,
+      "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
     {
