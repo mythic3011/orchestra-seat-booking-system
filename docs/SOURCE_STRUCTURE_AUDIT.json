@@ -1,5 +1,5 @@
 {
-  "head": "c47b3e6c9434682354dc8fb3b3fdea4f5be72fa9",
+  "head": "f3b446d862e25cfc116faaa27c5c5468758dbcfe",
   "sourceState": "working tree",
   "files": [
     {
@@ -3164,10 +3164,10 @@
     },
     {
       "path": "frontend/src/services/constantsService.js",
-      "sha256": "6f5fc49814602ede1678a125a0ccadd53ec83e89bc8f6b3c6d04faded926ecbd",
-      "lines": 115,
-      "functionCount": 11,
-      "maxBranchScore": 4,
+      "sha256": "09d0d532087a5eb20690d74db06de71d01cd09fa1b6690ca8836c68e22330ffb",
+      "lines": 119,
+      "functionCount": 10,
+      "maxBranchScore": 5,
       "maxLoopDepth": 0
     },
     {
@@ -3300,10 +3300,10 @@
     },
     {
       "path": "frontend/src/store/constants.js",
-      "sha256": "95641bb531554b8540fbc17588428769cca4594ed95e8b6bb678d9363256237e",
-      "lines": 275,
-      "functionCount": 27,
-      "maxBranchScore": 3,
+      "sha256": "b075d6e0f4c950285e54db52916c24ef50b712bca2d3ff8993d522154c3cdfcb",
+      "lines": 292,
+      "functionCount": 28,
+      "maxBranchScore": 5,
       "maxLoopDepth": 0
     },
     {
@@ -3368,6 +3368,14 @@
       "lines": 75,
       "functionCount": 18,
       "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/constantsLoading.test.js",
+      "sha256": "5874856847e3263fc19351cea6cf33d2cc52acf5be60a2a8ecb2dfc5a77b9cf5",
+      "lines": 91,
+      "functionCount": 24,
+      "maxBranchScore": 5,
       "maxLoopDepth": 1
     },
     {

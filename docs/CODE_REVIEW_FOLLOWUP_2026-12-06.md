@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 410 tests passed across 50 suites; production build passed.
+- Latest isolated staged-source frontend: 422 tests passed across 51 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -595,3 +595,15 @@ verification. The observed counts above describe the run, not preset compliance.
 - Default seat-layout values still recur in several legacy consumers, and modal/template asynchronous ownership plus the complete semantic review remain open. This cleanup does not establish a new global layout schema or change lifecycle/data-retention policy.
 
 - Refreshed AST inventory parses 518/518 files with 6,286 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Constants loading, cache invalidation and initialization ownership
+
+- Concurrent constants-service readers previously each started a 100 ms polling interval. Clearing the cache did not invalidate the active request, allowing an old response to repopulate it or forcing a replacement read to join invalidated work. The service now shares one pending promise; clear resets current ownership, and only the current request can change cached data, error or loading state. Existing callers of invalidated work still receive that request's own value/error.
+- The store now shares one pending initialization and owns its completion independently of service cache state. Reload invalidates the preceding initialization before requesting fresh data. Older successes/failures cannot install data/defaults, mark the replacement initialized, or clear its loading flag. `getAll` delegates directly to the initialization owner rather than rereading mutable cache state after an await. Current failure continues to reject and retains existing synchronous default-getter behavior; retry remains available.
+- Nine initial checks reproduce seven failures against the prior service/store, with ordinary cached reads and synchronous-client-failure retry as controls. Three added checks cover shared store reads, existing current-failure/default/retry behavior, and the value returned to an invalidated reader. The 50-reader fixture previously created 50 timers; the replacement creates none. All twelve pass. This checks actual service/store layers with controlled API responses, not a live constants endpoint.
+- The isolated staged-source frontend passes 422 tests in 51 suites and its production build. Scoped lint has zero errors and three existing console warnings. Existing font/import build warnings remain. Backend source is unchanged and was not rerun.
+- For W waiting readers and P polling ticks, the old waiting mechanism scheduled O(W) timers and O(WP) polling callbacks; it now uses one current promise plus the O(W) promise subscriptions needed to deliver W results, with no polling callbacks or imposed polling delay. Explicit clear/reload can leave invalidated HTTP work running; it cannot update current cache state. This is a timer/work-count result, not measured production latency.
+- Direct source inspection finds synchronous consumers of the constants store in the showtime editor and venue templates, but no application startup initialization call in `main.js` or the inspected first-party call sites. This fix qualifies the load/reload API, not that missing startup integration or its failure policy. Those consumer paths and full semantic review remain open.
+
+- Refreshed AST inventory parses 519/519 files with 6,310 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
