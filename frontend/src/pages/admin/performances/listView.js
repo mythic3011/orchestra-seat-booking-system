@@ -7,6 +7,8 @@ import { getStatusBadge } from "@utils/status.js";
 import { escapeHtml } from "@utils/utils.js";
 const { ShowtimeAvailabilityBadge } = admin;
 
+let listEventSequence = 0;
+
 export const performanceListMethods = {
   displayPerformances(data) {
     const $tbody = $("#performancesTable");
@@ -209,96 +211,62 @@ export const performanceListMethods = {
     `;
   },
 
-  setupEventListeners() {
-    $(document).off("click", ".action-dropdown-btn");
-    $(document).off("click", ".action-view-btn");
-    $(document).off("click", ".action-edit-btn");
-    $(document).off("click", ".action-duplicate-btn");
-    $(document).off("click", ".action-delete-btn");
-    $("#addPerformanceBtn").off("click");
+  cleanupListEvents() {
+    const events = this._listEvents;
+    if (!events) { return; }
+    events.root.off(events.namespace);
+    events.closeDropdown();
+    this._listEvents = null;
+  },
 
-    $(document).on("click", ".action-dropdown-btn", (e) => {
-      e.stopPropagation();
+  setupEventListeners() {
+    this.cleanupListEvents();
+    const root = $("#performancesTable").closest("main");
+    if (!root.length) { return; }
+    const namespace = `.adminPerformanceList${++listEventSequence}`;
+    const events = {
+      root,
+      namespace,
+      closeDropdown: () => {
+        root.find(".action-dropdown-menu").addClass("hidden");
+        $(document).off(namespace);
+      },
+    };
+    this._listEvents = events;
+
+    root.on(`click${namespace}`, ".action-dropdown-btn", (e) => {
       const $btn = $(e.currentTarget);
       const $dropdown = $btn.next(".action-dropdown-menu");
+      const wasOpen = !$dropdown.hasClass("hidden");
+      events.closeDropdown();
+      if (wasOpen) { return; }
       const rect = $btn[0].getBoundingClientRect();
-
-      $(".action-dropdown-menu").not($dropdown).addClass("hidden");
-
       $dropdown.css({
         position: "fixed",
         top: `${rect.bottom + 4}px`,
         right: `${window.innerWidth - rect.right}px`
-      }).toggleClass("hidden");
-
-      if (!$dropdown.hasClass("hidden")) {
-        const closeDropdown = (e) => {
-          const $target = $(e.target);
-          const isInsideDropdown = $target.closest(".action-dropdown-menu").length > 0;
-          const isActionButton = $target.closest("[class*=\"action-\"]").length > 0;
-          const isInsideGroup = $target.closest(".group").length > 0;
-
-          if (!isInsideDropdown && !isActionButton && !isInsideGroup) {
-            $dropdown.addClass("hidden");
-            $(document).off("click", closeDropdown);
-            $(document).off("scroll", closeOnScroll);
-          }
-        };
-
-        const closeOnScroll = () => {
-          $dropdown.addClass("hidden");
-          $(document).off("click", closeDropdown);
-          $(document).off("scroll", closeOnScroll);
-        };
-
-        setTimeout(() => {
-          $(document).on("click", closeDropdown);
-          $(document).on("scroll", closeOnScroll);
-        }, 0);
-      }
+      }).removeClass("hidden");
+      $(document).on(`click${namespace}`, (event) => {
+        const $target = $(event.target);
+        if (!$target.closest(".action-dropdown-menu, [class*=\"action-\"], .group").length) {
+          events.closeDropdown();
+        }
+      });
+      $(document).on(`scroll${namespace}`, events.closeDropdown);
     });
 
-    $(document).on("click", ".action-view-btn", (e) => {
-      e.stopPropagation();
-      const perfId = $(e.currentTarget).data("perf-id");
-      $(".action-dropdown-menu").addClass("hidden");
-      this.viewPerformance(perfId);
+    const actions = {
+      ".action-view-btn": "viewPerformance",
+      ".action-edit-btn": "editPerformance",
+      ".action-duplicate-btn": "duplicatePerformance",
+      ".action-delete-btn": "deletePerformance",
+    };
+    Object.entries(actions).forEach(([selector, method]) => {
+      root.on(`click${namespace}`, selector, (event) => {
+        events.closeDropdown();
+        this[method]($(event.currentTarget).data("perf-id"));
+      });
     });
-
-    $(document).on("click", ".action-edit-btn", (e) => {
-      e.stopPropagation();
-      const perfId = $(e.currentTarget).data("perf-id");
-      $(".action-dropdown-menu").addClass("hidden");
-      this.editPerformance(perfId);
-    });
-
-    $(document).on("click", ".action-duplicate-btn", (e) => {
-      e.stopPropagation();
-      const perfId = $(e.currentTarget).data("perf-id");
-      $(".action-dropdown-menu").addClass("hidden");
-      this.duplicatePerformance(perfId);
-    });
-
-    $(document).on("click", ".action-delete-btn", (e) => {
-      e.stopPropagation();
-      const perfId = $(e.currentTarget).data("perf-id");
-      $(".action-dropdown-menu").addClass("hidden");
-      this.deletePerformance(perfId);
-    });
-
-    $("#addPerformanceBtn").on("click", () => this.openQuickCreate());
+    root.on(`click${namespace}`, "#addPerformanceBtn", () => this.openQuickCreate());
   },
-
-
-
-
-
-
-
-
-
-
-
-
-
 };

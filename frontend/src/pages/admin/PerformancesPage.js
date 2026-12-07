@@ -126,19 +126,31 @@ export default {
   },
 
   async afterRender() {
+    this.cleanup();
+    const table = document.getElementById("performancesTable");
+    const filterContainer = document.getElementById("performanceFilterContainer");
+    if (!table || !filterContainer) { return; }
+    const state = {};
+    this._loadState = state;
+    const isCurrent = () => this._loadState === state &&
+      document.getElementById("performancesTable") === table &&
+      document.getElementById("performanceFilterContainer") === filterContainer;
     try {
-      this.ticketTypes = await ticketTypeService.getAll();
+      const ticketTypes = await ticketTypeService.getAll();
+      if (!isCurrent()) { return; }
       const [performancesResponse, venuesResponse] = await Promise.all([
         performanceAPI.getAll(),
         venueAPI.getAll(),
       ]);
+      if (!isCurrent()) { return; }
+      this.ticketTypes = ticketTypes;
       this.performances = ResponseExtractor.extract(
         performancesResponse,
         "performances"
       );
       this.venues = ResponseExtractor.extract(venuesResponse, "venues");
 
-      this.performanceFilter = new PerformanceFilter("#performanceFilterContainer", {
+      this.performanceFilter = new PerformanceFilter(filterContainer, {
         enableURLSync: true,
         debounceDelay: 300,
         showGenreFilter: false,
@@ -149,22 +161,32 @@ export default {
         performances: this.performances,
       });
 
-      this.performanceFilter.render();
+      const filter = this.performanceFilter;
+      filter.render();
 
-      this.performanceFilter.onFilterChange((filters) => {
-        const filtered = this.performanceFilter.applyFilters(this.performances);
+      filter.onFilterChange(() => {
+        if (!isCurrent() || this.performanceFilter !== filter) { return; }
+        const filtered = filter.applyFilters(this.performances);
         this.displayPerformances(filtered);
       });
 
-      this.displayPerformances(this.performanceFilter.applyFilters(this.performances));
+      this.displayPerformances(filter.applyFilters(this.performances));
       this.setupEventListeners();
     } catch (error) {
+      if (!isCurrent()) { return; }
       console.error("Error loading performances:", error);
       handleApiError(error, "Failed to load performances");
     }
   },
 
 
+  cleanup() {
+    this._loadState = null;
+    this.performanceFilter?.destroy();
+    this.performanceFilter = null;
+    this.cleanupListEvents();
+    if (window.PerformancesPage === this) { delete window.PerformancesPage; }
+  },
 
   ...performanceListMethods,
   ...showtimeEditorMethods,

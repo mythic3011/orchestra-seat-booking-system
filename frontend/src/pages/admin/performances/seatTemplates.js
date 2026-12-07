@@ -500,10 +500,4 @@ export const seatTemplateMethods = {
     }
   },
 
-  cleanup() {
-    if (this.performanceFilter) {
-      this.performanceFilter.destroy();
-      this.performanceFilter = null;
-    }
-  },
 };
