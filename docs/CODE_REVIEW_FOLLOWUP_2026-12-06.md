@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 487 tests passed across 59 suites; production build passed.
+- Latest isolated staged-source frontend: 494 tests passed across 60 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -697,3 +697,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - For R rows, C distinct requested columns and A aisle segments, repeated coordinate work changes from O(R*C*A) to O(C*A + R*C), with O(C) cache space per section render. The single-column calculator still scans patterns and allocates a width prefix. This does not establish a linear whole-render bound: selection membership, numbering, output construction and placeholder creation retain their own costs. Offscreen rows still emit seat placeholders.
 - The isolated staged-source frontend passes 487 tests in 59 suites and its production build; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun. No production latency or heap benchmark is claimed.
 - Refreshed AST evidence parses 527/527 files with 6,428 functions, 80 duplicate-body groups and 40 complexity candidates. All recorded source hashes match. Pending working-tree source remains included; full semantic review and initialization coverage remain open.
+
+
+## Session initialization ownership and pending-check reuse
+
+- The entrypoint embedded session monitoring alongside UI/router setup. A direct extraction moves that lifecycle into `utils/core/SessionManager.js`; `main.js` imports it. Normalized AST comparison confirms all five original non-constructor method bodies are preserved, with the original validation body renamed `validateSession`. The comparison script initially printed an incorrect method count of six; the actual compared set is five. The constructor adds pending-check state and a new `validate` wrapper owns reuse/release.
+- Concurrent validation calls and monitor ticks previously started overlapping session requests and could repeat clearing/notifying for the same invalid result. The wrapper shares one pending promise per manager and releases it on settlement, including rejected validation. Subsequent calls still perform fresh checks. The polling interval, initial startup order, anonymous-user behavior and invalid-session messages/redirect delay remain unchanged.
+- Six initial checks reproduce three failures (concurrent callers, overlapping interval ticks, duplicate invalid-session handling), with ordinary retry, anonymous calls and interval ownership controls passing. An added failure/retry check also passes. All seven pass. The isolated frontend passes 494 tests in 60 suites and its production build; final focused checks pass after whitespace cleanup. Scoped lint has zero errors and the existing console warning moved with its source. Existing font/import build warnings remain.
+- Pending session-check work is bounded to one request per manager rather than growing with unresolved polling ticks; this is not an HTTP timeout or cancellation feature. `stopMonitoring` stops future ticks but does not invalidate a pending check or own the redirect timer. The underlying dirty auth module still mutates state during checks; login/logout stale-response ownership and delayed redirects remain open. No auth race or full session-lifecycle completion is claimed, and no account/security policy was changed.
+- Refreshed AST inventory parses 529/529 files with 6,447 functions, 80 duplicate-body groups and 40 complexity candidates; every source hash matches. Backend tests and live browser/server E2E were not rerun. Broader initialization and full semantic review remain open.
