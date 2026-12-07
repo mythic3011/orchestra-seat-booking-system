@@ -1,5 +1,5 @@
 {
-  "head": "da43a9bf37da73441b0f2dbaf2f2d82e1e2309e7",
+  "head": "d554c126e6ac9c40981ffd877d973dd1d7b0f930",
   "sourceState": "working tree",
   "files": [
     {
@@ -2812,8 +2812,8 @@
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
-      "sha256": "9b1362d996326fe41c2afb854364fba51a642c36b55cc4a952a96666e47ff0af",
-      "lines": 1058,
+      "sha256": "f29c9f36d16d92dd6f24b3007853d919967a35de8c5f7e44a93806d0c3bae902",
+      "lines": 1092,
       "functionCount": 54,
       "maxBranchScore": 15,
       "maxLoopDepth": 2
@@ -3396,8 +3396,8 @@
     },
     {
       "path": "frontend/src/utils/__tests__/adminShowtimeSelection.test.js",
-      "sha256": "9ccbea740a9dfd79bcefce4f371b4bc8f4f83b46e043c1807ce27281506ae1e8",
-      "lines": 90,
+      "sha256": "cd2875722df014598bdbe522e3ed14a927017c5b78245f26aa07630f77763c6a",
+      "lines": 92,
       "functionCount": 11,
       "maxBranchScore": 3,
       "maxLoopDepth": 1
@@ -3652,25 +3652,25 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatMapPolling.test.js",
-      "sha256": "9f41856a8839bdc50a709e3ed4e69c5c9c3651bdc809f4c3aa178989fae42077",
-      "lines": 84,
-      "functionCount": 12,
+      "sha256": "8a044837db9a0fa73b09a741cbe07bcd8a1a724c527e9f177e7879bdb838825c",
+      "lines": 100,
+      "functionCount": 13,
       "maxBranchScore": 4,
       "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/utils/__tests__/seatMapRefresh.test.js",
-      "sha256": "6368659c205156f9a1facea2466753d24d8173b3514ba53bc4d04dff4bdb2907",
-      "lines": 102,
+      "sha256": "980288dd7f4c1064115607ca3e7505f9a50c1dfe78544e8e65212cc2e540bc26",
+      "lines": 107,
       "functionCount": 13,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/utils/__tests__/seatMapSetup.test.js",
-      "sha256": "52e041eea5e979e0b3f8cf1ec0c94bc73927270750d295d0da807389ff888ca8",
-      "lines": 124,
-      "functionCount": 16,
+      "sha256": "ebf692829d8bcf3f5794d3e5cddbe794f0efeb41ea8ffa45034952a70bf1b488",
+      "lines": 152,
+      "functionCount": 20,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -4276,9 +4276,9 @@
     },
     {
       "path": "frontend/src/utils/seatStatusCalculator.js",
-      "sha256": "99fef54cc3466c5042b0de13cde2b3538f539ce50f3b5eac476cf9e80795261f",
-      "lines": 352,
-      "functionCount": 16,
+      "sha256": "49d93a7d9fc55da687bbc508556cc0d477d8f13ade6717e8480cefdbe707cc5f",
+      "lines": 364,
+      "functionCount": 17,
       "maxBranchScore": 25,
       "maxLoopDepth": 2
     },
@@ -5193,7 +5193,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "computeRowLabel",
-        "line": 350
+        "line": 370
       },
       {
         "path": "frontend/src/pages/user/booking/interaction.js",
@@ -5215,7 +5215,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "getSectionName",
-        "line": 469
+        "line": 489
       }
     ],
     [
@@ -5227,7 +5227,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "renderTierBadge",
-        "line": 486
+        "line": 506
       }
     ],
     [
