@@ -3,15 +3,19 @@ export const performanceOptimizer = {
   memoizedFunctions: new Map(),
 
   memoize(fn, keyGenerator) {
+    const owner = {};
     return (...args) => {
       const key = keyGenerator ? keyGenerator(...args) : JSON.stringify(args);
 
-      if (this.cache.has(key)) {
-        return this.cache.get(key);
+      const cached = this.cache.get(key);
+      if (cached?.has(owner)) {
+        return cached.get(owner);
       }
 
       const result = fn(...args);
-      this.cache.set(key, result);
+      const entries = this.cache.get(key) || new WeakMap();
+      entries.set(owner, result);
+      this.cache.set(key, entries);
 
       return result;
     };
@@ -246,13 +250,16 @@ export const performanceOptimizer = {
 export const createOptimizedRender = (renderFn, dependencies = []) => {
   let lastDeps = [];
   let lastResult;
+  let initialized = false;
 
   return (...args) => {
-    const depsChanged = dependencies.some((dep, i) => dep !== lastDeps[i]);
+    const depsChanged = dependencies.length !== lastDeps.length ||
+      dependencies.some((dep, i) => dep !== lastDeps[i]);
 
-    if (!lastResult || depsChanged) {
+    if (!initialized || depsChanged) {
       lastResult = renderFn(...args);
       lastDeps = [...dependencies];
+      initialized = true;
     }
 
     return lastResult;
