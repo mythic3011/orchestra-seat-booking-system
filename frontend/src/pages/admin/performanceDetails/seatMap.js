@@ -1,7 +1,8 @@
 import { hasShowtimeId } from "@utils/bookingInventory.js";
 import dayjs from "dayjs";
+import isEqual from "lodash/isEqual.js";
 import { SeatMap } from "@components/SeatMap.js";
-import { buildSeatStatusMap, getSeatColor } from "@utils/seatStatusCalculator.js";
+import { buildSeatStatusMap, buildSeatDetails, getSeatColor, getSeatStatus } from "@utils/seatStatusCalculator.js";
 import { bookingService } from "@services/bookingService.js";
 import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
 import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
@@ -91,34 +92,7 @@ export const seatMapMethods = {
       setTimeout(() => {
         const container = document.querySelector(".seat-map-container");
         if (container) {
-          if (!this._seatMapTooltip) {
-            this._seatMapTooltip = new SeatMapTooltip("seat-tooltip-performance");
-          }
-
-          const seatDetails = {};
-          if (this._currentPerformance?.seatMap?.indexMap) {
-            Object.keys(this._currentPerformance.seatMap.indexMap).forEach(fullId => {
-              const seatData = this._currentPerformance.seatMap.indexMap[fullId];
-              const seatStatus = this._seatStatusMap?.get(fullId);
-              const pricing = this._currentTicketTypes?.find(
-                ps => ps.sectionName?.toLowerCase() === seatData.sectionName?.toLowerCase()
-              );
-
-              const isBlocked = seatStatus?.status === "blocked";
-
-              seatDetails[fullId] = {
-                status: seatStatus?.status || "available",
-                booking: seatStatus?.booking,
-                seatTicket: seatStatus?.seatTicket,
-                tier: seatData.tier,
-                section: seatData.sectionName,
-                price: pricing ? parseFloat(pricing.basePrice) : 0,
-                updatedAt: isBlocked ? this._currentPerformance.updatedAt : undefined,
-              };
-            });
-          }
-
-          this._seatMapTooltip.attach(container, this._seatStatusMap, seatDetails);
+          this.attachSeatMapTooltip(container);
           this.attachSeatClickHandlers(container);
         }
 
@@ -130,6 +104,19 @@ export const seatMapMethods = {
     }
 
     this.startBookingPolling();
+  },
+
+  attachSeatMapTooltip(container) {
+    if (!this._seatMapTooltip) {
+      this._seatMapTooltip = new SeatMapTooltip("seat-tooltip-performance");
+    }
+    const seatDetails = buildSeatDetails(
+      this._currentPerformance?.seatMap, this._seatStatusMap, this._currentTicketTypes,
+    );
+    for (const detail of Object.values(seatDetails)) {
+      if (detail.status === "blocked") {detail.updatedAt = this._currentPerformance.updatedAt;}
+    }
+    this._seatMapTooltip.attach(container, this._seatStatusMap, seatDetails);
   },
 
   renderSeatMapViewerContent(showtimeId, bookings) {
@@ -294,7 +281,7 @@ export const seatMapMethods = {
 
     if (seatMap.indexMap && typeof seatMap.indexMap === "object") {
       Object.entries(seatMap.indexMap).forEach(([fullId, seatData]) => {
-        const seatStatus = this._seatStatusMap?.get(fullId);
+        const seatStatus = getSeatStatus(this._seatStatusMap, fullId);
         const sectionName = seatData.sectionName || seatData.section;
         const tier = seatData.tier;
 
@@ -541,7 +528,7 @@ export const seatMapMethods = {
     const seatElements = container.querySelectorAll(".seat, .interactive-seat");
 
     seatElements.forEach(seatElement => {
-      const fullId = seatElement.getAttribute("data-full-id");
+      const fullId = seatElement.getAttribute("data-full-id") || seatElement.getAttribute("data-seat-id");
       const status = seatElement.getAttribute("data-status");
 
       if (!fullId) {
@@ -556,7 +543,8 @@ export const seatMapMethods = {
 
       seatElement.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (status !== "booked" && status !== "reserved") {
+        const currentStatus = seatElement.getAttribute("data-status");
+        if (currentStatus !== "booked" && currentStatus !== "reserved") {
           this.toggleSeatSelection(fullId, seatElement);
         }
       });
@@ -564,13 +552,13 @@ export const seatMapMethods = {
       seatElement.addEventListener("contextmenu", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        this.showContextMenu(fullId, status, e);
+        this.showContextMenu(fullId, seatElement.getAttribute("data-status"), e);
       });
     });
   },
 
   toggleSeatSelection(fullId, seatElement) {
-    const seatStatus = this._seatStatusMap?.get(fullId);
+    const seatStatus = getSeatStatus(this._seatStatusMap, fullId);
     const status = seatStatus?.status || "available";
 
     if (status === "booked" || status === "reserved") {
@@ -817,7 +805,7 @@ export const seatMapMethods = {
   },
 
   async viewBookingDetails(seatId) {
-    const seatStatus = this._seatStatusMap?.get(seatId);
+    const seatStatus = getSeatStatus(this._seatStatusMap, seatId);
 
     if (!seatStatus || !seatStatus.booking) {
       const Notyf = window.Notyf;
@@ -938,28 +926,9 @@ export const seatMapMethods = {
   },
 
   detectBookingChanges(newBookings) {
-    if (!this._bookingsData) {
-      return true;
-    }
-
-    const oldMap = new Map(
-      this._bookingsData.map((b) => [b.id, b.status])
-    );
-    const newMap = new Map(
-      newBookings.map((b) => [b.id, b.status])
-    );
-
-    if (oldMap.size !== newMap.size) {
-      return true;
-    }
-
-    for (const [id, status] of newMap) {
-      if (oldMap.get(id) !== status) {
-        return true;
-      }
-    }
-
-    return false;
+    if (!this._bookingsData || this._bookingsData.length !== newBookings.length) {return true;}
+    const previousById = new Map(this._bookingsData.map(booking => [booking.id, booking]));
+    return newBookings.some(booking => !isEqual(previousById.get(booking.id), booking));
   },
 
   updateAffectedSeats() {
@@ -971,16 +940,17 @@ export const seatMapMethods = {
     const seatElements = container.querySelectorAll(".seat, .interactive-seat");
 
     seatElements.forEach((seatElement) => {
-      const fullId = seatElement.getAttribute("data-full-id");
+      const fullId = seatElement.getAttribute("data-full-id") || seatElement.getAttribute("data-seat-id");
       const currentStatus = seatElement.getAttribute("data-status");
-      const newStatus = this._seatStatusMap?.get(fullId)?.status || "available";
+      const newStatus = getSeatStatus(this._seatStatusMap, fullId)?.status || "available";
 
+      seatElement.style.cursor = newStatus === "booked" || newStatus === "reserved" ? "not-allowed" : "pointer";
+      seatElement.setAttribute("data-status", newStatus);
       if (currentStatus !== newStatus) {
         const newColor = getSeatColor(newStatus);
         const rect = seatElement.querySelector("rect");
         if (rect) {
           rect.setAttribute("fill", newColor);
-          seatElement.setAttribute("data-status", newStatus);
 
           seatElement.classList.add("seat-updated");
           setTimeout(() => {
@@ -994,6 +964,7 @@ export const seatMapMethods = {
       this.reapplySeatFilter();
     }
 
+    this.attachSeatMapTooltip(container);
     this.updateStatisticsPanel();
   },
 
@@ -1010,8 +981,8 @@ export const seatMapMethods = {
       return;
     }
 
-    if (!this._seatStatusMap || this._seatStatusMap.size === 0) {
-      console.log("No seat status map or empty");
+    if (!this._seatStatusMap) {
+      console.log("No seat status map");
       return;
     }
 
@@ -1020,7 +991,7 @@ export const seatMapMethods = {
 
     if (seatMap.indexMap && typeof seatMap.indexMap === "object") {
       Object.entries(seatMap.indexMap).forEach(([fullId, seatData]) => {
-        const seatStatus = this._seatStatusMap?.get(fullId);
+        const seatStatus = getSeatStatus(this._seatStatusMap, fullId);
         seatDetails[fullId] = {
           status: seatStatus?.status || "available",
           section: seatData.sectionName || seatData.section || "Main",

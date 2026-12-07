@@ -1,4 +1,4 @@
-import { formatBookingTooltip } from "@utils/seatStatusCalculator.js";
+import { formatBookingTooltip, getSeatStatus } from "@utils/seatStatusCalculator.js";
 import { escapeHtml } from "@utils/utils.js";
 
 export class SeatMapTooltip {
@@ -73,7 +73,7 @@ export class SeatMapTooltip {
       if (!this.tooltip) {return;}
       let tooltipContent = "";
 
-      const seatStatus = seatStatusMap?.get(fullId || seatId);
+      const seatStatus = getSeatStatus(seatStatusMap, fullId || seatId);
       const actualStatus = seatStatus?.status || seatElement.getAttribute("data-status") || "available";
 
       if (actualStatus === "booked") {
