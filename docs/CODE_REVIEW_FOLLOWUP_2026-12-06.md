@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 294 tests passed across 38 suites; production build passed.
+- Latest isolated staged-source frontend: 304 tests passed across 39 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -456,3 +456,18 @@ verification. The observed counts above describe the run, not preset compliance.
 - Memoized lookup retains expected O(1) map work after key generation, now with a second weak-map lookup. Default JSON argument serialization still traverses the arguments and is not a collision-free encoding of every JavaScript value. Distinct argument keys remain unbounded until invalidation; no eviction limit or asynchronous rejection-cache policy is introduced. Dependency checking takes O(D) for D entries, with an O(D) snapshot on successful recomputation. No garbage-collection timing or measured runtime speedup is claimed. Complete semantic review and browser/server acceptance remain open.
 
 - Refreshed AST inventory parses 505/505 files with 6,031 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Virtual-scroller geometry and resource ownership
+
+- `createVirtualScroller` captured the original item count and viewport height, so replacement data retained an obsolete spacer and shrinking data could leave an empty slice at the old scroll offset. Rendering now recalculates both dimensions and clamps the offset to the current scrollable extent. Empty data gets a zero-height spacer; viewport changes are reflected on the next update/scroll render.
+- The leading-only scroll throttle dropped the final event during its cooldown. One owned animation frame now reads the latest offset and coalesces intervening events. The returned controller exposes idempotent destruction that detaches only its own scroll handler, cancels the pending frame and prevents subsequent update calls from writing into replacement content. There is no new resize observer or automatic data-source subscription.
+- Ten tests use real jQuery with controlled DOM dimensions/frame queues. Nine fail against the previous source; initial viewport/overscan rendering is a control. Tests cover growth, shrinkage, empty data, viewport changes, final rapid-scroll position, bounded queued frames and teardown preserving an unrelated scroll listener. The isolated delivered frontend passes 304 tests in 39 suites and its production build. Scoped lint has no errors and two existing console warnings. Existing build font/import warnings remain; real browser scroll/layout smoothness is unmeasured. No active production caller of this exported helper was found.
+- Rendering remains O(V) callback/array work for V visible rows plus the existing two-row overscan, rather than O(N) for all N items. The 10,000-item control invokes five render callbacks for a three-row viewport. This excludes callback cost, HTML size, browser layout, and the externally retained item array. At most one scroll frame is queued per controller. Fixed positive item height remains the assumed input contract; malformed dimensions and arbitrary render HTML remain outside these checks.
+
+## Booking lock-order follow-up
+
+- Direct reads of booking creation/update, seat occupancy, performance update, venue propagation and their lock sites found performance-before-booking locking when booking updates can change status or seats. Venue propagation uses venue-before-performance ordering, and performance edits acquire the venue before the performance. No booking deadlock was reproduced in this pass; this source trace is not a complete database deadlock proof.
+- The separate pending user-retirement draft reads account state before its transaction and locks the active-admin set without an explicit order. Those account-lifecycle concerns remain open alongside the unanswered deletion-policy decision. No account-retirement or reset-policy edits are included in this delivery. Backend source is unchanged and its previously recorded 234-test/38-suite qualification was not rerun.
+
+- Refreshed AST inventory parses 506/506 files with 6,057 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included; complete semantic review remains unproven.

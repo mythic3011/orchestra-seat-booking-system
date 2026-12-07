@@ -1,5 +1,5 @@
 {
-  "head": "54606187aa92270cb0f1418b31c8d581df7b25ce",
+  "head": "9e6aa79c0cd176eed10521a7048984d31935cd2b",
   "sourceState": "working tree",
   "files": [
     {
@@ -3443,6 +3443,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/virtualScroller.test.js",
+      "sha256": "c8f4e84e29c105bce07018f4fcfd44a4b5231d59aebf90be5f370d9fbee66552",
+      "lines": 84,
+      "functionCount": 24,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/api/apiHelpers.js",
       "sha256": "b55b6f50205d7ae4d24e99ed373d39f21ed8640b3a8cc6ec77202234eb7ff718",
       "lines": 359,
@@ -3788,9 +3796,9 @@
     },
     {
       "path": "frontend/src/utils/performance.js",
-      "sha256": "2fd9e9e1f34aa3858d45c331e3f2ca3091047445cc9c6679fec462e959ce97e1",
-      "lines": 274,
-      "functionCount": 46,
+      "sha256": "f80418705e1aed255ddc5aca8ba3e95a4372f6bf921ca49ecedd985cfd613481",
+      "lines": 284,
+      "functionCount": 48,
       "maxBranchScore": 4,
       "maxLoopDepth": 1
     },
