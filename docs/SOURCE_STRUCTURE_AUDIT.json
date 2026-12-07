@@ -1,5 +1,5 @@
 {
-  "head": "34a30645f94c0acaf0a02a3671a80a54064cb86a",
+  "head": "1e9c589e7014d96a3426295290b39831c065b521",
   "sourceState": "working tree",
   "files": [
     {
@@ -2636,8 +2636,8 @@
     },
     {
       "path": "frontend/src/pages/admin/PerformanceDetailsPage.js",
-      "sha256": "e05f900978689ca4b7498f524688080fb3f57558a0abb049b5af3ebae4bb5497",
-      "lines": 112,
+      "sha256": "e865f1085304e699f2e86e1901e92337814c810cbbbd9bdfd2cd1aa076525408",
+      "lines": 113,
       "functionCount": 2,
       "maxBranchScore": 14,
       "maxLoopDepth": 0
@@ -2788,9 +2788,9 @@
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
-      "sha256": "d6472977012b6ece2de25097820e69c97c624e60c19f0a095979e2b6340e0f81",
-      "lines": 1080,
-      "functionCount": 54,
+      "sha256": "9156d58ac5456b77fb7cfe4aadc07328416c481e8128d0fb4155cf75384b13c3",
+      "lines": 1090,
+      "functionCount": 55,
       "maxBranchScore": 17,
       "maxLoopDepth": 2
     },
@@ -3391,6 +3391,14 @@
       "sha256": "6368659c205156f9a1facea2466753d24d8173b3514ba53bc4d04dff4bdb2907",
       "lines": 102,
       "functionCount": 13,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/seatMapSetup.test.js",
+      "sha256": "b9683593b0b23190e40b34cdc523a8ee0a02dd12b7a5cd625bdb8d3080b441c9",
+      "lines": 81,
+      "functionCount": 14,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -4993,7 +5001,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "computeRowLabel",
-        "line": 370
+        "line": 382
       },
       {
         "path": "frontend/src/pages/user/booking/interaction.js",
@@ -5015,7 +5023,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "getSectionName",
-        "line": 489
+        "line": 501
       }
     ],
     [
@@ -5027,7 +5035,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "renderTierBadge",
-        "line": 506
+        "line": 518
       }
     ],
     [

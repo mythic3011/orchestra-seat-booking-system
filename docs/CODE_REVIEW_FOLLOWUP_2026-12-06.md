@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 235 tests passed across 33 suites; production build passed.
+- Latest isolated staged-source frontend: 242 tests passed across 34 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -403,3 +403,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - These checks do not establish live browser/server acceptance, selection reconciliation after a seat becomes occupied, or delayed setup/pan-zoom cleanup. The local tooltip expiry constant remains unresolved; no booking-expiration protocol was introduced.
 
 - Refreshed AST evidence parses 500/500 files with 5,923 functions, 96 duplicate-body groups and 40 complexity candidates. Every source hash matches. Pending source remains included; complete semantic review remains unproven.
+
+
+## Delayed seat-map setup and page resource disposal
+
+- The page's delayed setup queried a global selector after rendering. Rapid showtime changes attached duplicate handlers to the newest map, and cleanup or removal could leave a callback that initialized an unrelated replacement map. The page also retained its pan/zoom instance after cleanup.
+- One page-owned setup timer is now cancelled during replacement and cleanup. Setup captures the performance and exact rendered element and checks that it remains connected inside the original content container. The pan/zoom initializer receives that element directly. One cleanup method owns the timer, pan/zoom disposal and tooltip destruction, and clears their references. Resources are released before replacing the map.
+- Seven tests fail against the previous implementation and pass after correction: cleanup before setup, rapid replacement, repeated cleanup, immediate resource release, removed containers, competing global selectors and changed performance identity. The isolated delivered frontend passes 242 tests in 34 suites and its production build. Scoped lint has no errors and 35 existing warnings across the page and seat-map module. The build retains the previously recorded font/import warnings.
+- This qualifies page-level setup cancellation and disposal calls with a controlled pan/zoom initializer. The actual pan/zoom utility still uses a shared document event namespace, delayed fitting/hints and animation frames; full instance-local teardown requires its own review and regressions. Browser navigation and touch acceptance remain unverified. Backend source is unchanged and was not rerun for this slice.
+
+- Refreshed working-tree AST inventory parses 501/501 files, 5,938 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. This includes pending source and does not establish complete semantic review.
