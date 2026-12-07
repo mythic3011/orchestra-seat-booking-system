@@ -1,8 +1,20 @@
+import $ from "jquery";
+
 let $tooltip = null;
 let currentSeat = null;
+let currentBinding = null;
+let currentElement = null;
+let hideTimer = null;
+let nextBindingId = 0;
+const bindings = new WeakMap();
+
+function clearHideTimer() {
+  if (hideTimer !== null) {clearTimeout(hideTimer);}
+  hideTimer = null;
+}
 
 function createTooltip() {
-  if ($tooltip && $tooltip.length) {return;}
+  if ($tooltip?.[0]?.isConnected) {return;}
 
   const html = `
     <div id="seatTooltip" class="fixed bg-gray-900/95 text-white px-3 py-2 rounded-lg shadow-xl text-xs pointer-events-none z-[10000] hidden transition-opacity duration-200 backdrop-blur-sm border border-gray-700">
@@ -108,8 +120,22 @@ function positionTooltip(event) {
   });
 }
 
-function showTooltip($seat, event) {
-  if (!$tooltip) {createTooltip();}
+function moveTooltip(event) {
+  if (!currentElement) {return;}
+  if (!currentElement.isConnected || !currentBinding.root.isConnected ||
+      !currentBinding.root.contains(currentElement) || bindings.get(currentBinding.root) !== currentBinding) {
+    hideTooltip(false);
+    return;
+  }
+  positionTooltip(event);
+}
+
+function showTooltip(binding, $seat, event) {
+  if (bindings.get(binding.root) !== binding || !binding.root.isConnected) {return;}
+  clearHideTimer();
+  createTooltip();
+  currentBinding = binding;
+  currentElement = $seat[0];
 
   const data = getSeatData($seat);
   updateTooltipContent(data);
@@ -117,19 +143,29 @@ function showTooltip($seat, event) {
 
   $tooltip.removeClass("hidden opacity-0").addClass("opacity-100");
   currentSeat = data.seatId;
+  $(document).off("mousemove.seatTooltipPosition", moveTooltip)
+    .on("mousemove.seatTooltipPosition", moveTooltip);
 }
 
-function hideTooltip() {
-  if (!$tooltip) {return;}
-
-  $tooltip.removeClass("opacity-100").addClass("opacity-0");
-  setTimeout(() => {
-    if ($tooltip && !$tooltip.hasClass("opacity-100")) {
-      $tooltip.addClass("hidden");
+function hideTooltip(animate = true) {
+  clearHideTimer();
+  $(document).off("mousemove.seatTooltipPosition", moveTooltip);
+  currentSeat = null;
+  currentElement = null;
+  if (!animate || !$tooltip) {
+    $tooltip?.removeClass("opacity-100").addClass("hidden opacity-0");
+    currentBinding = null;
+    return;
+  }
+  const $fadingTooltip = $tooltip;
+  $fadingTooltip.removeClass("opacity-100").addClass("opacity-0");
+  hideTimer = setTimeout(() => {
+    hideTimer = null;
+    if ($tooltip === $fadingTooltip && !currentElement) {
+      $fadingTooltip.addClass("hidden");
+      currentBinding = null;
     }
   }, 200);
-
-  currentSeat = null;
 }
 
 export function initSeatTooltip() {
@@ -138,16 +174,16 @@ export function initSeatTooltip() {
 }
 
 export function getSeatTooltip() {
-  if (!$tooltip) {createTooltip();}
+  createTooltip();
   return { $tooltip, currentSeat };
 }
 
 export function destroySeatTooltip() {
+  hideTooltip(false);
   if ($tooltip) {
     $tooltip.remove();
     $tooltip = null;
   }
-  currentSeat = null;
 }
 
 export function attachSeatTooltipListeners(containerSelector = "svg") {
@@ -160,26 +196,30 @@ export function attachSeatTooltipListeners(containerSelector = "svg") {
 
   createTooltip();
 
-  $container.off("mouseenter.seatTooltip", "g.interactive-seat");
-  $container.off("mouseleave.seatTooltip", "g.interactive-seat");
-  $(document).off("mousemove.seatTooltip");
-
-  $container.on("mouseenter.seatTooltip", "g.interactive-seat", function (e) {
-    showTooltip($(this), e);
-  });
-
-  $container.on("mouseleave.seatTooltip", "g.interactive-seat", function () {
-    hideTooltip();
-  });
-
-  $(document).on("mousemove.seatTooltip", function (e) {
-    if (currentSeat && $tooltip && $tooltip.hasClass("opacity-100")) {
-      positionTooltip(e);
-    }
+  const cleanups = [];
+  $container.each(function () {
+    const root = this;
+    bindings.get(root)?.cleanup();
+    const $root = $(root);
+    const namespace = `.seatTooltipBinding${++nextBindingId}`;
+    const binding = { root, cleanup: null };
+    binding.cleanup = () => {
+      if (bindings.get(root) !== binding) {return;}
+      bindings.delete(root);
+      $root.off(namespace);
+      if (currentBinding === binding) {hideTooltip(false);}
+    };
+    bindings.set(root, binding);
+    cleanups.push(binding.cleanup);
+    $root.on(`mouseenter${namespace}`, "g.interactive-seat", function (event) {
+      showTooltip(binding, $(this), event);
+    });
+    $root.on(`mouseleave${namespace}`, "g.interactive-seat", function () {
+      if (currentBinding === binding && currentElement === this) {hideTooltip();}
+    });
   });
 
   return () => {
-    $container.off(".seatTooltip");
-    $(document).off(".seatTooltip");
+    for (const cleanup of cleanups) {cleanup();}
   };
 }
