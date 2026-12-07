@@ -1,20 +1,12 @@
 import $ from "jquery";
-import page from "page";
-import Swal from "sweetalert2";
-import { ROUTES } from "@config/routes.js";
-import { bookingAPI, handleApiError } from "@services/apiClient.js";
-import { ResponseExtractor } from "@services/responseExtractor.js";
 import { storage } from "@services/storageService.js";
-import { notificationHelpers } from "@services/notificationService.js";
 import { updateSeatSelectionAppearance } from "@utils/booking/seatUtils.js";
 import { attachSeatTooltipListeners } from "@utils/booking/seatTooltip.js";
-import { SwalColors } from "@utils/colors.js";
 import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
-import { getDisplayLabel, parseSeatId, extractSection, extractRow } from "@utils/seatIdHelper.js";
-import { bookingOutcomeCopy } from "@utils/booking/bookingStatusCopy.js";
+import { getDisplayLabel } from "@utils/seatIdHelper.js";
 import { notify } from "@utils/ui/notification.js";
-import { escapeHtml } from "@utils/utils.js";
 
+import { submitBooking } from "./submission.js";
 import { clearBookingError, showBookingError } from "./errorView.js";
 import { captureBookingPage, invalidateBookingPage } from "./lifecycle.js";
 
@@ -389,184 +381,7 @@ export const bookingInteractionMethods = {
   },
 
   async confirmBooking() {
-    if (this._submitting) {
-      return;
-    }
-    this._submitting = true;
-    const user = storage.getUser();
-    let customerInfo = null;
-
-    if (!user) {
-      // Handle guest booking - validate guest information
-      const guestName = $("#guestName").val()?.trim();
-      const guestEmail = $("#guestEmail").val()?.trim();
-      const guestPhone = $("#guestPhone").val()?.trim();
-
-      if (!guestName || !guestEmail || !guestPhone) {
-        notify.error("Please fill in all contact information");
-        this._submitting = false;
-        return;
-      }
-
-      // Validate email format
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(guestEmail)) {
-        notify.error("Please enter a valid email address");
-        this._submitting = false;
-        return;
-      }
-
-      customerInfo = {
-        name: guestName,
-        email: guestEmail,
-        phone: guestPhone,
-        isGuest: true
-      };
-    } else {
-      customerInfo = {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        isGuest: false
-      };
-    }
-
-    const totalPrice = this.calculateTotalPrice();
-
-    const seatBreakdown = this.selectedSeats
-      .map((seat) => {
-        const ticket = this.seatTicketTypes[seat];
-        return `${escapeHtml(seat)}: ${escapeHtml(ticket?.name)} ($${Number(ticket?.price) || 0})`;
-      })
-      .join("<br>");
-
-    const result = await Swal.fire({
-      title: "Confirm Booking Request",
-      html: `
-        <div class="text-left space-y-3">
-          <p class="text-gray-700">Submit this booking request? No payment will be collected in this step.</p>
-          <div class="bg-gray-100 p-4 rounded-lg space-y-2 text-sm">
-            <div class="flex justify-between">
-              <span class="text-gray-600">Performance:</span>
-              <span class="font-semibold text-gray-900">${escapeHtml(this.performanceData.title)}</span>
-            </div>
-            <div class="border-t border-gray-300 pt-2 mt-2">
-              <p class="text-gray-600 mb-1">Seats & Tickets:</p>
-              <div class="text-xs text-gray-700 space-y-1">
-                ${seatBreakdown}
-              </div>
-            </div>
-            <div class="flex justify-between border-t border-gray-300 pt-2 mt-2">
-              <span class="text-gray-600 font-semibold">Total:</span>
-              <span class="font-semibold text-indigo-600 text-lg">$${totalPrice}</span>
-            </div>
-          </div>
-        </div>
-      `,
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, Book Now",
-      cancelButtonText: "Cancel",
-      confirmButtonColor: SwalColors.primary,
-      cancelButtonColor: SwalColors.cancel,
-    });
-
-    if (result.isConfirmed) {
-      try {
-        // Transform seatTicketTypes to seatTickets array format
-        const seatTickets = this.selectedSeats.map((seatId) => {
-          const ticket = this.seatTicketTypes[seatId];
-          const parsed = parseSeatId(seatId);
-
-          return {
-            seatId: seatId,
-            seatLabel: getDisplayLabel(seatId),
-            ticketTypeId: String(ticket.id),
-            ticketTypeName: String(ticket.name),
-            price: Number(ticket.price),
-            basePrice: Number(ticket.basePrice || ticket.price),
-            section: parsed?.section || extractSection(seatId) || "",
-            row: parsed?.row || extractRow(seatId) || ""
-          };
-        });
-
-        const booking = {
-          performanceId: this.performanceData.id,
-          showtimeId: this.selectedShowtimeId,
-          seats: this.selectedSeats,
-          seatTickets: seatTickets,
-          amount: Number(totalPrice),
-          customerInfo,
-        };
-
-        const createResp = await bookingAPI.create(booking);
-        const createdBooking =
-          ResponseExtractor.extractSingle(createResp, "booking") ||
-          createResp?.data?.booking ||
-          createResp?.booking ||
-          createResp;
-        const bookingId =
-          createdBooking?.bookingReference || createdBooking?.id || "";
-
-        const outcome = bookingOutcomeCopy(
-          createdBooking || { status: "pending", paymentStatus: "pending" }
-        );
-        if (user && outcome.notify === "confirmed") {
-          const seatInfo = this.selectedSeats.length > 1
-            ? `${this.selectedSeats.length} seats`
-            : `Seat ${this.selectedSeats[0]}`;
-          notificationHelpers.bookingConfirmed(
-            bookingId,
-            this.performanceData.title,
-            seatInfo
-          );
-        }
-
-        Swal.fire({
-          title: `${outcome.title}`,
-          html: `
-          <div class="text-center space-y-4">
-            <div class="text-6xl text-green-500 mb-4">
-              <i class="fas fa-check-circle"></i>
-            </div>
-            <p class="text-gray-700">${outcome.body}</p>
-            <div class="bg-gray-100 p-4 rounded-lg">
-              <p class="text-sm text-gray-600">Booking Reference</p>
-              <p class="text-xl font-mono font-bold text-gray-900">${bookingId}</p>
-            </div>
-            ${customerInfo.isGuest ? `
-              <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mt-3">
-                <p class="text-sm text-blue-800">
-                  <i class="fas fa-info-circle mr-1"></i>
-                  Please save your booking reference. You'll need it to view or manage your booking.
-                </p>
-              </div>
-            ` : ""}
-          </div>
-        `,
-          icon: "success",
-          confirmButtonText: user ? "View My Bookings" : "Go to Homepage",
-          confirmButtonColor: SwalColors.success,
-        }).then(() => {
-          if (user) {
-            page(ROUTES.USER.BOOKINGS);
-          } else {
-            page(ROUTES.HOME);
-          }
-        });
-      } catch (error) {
-        console.error("Error creating booking:", error);
-        handleApiError(error);
-        Swal.fire({
-          title: "Booking Failed",
-          text: "There was an error creating your booking. Please try again.",
-          icon: "error",
-          confirmButtonColor: SwalColors.danger,
-        });
-      }
-    }
-    this._submitting = false;
+    return submitBooking(this);
   },
 
   showError(message, redirectSeconds = 5) {
