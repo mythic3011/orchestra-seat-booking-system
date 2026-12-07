@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `d554c126e6ac9c40981ffd877d973dd1d7b0f930`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `ea96ab5b08798bd3c8485733e000a3ca0349a53c`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 555/555 JavaScript/JSX/CJS/MJS files; 6940 functions; 75 duplicate-body groups above the size threshold.
+Parsed 555/555 JavaScript/JSX/CJS/MJS files; 6952 functions; 75 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -29,8 +29,9 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/services/performanceService.js:392 | <anonymous> | 26 | 1 |
 | frontend/src/components/VenueLayoutEditorSVG.js:93 | renderSVGPreview | 25 | 2 |
 | frontend/src/components/BookingCard.js:90 | renderGrid | 25 | 0 |
+| frontend/src/pages/admin/performanceDetails/showtimeBookings.js:337 | loadBookingData | 25 | 0 |
 | frontend/src/pages/user/booking/submission.js:35 | submitBooking | 25 | 0 |
-| frontend/src/pages/admin/performanceDetails/renderChrome.js:524 | <anonymous> | 25 | 0 |
+| frontend/src/pages/admin/performanceDetails/renderChrome.js:523 | <anonymous> | 25 | 0 |
 | frontend/src/services/storageService.js:204 | set | 25 | 0 |
 | frontend/src/utils/seatStatusCalculator.js:23 | buildSeatStatusMap | 25 | 2 |
 | backend/src/db/data/bookings.js:417 | generateSoldOutPerformance | 24 | 1 |
@@ -45,7 +46,6 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/models/Booking.js:101 | <anonymous> | 22 | 0 |
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
 | frontend/src/pages/admin/SettingsPage.js:678 | showTicketTypeModal | 21 | 0 |
-| frontend/src/pages/admin/performanceDetails/showtimeBookings.js:329 | loadBookingData | 21 | 0 |
 
 ## Exact body duplication candidates
 
