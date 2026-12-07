@@ -58,22 +58,24 @@ export const performanceOptimizer = {
 
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
-        updates(batched.slice());
-        batched.length = 0;
+        const current = batched.splice(0);
+        timeoutId = null;
+        updates(current);
       }, delay);
     };
   },
 
   lazyLoad(loadFn) {
-    let loaded = false;
-    let result;
+    let pending;
 
     return async () => {
-      if (!loaded) {
-        result = await loadFn();
-        loaded = true;
+      if (!pending) {
+        pending = (async () => loadFn())().catch(error => {
+          pending = null;
+          throw error;
+        });
       }
-      return result;
+      return pending;
     };
   },
 
@@ -166,11 +168,13 @@ export const performanceOptimizer = {
     let timer;
 
     const flush = () => {
-      if (batch.length > 0) {
-        batchFn(batch.slice());
-        batch = [];
-      }
+      clearTimeout(timer);
       timer = null;
+      if (batch.length > 0) {
+        const current = batch;
+        batch = [];
+        batchFn(current);
+      }
     };
 
     return (item) => {
