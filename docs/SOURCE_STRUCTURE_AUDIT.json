@@ -1,5 +1,5 @@
 {
-  "head": "35ffbc46687bb16af1872da267ff96ea42d231cc",
+  "head": "3f3b21d7c81bb4f7cd90d06b9721a8f10aaeb607",
   "sourceState": "working tree",
   "files": [
     {
@@ -2708,8 +2708,8 @@
     },
     {
       "path": "frontend/src/pages/admin/__tests__/seatDataLoading.test.js",
-      "sha256": "f3a6e6d024211acf9a184ca297f65ebe77c378b51b28f8da3a9730cf8c13c8e7",
-      "lines": 42,
+      "sha256": "1e7a0e98ca3edb7a187b986d4bd2ec0e6cea98ec92ddb80241e2ff707e3342d7",
+      "lines": 44,
       "functionCount": 9,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
@@ -2852,25 +2852,25 @@
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/data.js",
-      "sha256": "95ad029ff832bf30546c946dec3b96256bba51a2f73cae45286ba94634949516",
-      "lines": 389,
+      "sha256": "4ba7e75af5b615edb056ec0535d66e13ff42582cbf8179df56876ffc8305bfe8",
+      "lines": 393,
       "functionCount": 37,
       "maxBranchScore": 7,
       "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
-      "sha256": "af9d29ddb0ba4fa3fb69fbf8287c62de2d21817fa04e6dd7d0389f3956f67ac4",
-      "lines": 837,
+      "sha256": "07886d014ef293a85a5ee831205872cae1d99f8b9ecc319ac2566f0dde31669b",
+      "lines": 829,
       "functionCount": 55,
       "maxBranchScore": 23,
       "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/map.js",
-      "sha256": "66e3d85d4be079b09143af4efc8b218a3b458a88f50933daff798b137871b71b",
-      "lines": 212,
-      "functionCount": 17,
+      "sha256": "f1619d39b8192d530c94320207e14f10cee8c1a06737cb0ef07ece3e2dd3e21c",
+      "lines": 178,
+      "functionCount": 15,
       "maxBranchScore": 7,
       "maxLoopDepth": 0
     },
@@ -3668,10 +3668,18 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatsManagementEditing.test.js",
-      "sha256": "a4a8684969afef604e79acfc0f4b50aa02381110383610b64ba067f7e722ac18",
-      "lines": 252,
+      "sha256": "40854690ab288272e6709ca6b3f2a6ac013e9f1e423cc58883bdf51237d73c80",
+      "lines": 253,
       "functionCount": 39,
       "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/seatsManagementMainMap.test.js",
+      "sha256": "bf05794c3e5a025ad07de63f7ceb2517e58368649de361e0399c6ba5c4f05248",
+      "lines": 81,
+      "functionCount": 12,
+      "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
     {

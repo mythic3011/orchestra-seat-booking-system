@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 691 tests passed across 78 suites. The production build passed.
+- Latest isolated staged-source frontend: 694 tests passed across 79 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -924,3 +924,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - Batch target selection traverses the index once and uses a Set for scoped block membership. Refresh and rendering remain separate work. The update endpoint still guards concurrent booking claims on the backend. The view rebuilds bookable status from the fresh seat map and its current booking snapshot. Browser/server end-to-end testing was not run.
 - Individual seat editing still stores configuration through the performance update API. Its availability labels need a separate review because they can imply a change to the authoritative booking inventory. Full semantic review remains open.
 - The staged frontend passes 691 tests in 78 suites and the production build. All 335 tracked frontend files match staged bytes in the validation export. Scoped lint reports zero errors and 27 existing warnings. The AST audit parses all 550 files and records 6,826 functions, 75 duplicate-body groups and 41 complexity candidates. All source hashes match the scanned working tree.
+
+## Seats Management main map initialization
+
+- Two delayed callbacks looked up the map by global ID after a render. Clearing or replacing the map could leave those callbacks free to attach tooltip handlers and pan/zoom to a later render. Both controls now attach synchronously to the container that received the SVG. The page releases them before replacing the map or showing a loading view, when a selection is cleared, and on cleanup.
+- Initialization schedules zero callbacks per render and holds one pair of control references. Layout generation and status processing retain their existing costs. Legacy grid rendering still initializes missing seat details. Sectioned rendering keeps inventory status and the configured pricing section, including section zero.
+- Three controlled-DOM tests cover exact container attachment, rerender and cleanup, and a blocked seat in pricing section zero. The full suite passes 694 tests in 79 suites, and the production build passes. All 336 tracked frontend files match the staged export. Scoped lint reports zero errors and 11 existing warnings. Browser/server end-to-end and backend tests were not rerun.
+- The AST audit parses 551 of 551 files, with 6,836 functions, 75 duplicate-body groups and 41 complexity candidates. File hashes describe the working tree used by the scanner. Handling out-of-order booking requests and reconciling individual editor availability with inventory remain open.
