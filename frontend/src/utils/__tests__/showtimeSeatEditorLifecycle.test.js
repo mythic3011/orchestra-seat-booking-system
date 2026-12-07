@@ -207,3 +207,17 @@ test("editing uses imported jQuery without an application global", async () => {
   expect(attach).toHaveBeenCalledOnce();
   resolveDialog({ isConfirmed: false }); await pending;
 });
+
+test("reserved cannot be stored as seat configuration", async () => {
+  const { page, pending } = begin();
+  expect(popup.querySelector("option[value='reserved']")).toBeNull();
+  $(popup).find("rect").trigger("click");
+  const select = popup.querySelector("#seat-type");
+  select.insertAdjacentHTML("beforeend", "<option value=\"reserved\">Reserved</option>");
+  select.value = "reserved";
+  $(popup).find("#apply-changes-btn").trigger("click");
+  expect(page.generateInteractiveSeatMap.mock.calls.at(-1)[2].A1).toBeUndefined();
+  expect(page.showtimes[0].seatDetails).toEqual({});
+  resolveDialog({ isConfirmed: false });
+  await pending;
+});

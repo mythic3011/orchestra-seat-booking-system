@@ -46,12 +46,17 @@ const changedInventorySeats = (performance, showtime, draft, touched, statusMap)
 const rememberInventoryChange = (performance, showtimeId, changes, statusMap) => {
   const normalize = (id) => String(id).trim().toLowerCase();
   const current = new Set(performance.seatMap.blockedSeats?.[showtimeId] || []);
+  const blockedByKey = new Map();
+  for (const existing of current) {
+    const key = normalize(existing);
+    const matches = blockedByKey.get(key);
+    if (matches) {matches.push(existing);} else {blockedByKey.set(key, [existing]);}
+  }
   for (const id of changes.blocked) {current.add(id);}
   for (const id of changes.available) {
     const key = normalize(id);
-    for (const existing of current) {
-      if (normalize(existing) === key) {current.delete(existing);}
-    }
+    for (const existing of blockedByKey.get(key) || []) {current.delete(existing);}
+    blockedByKey.delete(key);
   }
   performance.seatMap = {
     ...performance.seatMap,
@@ -354,7 +359,11 @@ export const seatEditingMethods = {
           notify.warning("Please select at least one seat");
           return;
         }
-        const sectionIndex = select.selectedOptions[0].dataset.sectionIndex;
+        const sectionIndex = select.selectedOptions[0]?.dataset.sectionIndex ?? "";
+        if (sectionIndex === "" && select.value !== "available" && select.value !== "blocked") {
+          notify.warning("Reserved and booked seats come from bookings, not seat configuration");
+          return;
+        }
         for (const id of selectedSeats) {
           touchedSeats.add(id);
           const detail = { ...draft[id] };

@@ -302,7 +302,6 @@ export const seatDataMethods = {
     const systemTypes = [
       { value: "available", label: "Available", color: "#10b981" },
       { value: "blocked", label: "Blocked", color: "#ef4444" },
-      { value: "reserved", label: "Reserved", color: "#f59e0b" },
     ];
 
     let sectionTypes = [];

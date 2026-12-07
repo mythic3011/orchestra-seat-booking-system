@@ -598,3 +598,33 @@ test("the save shortcut uses the editor's save action and reports no premature s
     bind.mockRestore();
   }
 });
+
+test("seat configuration offers availability and sections, not a reserved status", () => {
+  const types = seatDataMethods.getSeatTypes.call({
+    selectedPerformance: { venue: { layout: { sections: [{ name: "Main" }] } } },
+    getSectionColor: () => "#fff",
+  });
+  expect(types.map((type) => type.value)).toEqual(["available", "blocked", "section-0"]);
+});
+
+test("a reserved editor value is not stored as seat configuration", async () => {
+  await page.editSeats();
+  modal().querySelector(".interactive-seat").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  const select = modal().querySelector("#status-select");
+  select.insertAdjacentHTML("beforeend", "<option value=\"reserved\">Reserved</option>");
+  select.value = "reserved";
+  click("apply-btn");
+  expect(notify.warning).toHaveBeenCalledWith("Reserved and booked seats come from bookings, not seat configuration");
+  expect(page.generateInteractiveSeatMap.mock.calls.at(-1)[2].A1).toEqual({ status: "available" });
+  expect(update).not.toHaveBeenCalled();
+});
+
+test("advanced selection can still choose seats reserved by a booking", async () => {
+  page.selectedPerformance.seatMap = {
+    indexMap: { a1: { rowLabel: "A", seatNumber: 1, unavailable: false } },
+  };
+  page.seatStatusMap = new Map([["a1", { status: "reserved" }]]);
+  fire.mockResolvedValue({ isConfirmed: false });
+  await page.advancedSelection();
+  expect(fire.mock.calls[0][0].html).toContain("data-status=\"reserved\"");
+});

@@ -649,7 +649,6 @@ export const showtimeEditorMethods = {
                   <optgroup label="System Status">
                     <option value="available">Available</option>
                     <option value="blocked">Blocked</option>
-                    <option value="reserved">Reserved</option>
                   </optgroup>
                   ${sections.length > 0
           ? `
@@ -780,6 +779,10 @@ export const showtimeEditorMethods = {
 
           const $typeSelectEl = $popup.find("#seat-type");
           const seatType = $typeSelectEl.val();
+          if (seatType === "reserved" || seatType === "booked") {
+            notify.warning("Reserved and booked seats come from bookings, not seat configuration");
+            return;
+          }
           const category = $popup.find("#seat-category").val();
           const companion = $popup.find("#seat-companion").val().trim();
           const notes = $popup.find("#seat-notes").val().trim();
