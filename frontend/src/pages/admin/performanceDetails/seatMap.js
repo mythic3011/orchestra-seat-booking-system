@@ -122,13 +122,18 @@ export const seatMapMethods = {
     if (!this._seatMapTooltip) {
       this._seatMapTooltip = new SeatMapTooltip("seat-tooltip-performance");
     }
-    const seatDetails = buildSeatDetails(
-      this._currentPerformance?.seatMap, this._seatStatusMap, this._currentTicketTypes,
-    );
-    for (const detail of Object.values(seatDetails)) {
-      if (detail.status === "blocked") {detail.updatedAt = this._currentPerformance.updatedAt;}
-    }
+    const seatDetails = this.buildIndexedSeatDetails(this._currentPerformance?.seatMap);
     this._seatMapTooltip.attach(container, this._seatStatusMap, seatDetails);
+  },
+
+  buildIndexedSeatDetails(seatMap) {
+    const performance = this._currentPerformance;
+    const pricingSections = performance?.pricingSections ?? this._currentTicketTypes;
+    const seatDetails = buildSeatDetails(seatMap, this._seatStatusMap, pricingSections);
+    for (const detail of Object.values(seatDetails)) {
+      if (detail.status === "blocked") {detail.updatedAt = performance?.updatedAt;}
+    }
+    return seatDetails;
   },
 
   renderSeatMapViewerContent(showtimeId, bookings) {
@@ -174,9 +179,7 @@ export const seatMapMethods = {
     const rows = parseInt(seatMap.rows) || 0;
     const seatsPerRow = parseInt(seatMap.seatsPerRow || seatMap.seats) || 0;
     const totalSeats = rows * seatsPerRow;
-    const performance = this._currentPerformance;
-    const pricingSections = performance?.pricingSections || [];
-    const defaultPrice = pricingSections.length > 0 ? parseFloat(pricingSections[0].basePrice) || 0 : 0;
+    const defaultPrice = parseFloat(this._currentPerformance?.pricingSections?.[0]?.basePrice) || 0;
 
     console.log("renderSimpleSeatMap - seatMap:", seatMap);
     console.log("renderSimpleSeatMap - rows:", rows, "seatsPerRow:", seatsPerRow, "totalSeats:", totalSeats);
@@ -287,42 +290,7 @@ export const seatMapMethods = {
   renderSectionedSeatMap(seatMap) {
     const venue = this._currentVenue;
     const layoutConfig = venue?.layout || {};
-    const performance = this._currentPerformance;
-    const pricingSections = performance?.pricingSections || [];
-    const seatDetails = {};
-
-    if (seatMap.indexMap && typeof seatMap.indexMap === "object") {
-      Object.entries(seatMap.indexMap).forEach(([fullId, seatData]) => {
-        const seatStatus = getSeatStatus(this._seatStatusMap, fullId);
-        const sectionName = seatData.sectionName || seatData.section;
-        const tier = seatData.tier;
-
-        let price = 0;
-        const pricing = pricingSections.find(ps => {
-          const byName = ps.sectionName && sectionName &&
-            ps.sectionName.toLowerCase() === sectionName.toLowerCase();
-          const byTier = ps.tier && tier &&
-            ps.tier.toLowerCase() === tier.toLowerCase();
-          return byName || byTier;
-        });
-
-        if (pricing) {
-          price = parseFloat(pricing.basePrice) || 0;
-        }
-
-        const isBlocked = seatStatus?.status === "blocked";
-
-        seatDetails[fullId] = {
-          status: seatStatus?.status || "available",
-          booking: seatStatus?.booking,
-          seatTicket: seatStatus?.seatTicket,
-          tier: tier,
-          section: sectionName,
-          price: price,
-          updatedAt: isBlocked ? performance.updatedAt : undefined,
-        };
-      });
-    }
+    const seatDetails = this.buildIndexedSeatDetails(seatMap);
 
     let seatMapSVG = "";
 

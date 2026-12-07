@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 const { initPanzoom } = vi.hoisted(() => ({ initPanzoom: vi.fn() }));
 vi.mock("@utils/panzoomSeatMap.js", () => ({ initSeatMapPanzoom: initPanzoom }));
 import { seatMapMethods } from "@pages/admin/performanceDetails/seatMap.js";
+import { SeatMap } from "@components/SeatMap.js";
 
 const page = () => ({ ...seatMapMethods, _currentPerformance: { id: "p1", seatMap: {} }, _bookingsData: [],
   renderSeatMapViewerContent: vi.fn(id => `<div class="seat-map-container" data-showtime="${id}"></div>`),
@@ -12,7 +13,49 @@ beforeEach(() => {
   initPanzoom.mockImplementation(() => ({ dispose: vi.fn() }));
   document.body.innerHTML = "<div id=\"seat-map-content\"></div>";
 });
-afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); document.body.innerHTML = ""; });
+afterEach(() => { vi.clearAllTimers(); vi.useRealTimers(); vi.restoreAllMocks(); document.body.innerHTML = ""; });
+
+test("sectioned rendering and its tooltip share pricing across legacy and empty rows", () => {
+  const seatMap = { indexMap: {
+    "stalls-a1": { sectionName: "Stalls", tier: "standard" },
+    "balcony-a1": { sectionName: "Balcony", tier: "balcony" },
+  } };
+  const pricingSections = [null, { tier: "standard", basePrice: 80 },
+    { sectionName: "Stalls", basePrice: 90 }, { name: "Balcony", basePrice: 60 }];
+  const sectionDetails = vi.spyOn(SeatMap, "generateFromLayout").mockReturnValue("<svg></svg>");
+  const view = {
+    ...seatMapMethods,
+    _currentPerformance: { seatMap, pricingSections, updatedAt: "2026-12-07" },
+    _currentVenue: { layout: { sections: [{ name: "Stalls" }, { name: "Balcony" }] } },
+    _currentTicketTypes: pricingSections,
+    _seatStatusMap: new Map([["stalls-a1", { status: "blocked" }]]),
+    _seatMapTooltip: { attach: vi.fn() },
+    calculateStatistics: vi.fn(),
+    renderStatisticsPanel: vi.fn(),
+  };
+
+  expect(view.renderSectionedSeatMap(seatMap)).toContain("<svg></svg>");
+  view.attachSeatMapTooltip(document.createElement("div"));
+  const [, rendered] = sectionDetails.mock.calls[0];
+  const [, , tooltip] = view._seatMapTooltip.attach.mock.calls[0];
+  expect(rendered).toEqual(tooltip);
+  expect(rendered["stalls-a1"]).toMatchObject({ price: 80, status: "blocked", updatedAt: "2026-12-07" });
+  expect(rendered["balcony-a1"].price).toBe(60);
+});
+
+test("the simple map renders when its first pricing row is empty", () => {
+  const renderMap = vi.spyOn(SeatMap, "generateStatic").mockReturnValue("<svg></svg>");
+  const view = {
+    ...seatMapMethods,
+    _currentPerformance: { pricingSections: [null] },
+    _seatStatusMap: new Map(),
+    calculateStatistics: vi.fn(),
+    renderStatisticsPanel: vi.fn(),
+  };
+
+  expect(view.renderSimpleSeatMap({ rows: 1, seatsPerRow: 1 })).toContain("<svg></svg>");
+  expect(renderMap.mock.calls[0][2].A1).toMatchObject({ status: "available", price: 0 });
+});
 
 test("cleanup cancels delayed setup before a replacement page appears", async () => {
   const view = page();
