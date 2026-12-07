@@ -1,5 +1,5 @@
 {
-  "head": "941fa2b30a7ae9d7f687aacc5f7acf36f716c98e",
+  "head": "da43a9bf37da73441b0f2dbaf2f2d82e1e2309e7",
   "sourceState": "working tree",
   "files": [
     {
@@ -2732,9 +2732,9 @@
     },
     {
       "path": "frontend/src/pages/admin/__tests__/seatDataLoading.test.js",
-      "sha256": "33e7e283c8402ff86ebff73d084f125d07b2f57d02f4bee5d680afaba8f78e57",
-      "lines": 210,
-      "functionCount": 22,
+      "sha256": "668b63691c91cd5f45411caac47ccc9c040be5d534295be8d06618fdb60b3437",
+      "lines": 245,
+      "functionCount": 24,
       "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
@@ -2876,18 +2876,18 @@
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/data.js",
-      "sha256": "82b04bd64de5e92f397ffe6a50e92d8463cecd168802ecd5f03c354c7cb3d0a8",
-      "lines": 333,
+      "sha256": "b30d6c973681214e65269801f47654811b38735cea2205698d94a54947c39094",
+      "lines": 340,
       "functionCount": 32,
       "maxBranchScore": 24,
       "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
-      "sha256": "c12b25290818a38efe514648fcc161ae0f4ecbfe4f39ae4fbd063ac69e9f1cd9",
-      "lines": 892,
+      "sha256": "f712fbc9ecacb03b8305b9763a82896a0ca88300986825a6adb33854d183e7de",
+      "lines": 900,
       "functionCount": 53,
-      "maxBranchScore": 26,
+      "maxBranchScore": 27,
       "maxLoopDepth": 2
     },
     {
@@ -3636,9 +3636,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatInventory.test.js",
-      "sha256": "e3d71d3f99e4c66bb328b2957636797afc303cbf4f65d122f5e4eed278349f13",
-      "lines": 44,
-      "functionCount": 4,
+      "sha256": "9405b50c3b6782078a2dd7e1d73cfbcb609b751bf87ba335cbe0bcf1b77abb74",
+      "lines": 58,
+      "functionCount": 6,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -3692,9 +3692,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatsManagementEditing.test.js",
-      "sha256": "9a17f549b6529f02ff1a9fe9db71294ec199c931c5a302bf3fd2b055fc42c711",
-      "lines": 631,
-      "functionCount": 75,
+      "sha256": "8895708fcab0bff37e8603a0a9ded2272930ea5148410536e0bd6e41a8fd9640",
+      "lines": 651,
+      "functionCount": 76,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
@@ -4276,9 +4276,9 @@
     },
     {
       "path": "frontend/src/utils/seatStatusCalculator.js",
-      "sha256": "13be07dd507a0f4f89562b0563982d92c9c9ad4dfc7606d40ea30abf7b4c6069",
-      "lines": 333,
-      "functionCount": 15,
+      "sha256": "99fef54cc3466c5042b0de13cde2b3538f539ce50f3b5eac476cf9e80795261f",
+      "lines": 352,
+      "functionCount": 16,
       "maxBranchScore": 25,
       "maxLoopDepth": 2
     },
@@ -5457,6 +5457,16 @@
       "bodyHash": "23a8ea73c81b98f2f72906e46e38e3dc4592eaa249531c2321c5fd2f6e4a6f7c"
     },
     {
+      "path": "frontend/src/pages/admin/seatsManagement/editing.js",
+      "name": "apply",
+      "line": 443,
+      "lines": 60,
+      "branches": 27,
+      "nodes": 365,
+      "maxLoopDepth": 1,
+      "bodyHash": "a154834edb0bd4291b9fd090f06c089b369c733eb8e589efb82eafc96642961d"
+    },
+    {
       "path": "frontend/src/utils/booking/seatMapGenerator.js",
       "name": "layoutSeatMarkup",
       "line": 22,
@@ -5475,16 +5485,6 @@
       "nodes": 708,
       "maxLoopDepth": 0,
       "bodyHash": "fc3debbfaa69cd63157675bab0621cff3addead5180be3c7b585105f737708dc"
-    },
-    {
-      "path": "frontend/src/pages/admin/seatsManagement/editing.js",
-      "name": "apply",
-      "line": 443,
-      "lines": 52,
-      "branches": 26,
-      "nodes": 332,
-      "maxLoopDepth": 1,
-      "bodyHash": "0fdc725d73e04d4a70e96279069bd5dd7218cb56d9888317777ac71e4a6793f2"
     },
     {
       "path": "backend/src/services/performanceService.js",
