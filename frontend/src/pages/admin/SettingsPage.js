@@ -125,7 +125,7 @@ export default {
       ? "<span class=\"bg-green-100 text-green-800 text-[10px] font-semibold px-2 py-0.5 rounded-full\">Default</span>"
       : "<span class=\"bg-yellow-100 text-yellow-800 text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1\"><i class=\"fas fa-star text-[8px]\"></i>Custom</span>";
 
-    const discount = parseFloat(type.discount || 1.0);
+    const discount = parseFloat(type.discount ?? 1.0);
     let pricingInfo = "";
 
     if (discount === 1.0) {
@@ -741,7 +741,7 @@ export default {
                 </label>
                 <input type="number" id="typeDiscount" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-all text-lg font-semibold" 
                   placeholder="1.0" step="0.01" min="0" max="2" 
-                  value="${type?.discount || "1.0"}" style="margin: 0; box-shadow: none;">
+                  value="${type?.discount ?? "1.0"}" style="margin: 0; box-shadow: none;">
                 <p class="text-xs text-gray-500 mt-2" id="discountHelp">
                   1.0 = full price, 0.5 = 50% off, 1.5 = 150% of base
                 </p>
@@ -809,8 +809,17 @@ export default {
           const discountLabel = document.getElementById("discountLabel");
           const discountHelp = document.getElementById("discountHelp");
 
+          let previousPricingType = "multiplier";
           const updateDiscountUI = () => {
-            const isPercentage = pricingTypeSelect.value === "percentage";
+            const nextPricingType = pricingTypeSelect.value;
+            const isPercentage = nextPricingType === "percentage";
+            if (nextPricingType !== previousPricingType && discountInput.value !== "") {
+              const amount = Number(discountInput.value);
+              if (Number.isFinite(amount)) {
+                discountInput.value = String(isPercentage ? amount * 100 : amount / 100);
+              }
+            }
+            previousPricingType = nextPricingType;
             if (isPercentage) {
               discountLabel.textContent = "Percentage of Base Price";
               discountHelp.textContent =
@@ -818,11 +827,6 @@ export default {
               discountInput.setAttribute("max", "200");
               discountInput.setAttribute("step", "1");
               discountInput.setAttribute("placeholder", "100");
-              if (!type || type.discount <= 1.0) {
-                discountInput.value = (
-                  parseFloat(type?.discount || 1.0) * 100
-                ).toFixed(0);
-              }
             } else {
               discountLabel.textContent = "Discount Multiplier";
               discountHelp.textContent =
@@ -830,11 +834,6 @@ export default {
               discountInput.setAttribute("max", "2");
               discountInput.setAttribute("step", "0.01");
               discountInput.setAttribute("placeholder", "1.0");
-              if (type && type.discount > 1.0) {
-                discountInput.value = (parseFloat(type.discount) / 100).toFixed(
-                  2
-                );
-              }
             }
           };
 
