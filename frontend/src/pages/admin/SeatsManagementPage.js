@@ -33,7 +33,6 @@ export default {
   bookingsLoading: false,
   bookingsLoaded: false,
   mainViewTooltip: null,
-  editModalTooltip: null,
 
   async render() {
     return `

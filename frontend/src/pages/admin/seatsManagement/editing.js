@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import $ from "jquery";
 import Swal from "sweetalert2";
 import { createModal, openModal, closeModal } from "@components/Modal.js";
 import { performanceService } from "@services/performanceService.js";
@@ -11,6 +12,8 @@ import { reportingUtils } from "@utils/reports/reporting.js";
 import { keyboard } from "@utils/ui/keyboard.js";
 import { notify } from "@utils/ui/notification.js";
 import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
+
+const seatEditors = new WeakMap();
 
 export const seatEditingMethods = {
   updateStats() {
@@ -126,25 +129,27 @@ export const seatEditingMethods = {
   },
 
   async editSeats() {
+    const performance = this.selectedPerformance;
     const showtime = this.selectedShowtime;
+    const showtimes = performance?.showtimes;
+    const showtimeIndex = showtimes?.indexOf(showtime);
+    if (showtimeIndex === undefined || showtimeIndex < 0) {return;}
+
+    const previous = seatEditors.get(this);
+    if (previous?.saving) {return;}
+    previous?.dispose();
+
     const layout = showtime.seatLayout || { rows: 5, seatsPerRow: 8 };
-
-    if (!showtime.seatDetails) {
-      showtime.seatDetails = this.initializeSeatDetails(
-        layout.rows,
-        layout.seatsPerRow
-      );
-    }
-
-    let selectedSeats = [];
+    const seatMap = performance.seatMap;
+    const venueLayout = performance.venue?.layout;
+    const indexMap = venueLayout?.sections?.length ? seatMap?.indexMap : null;
+    const sourceDetails = showtime.seatDetails;
+    const draft = sourceDetails ? { ...sourceDetails } :
+      indexMap ? {} : this.initializeSeatDetails(layout.rows, layout.seatsPerRow);
+    const seatIds = indexMap || draft;
+    const selectedSeats = new Set();
     const seatTypes = this.getSeatTypes();
-    let modalPanzoomInstance = null;
-
     const modalId = "editSeatsModal";
-    const existingModal = document.getElementById(modalId);
-    if (existingModal) {
-      existingModal.remove();
-    }
 
     const modalHTML = createModal({
       id: modalId,
@@ -169,7 +174,7 @@ export const seatEditingMethods = {
               <select id="status-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                 <option value="">- No Change -</option>
                 ${seatTypes.map((type) => `
-                  <option value="${type.value}" data-section-index="${type.sectionIndex || ""}">${type.label}</option>
+                  <option value="${type.value}" data-section-index="${type.sectionIndex ?? ""}">${type.label}</option>
                 `).join("")}
               </select>
             </div>
@@ -191,141 +196,135 @@ export const seatEditingMethods = {
       `,
     });
 
-    $("body").append(modalHTML);
+    const $modal = $(modalHTML).appendTo("body");
+    const modal = $modal[0];
+    const map = modal.querySelector("#interactive-map");
+    const count = modal.querySelector("#modal-selected-count");
+    const select = modal.querySelector("#status-select");
+    const save = modal.querySelector("#save-seats-btn");
+    let panzoom = null;
+    let tooltip = null;
+    let closed = false;
+    const editor = { saving: false, dispose: null };
+    const isCurrent = () => seatEditors.get(this) === editor &&
+      this.selectedPerformance === performance && this.selectedShowtime === showtime &&
+      performance.showtimes === showtimes && showtimes[showtimeIndex] === showtime &&
+      showtime.seatDetails === sourceDetails;
+    const canEdit = () => isCurrent() && !closed && modal.isConnected && !editor.saving;
+    const releaseMap = () => {
+      panzoom?.dispose();
+      panzoom = null;
+      tooltip?.destroy();
+      tooltip = null;
+    };
+    const stopEditing = () => {
+      closed = true;
+      releaseMap();
+    };
+    editor.dispose = () => {
+      stopEditing();
+      if (seatEditors.get(this) === editor) {seatEditors.delete(this);}
+      $modal.stop(true, false).remove();
+    };
+    seatEditors.set(this, editor);
 
     const renderMap = () => {
-      const mapHTML = this.generateInteractiveSeatMap(
-        layout.rows,
-        layout.seatsPerRow,
-        showtime.seatDetails,
-        selectedSeats
-      );
-      document.getElementById("interactive-map").innerHTML = mapHTML;
-      document.getElementById("modal-selected-count").textContent = selectedSeats.length;
+      if (!canEdit()) {return;}
+      panzoom?.dispose();
+      panzoom = null;
+      map.innerHTML = this.generateInteractiveSeatMap(layout.rows, layout.seatsPerRow, draft, [...selectedSeats]);
+      count.textContent = selectedSeats.size;
 
-      setTimeout(() => {
-        const container = document.querySelector("#interactive-map");
-        if (container) {
-          const seatMap = this.selectedPerformance?.seatMap;
-          const pricingSections = this.selectedPerformance?.pricingSections || [];
-          const statusMap = this.seatStatusMap || new Map();
-          const seatDetails = buildSeatDetails(seatMap, statusMap, pricingSections);
-
-          if (!this.editModalTooltip) {
-            this.editModalTooltip = new SeatMapTooltip("seat-tooltip-edit");
-          }
-          this.editModalTooltip.attach(container, statusMap, seatDetails);
-        }
-
-        if (modalPanzoomInstance) {
-          modalPanzoomInstance.dispose();
-        }
-        modalPanzoomInstance = initSeatMapPanzoom("#interactive-map");
-      }, 100);
-
-      document.querySelectorAll("#interactive-map .interactive-seat").forEach((seat) => {
-        seat.addEventListener("click", function (e) {
-          e.stopPropagation();
-          const seatElement = e.target.closest(".interactive-seat");
-          if (!seatElement) {return;}
-
-          const seatId = seatElement.dataset.seatId || seatElement.dataset.fullId;
-          if (!seatId) {return;}
-
-          const index = selectedSeats.indexOf(seatId);
-          if (index > -1) {
-            selectedSeats.splice(index, 1);
-          } else {
-            selectedSeats.push(seatId);
-          }
-          renderMap();
-        });
-      });
+      const statusMap = this.seatStatusMap || new Map();
+      const tooltipDetails = buildSeatDetails(seatMap, statusMap, performance.pricingSections || []);
+      tooltip ||= new SeatMapTooltip("seat-tooltip-edit");
+      tooltip.attach(map, statusMap, tooltipDetails);
+      panzoom = initSeatMapPanzoom(map);
     };
 
-    openModal(modalId, {
-      onOpen: () => {
+    $modal
+      .on("modal:beforeClose.modal", stopEditing)
+      .on("modal:closed.modal", () => {
+        if (!editor.saving) {editor.dispose();}
+        else {$modal.remove();}
+      })
+      .on("click.seatEditor", "#interactive-map .interactive-seat", function (event) {
+        if (!canEdit()) {return;}
+        event.stopPropagation();
+        const id = indexMap ? this.dataset.fullId : this.dataset.seatId || this.dataset.fullId;
+        if (!id || !Object.hasOwn(seatIds, id)) {return;}
+        if (!selectedSeats.delete(id)) {selectedSeats.add(id);}
         renderMap();
-
-        document.getElementById("select-all").addEventListener("click", () => {
-          const performance = this.selectedPerformance;
-          const seatMap = performance?.seatMap;
-          const venue = performance?.venue;
-          const venueLayout = venue?.layout;
-          const statusMap = this.seatStatusMap || new Map();
-
-          if (venueLayout?.sections && venueLayout.sections.length > 0 && seatMap?.indexMap) {
-            selectedSeats = Object.keys(seatMap.indexMap).filter((fullId) => {
-              const seatStatus = statusMap.get(fullId);
-              return !seatStatus || (seatStatus.status !== "booked" && seatStatus.status !== "reserved");
-            });
+      })
+      .on("click.seatEditor", "#select-all", () => {
+        if (!canEdit()) {return;}
+        const statusMap = this.seatStatusMap || new Map();
+        selectedSeats.clear();
+        for (const id of Object.keys(seatIds)) {
+          const status = statusMap.get(id)?.status;
+          if (status !== "booked" && status !== "reserved") {selectedSeats.add(id);}
+        }
+        renderMap();
+      })
+      .on("click.seatEditor", "#clear-all", () => {
+        if (!canEdit()) {return;}
+        selectedSeats.clear();
+        renderMap();
+      })
+      .on("click.seatEditor", "#apply-btn", () => {
+        if (!canEdit()) {return;}
+        if (!select.value) {
+          notify.warning("Please select a seat type");
+          return;
+        }
+        if (!selectedSeats.size) {
+          notify.warning("Please select at least one seat");
+          return;
+        }
+        const sectionIndex = select.selectedOptions[0].dataset.sectionIndex;
+        for (const id of selectedSeats) {
+          const detail = { ...draft[id] };
+          if (sectionIndex !== "") {
+            detail.status = "assigned";
+            detail.sectionIndex = Number(sectionIndex);
           } else {
-            selectedSeats = Object.keys(showtime.seatDetails).filter((seatId) => {
-              const seatStatus = statusMap.get(seatId);
-              return !seatStatus || (seatStatus.status !== "booked" && seatStatus.status !== "reserved");
-            });
+            detail.status = select.value;
+            delete detail.sectionIndex;
           }
-          renderMap();
-        });
-
-        document.getElementById("clear-all").addEventListener("click", () => {
-          selectedSeats = [];
-          renderMap();
-        });
-
-        document.getElementById("apply-btn").addEventListener("click", () => {
-          const selectEl = document.getElementById("status-select");
-          const value = selectEl.value;
-          if (!value) {
-            notify.warning("Please select a seat type");
+          draft[id] = detail;
+        }
+        selectedSeats.clear();
+        select.value = "";
+        renderMap();
+      })
+      .on("click.seatEditor", "#save-seats-btn", async () => {
+        if (!canEdit()) {return;}
+        editor.saving = true;
+        save.disabled = true;
+        const updatedShowtimes = showtimes.slice();
+        updatedShowtimes[showtimeIndex] = { ...showtime, seatDetails: draft };
+        try {
+          try {
+            await performanceService.update(performance.id, { showtimes: updatedShowtimes });
+          } catch {
+            if (isCurrent() && !closed) {notify.error("Failed to save seat layout");}
             return;
           }
-          if (selectedSeats.length === 0) {
-            notify.warning("Please select at least one seat");
-            return;
-          }
-
-          const selectedOption = selectEl.options[selectEl.selectedIndex];
-          const sectionIndex = selectedOption.dataset.sectionIndex;
-
-          selectedSeats.forEach((seatId) => {
-            if (showtime.seatDetails[seatId]) {
-              if (sectionIndex !== "") {
-                showtime.seatDetails[seatId].status = "assigned";
-                showtime.seatDetails[seatId].sectionIndex = parseInt(sectionIndex);
-              } else {
-                showtime.seatDetails[seatId].status = value;
-                delete showtime.seatDetails[seatId].sectionIndex;
-              }
-            }
-          });
-
-          notify.success(`Applied to ${selectedSeats.length} seat(s)`);
-          selectedSeats = [];
-          selectEl.value = "";
-          renderMap();
-        });
-
-        document.getElementById("save-seats-btn").addEventListener("click", async () => {
-          if (modalPanzoomInstance) {
-            modalPanzoomInstance.dispose();
-          }
-          closeModal(modalId);
-          await this.saveChanges();
+          if (!isCurrent()) {return;}
+          showtime.seatDetails = draft;
+          if (!closed) {closeModal(modalId);}
           this.renderSeatMap();
           this.updateStats();
           notify.success("Seat changes saved successfully!");
-          $(`#${modalId}`).remove();
-        });
-      },
-    });
+        } finally {
+          editor.saving = false;
+          save.disabled = false;
+          if (closed && !modal.isConnected) {editor.dispose();}
+        }
+      });
 
-    $(`#${modalId}`).on("modal:closed.modal", () => {
-      if (modalPanzoomInstance) {
-        modalPanzoomInstance.dispose();
-      }
-      $(`#${modalId}`).remove();
-    });
+    openModal(modalId, { onOpen: renderMap });
+
   },
 
   async batchOperations() {
@@ -810,6 +809,7 @@ export const seatEditingMethods = {
   },
 
   cleanup() {
+    seatEditors.get(this)?.dispose();
     $("#performanceSelect").off("change");
     $("#showtimeSelect").off("change");
     $("#editSeatsBtn").off("click");
@@ -838,11 +838,6 @@ export const seatEditingMethods = {
       this.mainViewTooltip = null;
     }
 
-    if (this.editModalTooltip) {
-      this.editModalTooltip.destroy();
-      this.editModalTooltip = null;
-    }
-
     this.bookingsData = null;
     this.seatStatusMap = null;
     this.bookingsLoading = false;
@@ -850,9 +845,5 @@ export const seatEditingMethods = {
 
     keyboard.unbindAll();
 
-    const tooltip = document.getElementById("seat-tooltip-edit");
-    if (tooltip) {
-      tooltip.remove();
-    }
   },
 };
