@@ -561,7 +561,7 @@ export const bookingDetailMethods = {
         const { details: seatDetails, unavailable } = unavailableSeatDetails(
           availability.occupiedSeatIds,
           blockedIds,
-          selected,
+          [...selected],
           excludedIds,
         );
         for (const id of normalizeOccupiedSeatIds([...excludedIds, ...unavailable])) {
