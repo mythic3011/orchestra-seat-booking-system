@@ -1,5 +1,5 @@
 {
-  "head": "62bd10c2845baa3a3717343b7faf77ed24a62458",
+  "head": "d043ba2a354468d4b41fe0f0e604998b3c42a4c0",
   "sourceState": "working tree",
   "files": [
     {
@@ -2731,6 +2731,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/pages/admin/__tests__/bookingSeatEditor.test.js",
+      "sha256": "0e355c27559bef31a545e1b54bed0c66715740ef3b688d8204b86e897a25dd1b",
+      "lines": 36,
+      "functionCount": 8,
+      "maxBranchScore": 4,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/pages/admin/__tests__/seatDataLoading.test.js",
       "sha256": "668b63691c91cd5f45411caac47ccc9c040be5d534295be8d06618fdb60b3437",
       "lines": 245,
@@ -2748,7 +2756,7 @@
     },
     {
       "path": "frontend/src/pages/admin/bookings/details.js",
-      "sha256": "89ac323020d24e0a48a651d9053e732ca0440ec24a2afc8bdcaef4f8adc3b84a",
+      "sha256": "9765fe685059201410d0038b880d9d04bb119c3d19087f90cc9af356d165fe8a",
       "lines": 617,
       "functionCount": 44,
       "maxBranchScore": 9,

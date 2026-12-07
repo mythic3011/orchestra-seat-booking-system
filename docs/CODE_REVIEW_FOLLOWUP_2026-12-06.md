@@ -1113,3 +1113,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - Both walks are linear in the id lists plus one sort. They do not scan the hall once per claim.
 - Two helper regressions cover the block list and the editable-seat rule. The frontend passes 749 tests in 79 suites. These are helper checks with no live booking.
 - The AST audit parses 555 of 555 files, with 6,968 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree based on `62bd10c2845baa3a3717343b7faf77ed24a62458`, including unrelated uncommitted source that is not part of this change. This audit is structural. It does not prove the remaining semantic review.
+
+
+## Admin editor selected-seat argument correction
+
+- Direct review found a regression in `62bd10c`: the click handler passed a Set to `unavailableSeatDetails`, whose normalizer accepts arrays. The selected ids were discarded, so opening the editor removed the booking’s own occupied seats from selection. The previous helper-only tests did not exercise this caller.
+- The caller now passes `[...selected]`, retaining the existing array contract. This adds one linear copy of selected ids; it does not alter the occupancy or review-exclusion rules.
+- A new click-handler regression failed against the previous source (expected `hall-a1`, received an empty selection). Both ordinary ownership and review exclusion are tested through the handler with mocked services and renderer. All 751 frontend tests in 80 suites pass after the correction; this is not live server acceptance.
+- The refreshed structural inventory parses 556/556 files, 6,976 functions, 75 duplicate-body groups and 43 complexity candidates. It includes unrelated dirty working-tree sources and is not proof of complete semantic review. The existing per-selected-seat scan for legacy seat suffixes remains a complexity review candidate.
