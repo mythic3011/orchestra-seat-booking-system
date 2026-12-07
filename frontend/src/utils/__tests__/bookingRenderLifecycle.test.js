@@ -181,3 +181,32 @@ test("occupied seat ids are normalized and a block does not replace an occupied 
   expect(seats[" HALL-A1 "]).toBeUndefined();
   expect(Object.values(seats).some((seat) => seat.status === "reserved")).toBe(false);
 });
+
+test("permanent blocks and the selected showtime are blocked, and another showtime is not", async () => {
+  const value = {
+    ...BookingPage,
+    performanceData: {
+      id: "initial",
+      venue: { layout: { sections: [] } },
+      seatMap: {
+        indexMap: { "hall-a3": { unavailable: true }, "hall-a4": { unavailable: false } },
+        blockedSeats: { "": ["Hall-A5"], matinee: ["Hall-A2"], evening: ["hall-a9"] },
+      },
+    },
+    selectedSeats: [], seatTicketTypes: {}, bookingStep: 1, selectedShowtimeId: "matinee",
+    getBookedSeats: vi.fn().mockResolvedValue([" HALL-A1 "]),
+    getPricingSections: () => [],
+    renderStepContent: vi.fn().mockResolvedValue("<p>current step</p>"),
+    renderBookingSummary: () => "summary",
+    attachEventListeners: vi.fn(), showError: vi.fn(),
+  };
+  owners.push(value);
+  await value.renderBookingForm();
+  const seats = JSON.parse(document.querySelector("#seatMap pre").textContent);
+  expect(seats["hall-a1"]).toEqual({ status: "booked" });
+  expect(seats["hall-a2"]).toEqual({ status: "blocked" });
+  expect(seats["hall-a3"]).toEqual({ status: "blocked" });
+  expect(seats["hall-a5"]).toEqual({ status: "blocked" });
+  expect(seats["hall-a4"]).toBeUndefined();
+  expect(seats["hall-a9"]).toBeUndefined();
+});

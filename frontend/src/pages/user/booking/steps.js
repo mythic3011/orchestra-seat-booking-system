@@ -244,18 +244,14 @@ export const bookingStepMethods = {
   },
 
   getBlockedSeatsForShowtime(showtimeId) {
-    if (!this.performanceData?.seatMap?.blockedSeats || !showtimeId) {
-      return [];
-    }
-
-    const blockedSeatsMap = this.performanceData.seatMap.blockedSeats;
-    const blockedSeatsForShowtime = blockedSeatsMap[showtimeId];
-
-    if (!blockedSeatsForShowtime || !Array.isArray(blockedSeatsForShowtime)) {
-      return [];
-    }
-
-    return blockedSeatsForShowtime;
+    const map = this.performanceData?.seatMap || {};
+    const blocked = map.blockedSeats || {};
+    const showtimeKey = showtimeId === undefined || showtimeId === null ? "" : String(showtimeId);
+    return [
+      ...Object.entries(map.indexMap || {}).flatMap(([id, seat]) => seat?.unavailable ? [id] : []),
+      ...(Array.isArray(blocked[""]) ? blocked[""] : []),
+      ...(showtimeKey && Array.isArray(blocked[showtimeKey]) ? blocked[showtimeKey] : []),
+    ];
   },
 
   async getBookedSeats() {
