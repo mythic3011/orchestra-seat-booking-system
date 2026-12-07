@@ -54,6 +54,7 @@ export const seatMapMethods = {
   },
 
   renderSeatMapForShowtime(showtimeId) {
+    this.cleanupSeatMapView();
     if (!this._bookingsData) {
       const contentContainer = document.getElementById("seat-map-content");
       if (contentContainer) {
@@ -89,21 +90,32 @@ export const seatMapMethods = {
     if (contentContainer) {
       contentContainer.innerHTML = this.renderSeatMapViewerContent(showtimeId, this._bookingsData);
 
-      setTimeout(() => {
-        const container = document.querySelector(".seat-map-container");
-        if (container) {
-          this.attachSeatMapTooltip(container);
-          this.attachSeatClickHandlers(container);
-        }
-
-        if (this._panzoomInstance) {
-          this._panzoomInstance.dispose();
-        }
-        this._panzoomInstance = initSeatMapPanzoom(".seat-map-container");
+      const performance = this._currentPerformance;
+      const container = contentContainer.querySelector(".seat-map-container");
+      this._seatMapSetupTimer = setTimeout(() => {
+        this._seatMapSetupTimer = null;
+        if (this._currentPerformance !== performance || !container?.isConnected ||
+            !contentContainer.contains(container)) {return;}
+        this.attachSeatMapTooltip(container);
+        this.attachSeatClickHandlers(container);
+        this._panzoomInstance = initSeatMapPanzoom(container);
       }, 100);
     }
 
     this.startBookingPolling();
+  },
+
+  cleanupSeatMapView() {
+    clearTimeout(this._seatMapSetupTimer);
+    this._seatMapSetupTimer = null;
+    if (this._panzoomInstance) {
+      this._panzoomInstance.dispose();
+      this._panzoomInstance = null;
+    }
+    if (this._seatMapTooltip) {
+      this._seatMapTooltip.destroy();
+      this._seatMapTooltip = null;
+    }
   },
 
   attachSeatMapTooltip(container) {
@@ -1033,6 +1045,7 @@ export const seatMapMethods = {
   },
 
   cleanup() {
+    this.cleanupSeatMapView();
     if (this._pollingInterval) {
       clearInterval(this._pollingInterval);
       this._pollingInterval = null;
@@ -1048,10 +1061,7 @@ export const seatMapMethods = {
       this._hoverDebounceTimer = null;
     }
 
-    if (this._seatMapTooltip) {
-      this._seatMapTooltip.destroy();
-      this._seatMapTooltip = null;
-    }
+
 
     this.closeContextMenu();
 

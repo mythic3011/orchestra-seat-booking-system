@@ -35,6 +35,7 @@ const PerformanceDetailsPage = {
   _hoverDebounceDelay: 100,
   _seatMapTooltip: null,
   _panzoomInstance: null,
+  _seatMapSetupTimer: null,
   _editMode: true,
   _selectedSeats: [],
   _contextMenu: null,
