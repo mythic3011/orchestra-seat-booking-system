@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 354 tests passed across 44 suites; production build passed.
+- Latest isolated staged-source frontend: 365 tests passed across 45 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -518,3 +518,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - A fresh GitHub open-PR query returns an empty list. Git registers only the main checkout, and the filesystem has no `orchestra-pr-*` paths remaining. This verifies the current queue/cleanup state; it does not qualify unrelated pending source for delivery.
 
 - Refreshed AST inventory parses 512/512 files with 6,151 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Home-page featured loading and bounded selection
+
+- The home page started featured loading without returning its completion, had no cleanup, and wrote through a global selector after awaiting data. It now returns the load promise to the router, retains distinct request ownership and the exact target element, ignores superseded responses/errors, and invalidates pending writes on cleanup. Missing targets start no request. Cleanup removes only the page's namespaced click handlers from its retained card collection. Unused imports are removed.
+- Featured selection previously filtered the full catalogue into a temporary array before slicing six cards. The selection operation now owns the existing six-card limit and stops after collecting six eligible entries. It preserves source order and the existing nested `ticketingInfo.status` predicate. For K inspected entries, selection costs O(K) with at most six collected references; worst-case K=N remains O(N), replacing an O(N) intermediate reference array. The fetched catalogue and network response still contain N entries. This does not qualify a broader upcoming/cancelled/sold-out eligibility policy.
+- Eleven tests demonstrate eight failures against the previous source and three controls for the existing six-card/status predicate, current errors and empty data. Checks cover pending completion, cleanup, out-of-order results, replacement target identity, stale errors, retained-card handlers and missing targets. A 1,000-entry fixture with eligible entries first reduces status reads from 1,000 to six. This is a work-count check, not a measured browser speedup.
+- The isolated frontend passes 365 tests in 45 suites and its production build. Scoped lint has zero errors and three console warnings, including test assertions. Existing font/import build warnings remain. Backend source is unchanged and was not rerun. In-flight requests are ignored rather than cancelled; live browser/server navigation and complete semantic review remain open.
+
+- Refreshed AST inventory parses 513/513 files with 6,177 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

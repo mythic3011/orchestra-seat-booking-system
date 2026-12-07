@@ -1,5 +1,5 @@
 {
-  "head": "e1d956ed2565e63bd90b5f19b41ec9db642b482c",
+  "head": "dcffebd9785129c266d8d04ae3c90d2360842d59",
   "sourceState": "working tree",
   "files": [
     {
@@ -2588,11 +2588,11 @@
     },
     {
       "path": "frontend/src/pages/HomePage.js",
-      "sha256": "06c6c4257650c8a3fa009440ac840797b4fcbcc8fcb07256ab8073377d1ade01",
-      "lines": 116,
-      "functionCount": 6,
-      "maxBranchScore": 3,
-      "maxLoopDepth": 0
+      "sha256": "5932a5160072fe515ea25ea194c4f3c779bd46a2600b131fce56aca531fbb5e8",
+      "lines": 135,
+      "functionCount": 7,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/pages/NotFoundPage.js",
@@ -3353,6 +3353,14 @@
       "functionCount": 18,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/homeLifecycle.test.js",
+      "sha256": "f7972d7ca51ab98ed3bf4422ddd3f0f20cad31baad46c3f9b0ac9e192a43f178",
+      "lines": 81,
+      "functionCount": 25,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/utils/__tests__/layoutSeatId.test.js",
@@ -5142,7 +5150,7 @@
       {
         "path": "frontend/src/pages/HomePage.js",
         "name": "<anonymous>",
-        "line": 98
+        "line": 110
       },
       {
         "path": "frontend/src/pages/PerformancesPage.js",
