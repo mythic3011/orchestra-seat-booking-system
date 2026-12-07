@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 225 tests passed across 32 suites; production build passed.
+- Latest isolated staged-source frontend: 235 tests passed across 33 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -391,3 +391,15 @@ verification. The observed counts above describe the run, not preset compliance.
 - Follow-up source leads remain: `detectBookingChanges` compares booking IDs/status only, so seat reassignment or metadata changes may stay invisible; tooltip expiry is calculated from a local 15-minute constant, and a search of backend source found no corresponding booking-expiration implementation. These leads require contract/source confirmation and regressions before correction. They are not covered by the passing lifecycle tests.
 
 - Refreshed working-tree AST inventory parses 499/499 files, 5,911 functions, 96 duplicate-body groups and 40 complexity candidates. All recorded source hashes match. Pending source remains included; complete semantic review is still unproven.
+
+
+## Polling seat changes and live interaction data
+
+- Booking change detection compared only IDs and statuses. An assigned seat, showtime, customer or ticket-price/type change could remain invisible while the status stayed confirmed. The page now indexes previous records by ID and uses the installed Lodash deep comparator for complete JSON booking records. Booking-array order and object-property order alone do not force refresh. The index requires expected O(B) work and O(B) references for B bookings; comparisons now also traverse record content rather than only status strings. No claim of constant-cost comparison per booking is made.
+- Refresh now updates normalized seat lookups, status attributes, colors and cursors. Click/context-menu listeners read the current status instead of their attachment-time value. Tooltip attachment is shared between initial setup and refresh, replacing listeners that retained an obsolete status map. Mixed-case/padded IDs use the existing normalization owner in tooltips and page joins.
+- Shared `buildSeatDetails` replaces a pricing-section scan for each indexed seat during tooltip setup. For I indexed seats and P pricing entries, construction uses expected O(I + P) joins and O(I + P) temporary/index space, replacing O(IP) scans. It follows the existing name-or-tier matching policy. This is an analytical source bound, not a measured browser speedup.
+- An empty status map no longer skips the statistics refresh, so an indexed map correctly returns to all seats available after the last booking is released. The complete capacity/statistics behavior of legacy maps without `indexMap` still requires separate qualification.
+- Ten tests cover unchanged-status seat/showtime/customer/ticket changes, ordering controls, a real polling-to-DOM/tooltip update, current click/context-menu actions, last-release statistics and both tooltip ID attributes. Seven initial regressions and two added normalization regressions fail against their previous sources. The first test run exposed a Vitest matcher-formatting error for a DOM argument; the corrected primitive/identity assertions were rerun against the old source and demonstrated the action regression directly. The final isolated frontend passes 235 tests in 33 suites and the production build. Scoped lint has no errors and 21 existing warnings. Backend source is unchanged; its previously recorded qualification remains 234 tests in 38 suites.
+- These checks do not establish live browser/server acceptance, selection reconciliation after a seat becomes occupied, or delayed setup/pan-zoom cleanup. The local tooltip expiry constant remains unresolved; no booking-expiration protocol was introduced.
+
+- Refreshed AST evidence parses 500/500 files with 5,923 functions, 96 duplicate-body groups and 40 complexity candidates. Every source hash matches. Pending source remains included; complete semantic review remains unproven.

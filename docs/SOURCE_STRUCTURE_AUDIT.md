@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `8a26bcbf4f881800c2a2e15df8b7aba1ba30f0f2`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `34a30645f94c0acaf0a02a3671a80a54064cb86a`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 499/499 JavaScript/JSX/CJS/MJS files; 5911 functions; 96 duplicate-body groups above the size threshold.
+Parsed 500/500 JavaScript/JSX/CJS/MJS files; 5923 functions; 96 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 

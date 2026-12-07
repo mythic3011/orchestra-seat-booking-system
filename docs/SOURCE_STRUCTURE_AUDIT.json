@@ -1,5 +1,5 @@
 {
-  "head": "8a26bcbf4f881800c2a2e15df8b7aba1ba30f0f2",
+  "head": "34a30645f94c0acaf0a02a3671a80a54064cb86a",
   "sourceState": "working tree",
   "files": [
     {
@@ -2788,9 +2788,9 @@
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
-      "sha256": "4a59850d63c1b10319bd469f23109019460a7388f2b2d5bb837cdb42b327a784",
-      "lines": 1109,
-      "functionCount": 55,
+      "sha256": "d6472977012b6ece2de25097820e69c97c624e60c19f0a095979e2b6340e0f81",
+      "lines": 1080,
+      "functionCount": 54,
       "maxBranchScore": 17,
       "maxLoopDepth": 2
     },
@@ -3387,6 +3387,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/seatMapRefresh.test.js",
+      "sha256": "6368659c205156f9a1facea2466753d24d8173b3514ba53bc4d04dff4bdb2907",
+      "lines": 102,
+      "functionCount": 13,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/seatMapTooltipLifecycle.test.js",
       "sha256": "f1ab2b96bdd71d5c6eff61a191de087a1555a718c042b3cb2f6505d845477938",
       "lines": 93,
@@ -3948,7 +3956,7 @@
     },
     {
       "path": "frontend/src/utils/ui/seatMapTooltip.js",
-      "sha256": "ae245ef78c8bf8d108e41029a98023cb096304f8dec8943dae29ee1ddd68a738",
+      "sha256": "cc5c7ca5fd60bbec05756dd220147a8c28f9bd051de0d854c1c13adfaf9862b4",
       "lines": 264,
       "functionCount": 14,
       "maxBranchScore": 23,
@@ -4985,7 +4993,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "computeRowLabel",
-        "line": 383
+        "line": 370
       },
       {
         "path": "frontend/src/pages/user/booking/interaction.js",
@@ -5007,7 +5015,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "getSectionName",
-        "line": 502
+        "line": 489
       }
     ],
     [
@@ -5019,7 +5027,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "renderTierBadge",
-        "line": 519
+        "line": 506
       }
     ],
     [
@@ -5386,9 +5394,9 @@
       "line": 71,
       "lines": 44,
       "branches": 23,
-      "nodes": 237,
+      "nodes": 235,
       "maxLoopDepth": 0,
-      "bodyHash": "f0601b202f1df8c0e8470d35fcf29d80e92c9aa9b68ef1e612b40ef95be861de"
+      "bodyHash": "96dbc3690fbcd0fd90dd00711dd456eae76c98bc00ceaf99360ae3edd39bc5a9"
     },
     {
       "path": "frontend/src/utils/reports/ticketGenerator.js",
