@@ -59,6 +59,7 @@ export const seatDataMethods = {
   },
 
   async fetchDataWithLoading(fetchFn, loadingMessage = "Loading...") {
+    this.releaseMainMap();
     const $container = $("#seatMapContainer");
     const originalContent = $container.html();
 
@@ -220,6 +221,7 @@ export const seatDataMethods = {
     const performanceId = parseInt(e.target.value);
 
     if (!performanceId) {
+      this.releaseMainMap();
       $("#showtimeSelectContainer").addClass("hidden");
       $("#statsContainer").addClass("hidden");
       $("#actionsContainer").addClass("hidden");
@@ -275,6 +277,7 @@ export const seatDataMethods = {
     const showtimeIndex = parseInt(e.target.value);
 
     if (isNaN(showtimeIndex)) {
+      this.releaseMainMap();
       $("#statsContainer").addClass("hidden");
       $("#actionsContainer").addClass("hidden");
       $("#legendContainer").addClass("hidden");
@@ -315,6 +318,7 @@ export const seatDataMethods = {
     const performanceId = this.selectedPerformance.id;
     const showtimeId = this.selectedShowtime.id ?? this.selectedShowtime.showtimeId;
 
+    this.releaseMainMap();
     this.bookingsLoading = true;
     this.bookingsLoaded = false;
     $("#statsContainer, #actionsContainer, #legendContainer").addClass("hidden");

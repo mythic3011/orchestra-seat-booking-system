@@ -815,15 +815,7 @@ export const seatEditingMethods = {
       this.urlQueryManager = null;
     }
 
-    if (this.panzoomInstance) {
-      this.panzoomInstance.dispose();
-      this.panzoomInstance = null;
-    }
-
-    if (this.mainViewTooltip) {
-      this.mainViewTooltip.destroy();
-      this.mainViewTooltip = null;
-    }
+    this.releaseMainMap();
 
     this.bookingsData = null;
     this.seatStatusMap = null;

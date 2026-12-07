@@ -21,43 +21,40 @@ export const seatMapViewMethods = {
   },
 
   renderSeatMap() {
+    this.releaseMainMap();
+    const container = document.getElementById("seatMapContainer");
     const showtime = this.selectedShowtime;
+    if (!container || !showtime) {return;}
     const performance = this.selectedPerformance;
-    const venue = performance?.venue;
-    const venueLayout = venue?.layout;
-
-    if (venueLayout?.sections && venueLayout.sections.length > 0) {
-      this.renderSectionedSeatMap(showtime, performance, venueLayout);
-    } else {
-      this.renderSimpleSeatMap(showtime, performance);
-    }
-
+    const venueLayout = performance?.venue?.layout;
+    const statusMap = this.seatStatusMap || new Map();
+    const seatDetails = venueLayout?.sections?.length
+      ? this.renderSectionedSeatMap(container, showtime, performance, venueLayout, statusMap)
+      : this.renderSimpleSeatMap(container, showtime);
     this.updateLegend();
 
-    setTimeout(() => {
-      if (this.panzoomInstance) {
-        this.panzoomInstance.dispose();
-      }
-      this.panzoomInstance = initSeatMapPanzoom("#seatMapContainer");
-    }, 100);
+    if (container.isConnected && container.querySelector("svg")) {
+      this.mainViewTooltip = new SeatMapTooltip("seat-tooltip-main");
+      this.mainViewTooltip.attach(container, statusMap, seatDetails);
+      this.panzoomInstance = initSeatMapPanzoom(container);
+    }
   },
 
-  renderSectionedSeatMap(showtime, performance, venueLayout) {
-    if (!venueLayout?.sections || venueLayout.sections.length === 0) {
-      $("#seatMapContainer").html(`
-        <div class="text-center py-12">
-          <i class="fas fa-exclamation-triangle text-yellow-500 text-4xl mb-4"></i>
-          <p class="text-gray-700 font-semibold mb-2">Seat Map Configuration Not Available</p>
-          <p class="text-sm text-gray-500">This venue does not have a seat layout configured.</p>
-        </div>
-      `);
-      return;
+  releaseMainMap() {
+    const panzoom = this.panzoomInstance;
+    const tooltip = this.mainViewTooltip;
+    this.panzoomInstance = null;
+    this.mainViewTooltip = null;
+    try {
+      panzoom?.dispose();
+    } finally {
+      tooltip?.destroy();
     }
+  },
 
+  renderSectionedSeatMap(container, showtime, performance, venueLayout, statusMap) {
     const seatMap = performance?.seatMap;
     const pricingSections = performance?.pricingSections || [];
-    const statusMap = this.seatStatusMap || new Map();
-
     const seatDetails = buildSeatDetails(seatMap, statusMap, pricingSections);
 
     if (showtime.seatDetails) {
@@ -89,47 +86,16 @@ export const seatMapViewMethods = {
       `;
     }
 
-    $("#seatMapContainer").html(seatMapHTML);
-
-    setTimeout(() => {
-      const container = document.getElementById("seatMapContainer");
-      if (container) {
-        if (!this.mainViewTooltip) {
-          this.mainViewTooltip = new SeatMapTooltip("seat-tooltip-main");
-        }
-        this.mainViewTooltip.attach(container, statusMap, seatDetails);
-      }
-    }, 50);
+    container.innerHTML = seatMapHTML;
+    return seatDetails;
   },
 
-  renderSimpleSeatMap(showtime, _performance) {
+  renderSimpleSeatMap(container, showtime) {
     const layout = showtime.seatLayout || { rows: 5, seatsPerRow: 8 };
-
-    if (!showtime.seatDetails) {
-      showtime.seatDetails = this.initializeSeatDetails(
-        layout.rows,
-        layout.seatsPerRow
-      );
-    }
-
-    const seatMapHTML = this.generateSeatMapSVG(
-      layout.rows,
-      layout.seatsPerRow,
-      showtime.seatDetails
-    );
-    $("#seatMapContainer").html(seatMapHTML);
-
-    setTimeout(() => {
-      const container = document.getElementById("seatMapContainer");
-      if (container) {
-        const statusMap = this.seatStatusMap || new Map();
-        const seatDetails = showtime.seatDetails || {};
-        if (!this.mainViewTooltip) {
-          this.mainViewTooltip = new SeatMapTooltip("seat-tooltip-main");
-        }
-        this.mainViewTooltip.attach(container, statusMap, seatDetails);
-      }
-    }, 50);
+    showtime.seatDetails ??= this.initializeSeatDetails(layout.rows, layout.seatsPerRow);
+    const seatDetails = showtime.seatDetails;
+    container.innerHTML = this.generateSeatMapSVG(layout.rows, layout.seatsPerRow, seatDetails);
+    return seatDetails;
   },
 
   getSeatColorForDetail(seatDetail) {

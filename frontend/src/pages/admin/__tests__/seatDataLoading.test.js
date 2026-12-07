@@ -18,6 +18,7 @@ const makePage = () => ({
   ...seatDataMethods,
   selectedPerformance: { id: 7, seatMap: {}, showtimes: [{ id: "a" }] },
   selectedShowtime: { id: "a" },
+  releaseMainMap: vi.fn(),
   renderSeatMap: vi.fn(), updateStats: vi.fn(), updateURLParams: vi.fn(),
 });
 
@@ -25,6 +26,7 @@ it("uses the available fetch method for a successful showtime load", async () =>
   fetchBookingsByShowtime.mockResolvedValue([]);
   const page = makePage();
   await expect(page.loadBookingDataForShowtime()).resolves.toBe(true);
+  expect(page.releaseMainMap).toHaveBeenCalledExactlyOnceWith();
   expect(fetchBookingsByShowtime).toHaveBeenCalledExactlyOnceWith(7, "a");
   expect(page.bookingsLoaded).toBe(true);
 });

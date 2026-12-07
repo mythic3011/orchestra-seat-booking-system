@@ -52,6 +52,7 @@ beforeEach(() => {
   const showtime = { id: "s1", seatLayout: { rows: 1, seatsPerRow: 1 }, seatDetails: { A1: { status: "available" } } };
   page = {
     ...seatEditingMethods,
+    releaseMainMap: vi.fn(),
     selectedShowtime: showtime,
     selectedPerformance: { id: "p1", title: "Performance", showtimes: [showtime, { id: "s2" }] },
     getSeatTypes: () => [{ value: "blocked", label: "Blocked" }],
