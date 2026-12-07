@@ -3,141 +3,76 @@ import Swal from "sweetalert2";
 import { performanceService } from "@services/performanceService.js";
 import { bookingService } from "@services/bookingService.js";
 import { buildSeatStatusMap } from "@utils/seatStatusCalculator.js";
-import { getSectionColor } from "@utils/colors.js";
 import { keyboard } from "@utils/ui/keyboard.js";
 import { notify } from "@utils/ui/notification.js";
 import { URLQueryManager } from "@utils/core/URLQueryManager.js";
 
 export const seatDataMethods = {
   initURLQueryManager() {
-    this.urlQueryManager = new URLQueryManager({
-      performanceId: null,
-      showtimeId: null,
-    });
-
-    this.unsubscribeURLChanges = this.urlQueryManager.subscribe(
-      async (params) => {
-        await this.handleURLParamsChange(params);
-      }
-    );
-  },
-
-  async handleURLParamsChange(params) {
-    const { performanceId, showtimeId } = params;
-    const $performanceSelect = $("#performanceSelect");
-    const currentPerformanceId = $performanceSelect.val();
-
-    if (performanceId && String(performanceId) !== String(currentPerformanceId)) {
-      $performanceSelect.val(performanceId);
-      if (!await this.fetchDataWithLoading(
-        () => this.handlePerformanceChange(
-          { target: { value: performanceId } },
-          { skipURLUpdate: true }
-        ),
-        "Loading performance..."
-      )) {return;}
-    }
-
-    if (showtimeId && this.selectedPerformance) {
-      const showtimeIndex = this.selectedPerformance.showtimes?.findIndex(
-        (st) => String(st.id ?? st.showtimeId) === String(showtimeId)
-      ) ?? -1;
-
-      if (showtimeIndex !== -1) {
-        const $showtimeSelect = $("#showtimeSelect");
-        const currentShowtimeIndex = $showtimeSelect.val();
-
-        if (String(showtimeIndex) !== String(currentShowtimeIndex)) {
-          $showtimeSelect.val(showtimeIndex);
-          await this.handleShowtimeChange(
-            { target: { value: showtimeIndex } },
-            { skipURLUpdate: true }
-          );
+    const manager = new URLQueryManager({ performanceId: null, showtimeId: "" });
+    this.urlQueryManager = manager;
+    this.unsubscribeURLChanges = manager.subscribe((params) => {
+      this.handleURLParamsChange(params).catch((error) => {
+        if (this.urlQueryManager === manager) {
+          console.error("Error restoring seat selection:", error);
+          notify.error("Failed to restore seat selection");
         }
-      }
-    }
-  },
-
-  async fetchDataWithLoading(fetchFn, loadingMessage = "Loading...") {
-    this.releaseMainMap();
-    const $container = $("#seatMapContainer");
-
-    $container.html(`
-      <div class="flex flex-col items-center justify-center min-h-[400px]">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4"></div>
-        <p class="text-gray-600">${loadingMessage}</p>
-      </div>
-    `);
-
-    try {
-      return await fetchFn();
-    } catch (error) {
-      console.error("Error fetching data:", error);
-      $container.html(`
-        <div class="flex flex-col items-center justify-center min-h-[400px]">
-          <i class="fas fa-exclamation-triangle text-red-500 text-4xl mb-4"></i>
-          <p class="text-red-600 mb-4">Failed to load data</p>
-          <button id="retryFetchBtn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
-            <i class="fas fa-redo mr-2"></i>Retry
-          </button>
-        </div>
-      `);
-
-      $("#retryFetchBtn").on("click", () => {
-        this.fetchDataWithLoading(fetchFn, loadingMessage);
       });
-      return false;
-    }
+    });
   },
 
-  async handleURLParameters() {
-    const params = this.urlQueryManager.getParams();
-    const { performanceId, showtimeId } = params;
+  async handleURLParamsChange({ performanceId, showtimeId }) {
+    const select = document.getElementById("performanceSelect");
+    if (!select) {return;}
+    const target = String(performanceId ?? "");
+    select.value = target;
+    const options = { skipURLUpdate: true };
 
-    if (performanceId) {
-      const $performanceSelect = $("#performanceSelect");
-      const optionExists = $performanceSelect.find(`option[value="${performanceId}"]`).length > 0;
-
-      if (optionExists) {
-        $performanceSelect.val(performanceId);
-        if (!await this.handlePerformanceChange(
-          { target: { value: performanceId } },
-          { skipURLUpdate: true }
-        )) {return;}
-
-        if (showtimeId && this.selectedPerformance) {
-          const showtimeIndex = this.selectedPerformance.showtimes?.findIndex(
-            (st) => String(st.id ?? st.showtimeId) === String(showtimeId)
-          ) ?? -1;
-
-          if (showtimeIndex !== -1) {
-            const $showtimeSelect = $("#showtimeSelect");
-            $showtimeSelect.val(showtimeIndex);
-            await this.handleShowtimeChange(
-              { target: { value: showtimeIndex } },
-              { skipURLUpdate: true }
-            );
-          } else {
-            notify.warning("Invalid showtime ID in URL, using default");
-            this.urlQueryManager.removeParam("showtimeId", { silent: true, replaceState: true });
-          }
-        }
-      } else {
-        notify.warning("Invalid performance ID in URL, using default");
-        this.urlQueryManager.clearAll({ silent: true, replaceState: true });
+    if (!target || select.value !== target) {
+      select.value = "";
+      if (target || showtimeId) {
+        if (target) {notify.warning("Invalid performance ID in URL");}
+        this.urlQueryManager?.setParams(
+          { performanceId: null, showtimeId: null }, { silent: true, replaceState: true }
+        );
       }
+      if (this.selectedPerformance || this.performanceLoad) {
+        await this.handlePerformanceChange({ target: select }, options);
+      }
+      return;
+    }
+
+    if (target !== String(this.selectedPerformance?.id)) {
+      const loading = this.handlePerformanceChange({ target: select }, options);
+      const request = this.performanceLoad;
+      if (!await loading || this.performanceLoad !== request) {return;}
+    }
+
+    const showtimeSelect = document.getElementById("showtimeSelect");
+    if (!showtimeSelect) {return;}
+    const showtimes = this.selectedPerformance?.showtimes ?? [];
+    const showtimeTarget = String(showtimeId ?? "");
+    const index = showtimeTarget
+      ? showtimes.findIndex((showtime) => String(showtime.id ?? showtime.showtimeId) === showtimeTarget)
+      : -1;
+    showtimeSelect.value = index < 0 ? "" : String(index);
+
+    if (index < 0) {
+      if (showtimeTarget) {
+        notify.warning("Invalid showtime ID in URL");
+        this.urlQueryManager?.removeParam("showtimeId", { silent: true, replaceState: true });
+      }
+      if (this.selectedShowtime) {await this.handleShowtimeChange({ target: showtimeSelect }, options);}
+      return;
+    }
+
+    if (showtimes[index] !== this.selectedShowtime || (!this.bookingsLoaded && !this.bookingsLoading)) {
+      await this.handleShowtimeChange({ target: showtimeSelect }, options);
     }
   },
 
   updateURLParams(performanceId, showtimeId) {
-    if (!this.urlQueryManager) {return;}
-
-    this.urlQueryManager.setParams({ performanceId, showtimeId }, { silent: true });
-  },
-
-  clearURLParams() {
-    if (!this.urlQueryManager) {return;}
-    this.urlQueryManager.clearAll({ silent: true });
+    this.urlQueryManager?.setParams({ performanceId, showtimeId }, { silent: true });
   },
 
   setupKeyboardShortcuts() {
@@ -180,19 +115,24 @@ export const seatDataMethods = {
     });
   },
 
-  async loadPerformances() {
+  async loadPerformances(select, mount) {
+    const isCurrent = () => this.seatsMount === mount && select.isConnected &&
+      document.getElementById("performanceSelect") === select;
     try {
       const performances = await performanceService.getAll();
-      const $select = $("#performanceSelect");
-
-      performances.forEach((perf) => {
-        $select.append(`
-          <option value="${perf.id}">${perf.title} - ${perf.composer}</option>
-        `);
-      });
+      if (!isCurrent()) {return false;}
+      const options = document.createDocumentFragment();
+      for (const performance of performances) {
+        options.append(new window.Option(`${performance.title} - ${performance.composer}`, performance.id));
+      }
+      select.append(options);
+      return true;
     } catch (error) {
-      console.error("Error loading performances:", error);
-      notify.error("Failed to load performances");
+      if (isCurrent()) {
+        console.error("Error loading performances:", error);
+        notify.error("Failed to load performances");
+      }
+      return false;
     }
   },
 
@@ -229,16 +169,15 @@ export const seatDataMethods = {
     const { skipURLUpdate = false } = options;
     const performanceId = parseInt(e.target.value);
 
-    const request = Symbol();
+    const request = performanceId ? Symbol() : null;
     this.performanceLoad = request;
     this.selectedPerformance = null;
     this.resetShowtimeSelection();
     $("#showtimeSelectContainer").addClass("hidden");
 
     if (!performanceId) {
-      this.selectedShowtime = null;
       if (!skipURLUpdate) {
-        this.clearURLParams();
+        this.updateURLParams(null, null);
       }
       return false;
     }
@@ -251,17 +190,14 @@ export const seatDataMethods = {
       const $showtimeSelect = $("#showtimeSelect");
       $showtimeSelect
         .empty()
-        .append("<option value=\"\">Select a showtime...</option>");
+        .append(new window.Option("Select a showtime...", ""));
 
       if (performance.showtimes && performance.showtimes.length > 0) {
         performance.showtimes.forEach((showtime, index) => {
           const dateTime = dayjs(showtime.dateTime).format(
             "MMM D, YYYY h:mm A"
           );
-          $showtimeSelect.append(`
-            <option value="${index}">${dateTime} - ${showtime.venueName || "Venue TBA"
-            }</option>
-          `);
+          $showtimeSelect.append(new window.Option(`${dateTime} - ${showtime.venueName || "Venue TBA"}`, index));
         });
         $("#showtimeSelectContainer").removeClass("hidden");
       } else {

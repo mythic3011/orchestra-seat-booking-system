@@ -1,20 +1,3 @@
-import dayjs from "dayjs";
-import Swal from "sweetalert2";
-
-import { createModal, openModal, closeModal } from "@components/Modal.js";
-import { SeatMap } from "@components/SeatMap.js";
-import { performanceService } from "@services/performanceService.js";
-import { bookingService } from "@services/bookingService.js";
-import { getSeatColor, buildSeatDetails, buildSeatStatusMap, formatBookingTooltip } from "@utils/seatStatusCalculator.js";
-import { getSeatStatusColor, getSectionColor } from "@utils/colors.js";
-import { seatUtils } from "@utils/booking/seatUtils.js";
-import { initializeSeatDetails } from "@utils/booking/seatUtils.js";
-import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
-import { reportingUtils } from "@utils/reports/reporting.js";
-import { keyboard } from "@utils/ui/keyboard.js";
-import { notify } from "@utils/ui/notification.js";
-import { URLQueryManager } from "@utils/core/URLQueryManager.js";
-import { SeatMapTooltip } from "@utils/ui/seatMapTooltip.js";
 import { seatDataMethods } from "./seatsManagement/data.js";
 import { seatMapViewMethods } from "./seatsManagement/map.js";
 import { seatEditingMethods } from "./seatsManagement/editing.js";
@@ -24,7 +7,6 @@ export default {
 
   selectedPerformance: null,
   selectedShowtime: null,
-  selectedSeats: [],
   panzoomInstance: null,
   urlQueryManager: null,
   unsubscribeURLChanges: null,
@@ -132,11 +114,16 @@ export default {
   },
 
   async afterRender() {
+    const select = document.getElementById("performanceSelect");
+    if (!select) {return;}
+    const mount = Symbol();
+    this.seatsMount = mount;
+    if (!await this.loadPerformances(select, mount) || this.seatsMount !== mount) {return;}
+
     this.initURLQueryManager();
-    await this.loadPerformances();
     this.setupEventListeners();
     this.setupKeyboardShortcuts();
-    await this.handleURLParameters();
+    await this.handleURLParamsChange(this.urlQueryManager.getParams());
   },
 
   ...seatDataMethods,

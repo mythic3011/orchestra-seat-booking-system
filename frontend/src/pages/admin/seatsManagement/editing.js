@@ -743,6 +743,7 @@ export const seatEditingMethods = {
   },
 
   cleanup() {
+    this.seatsMount = null;
     this.performanceLoad = null;
     this.bookingLoad = null;
     this.selectedPerformance = null;
