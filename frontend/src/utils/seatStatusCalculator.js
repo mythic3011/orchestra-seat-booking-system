@@ -1,3 +1,6 @@
+import { normalizeSeatId, normalizeOccupiedSeatIds } from "../models/seatInventory.js";
+// Preserve existing imports while consumers migrate to the inventory model.
+export { normalizeOccupiedSeatIds, collectBlockedSeatIds, unavailableSeatDetails } from "../models/seatInventory.js";
 import { escapeHtml } from "@utils/utils.js";
 
 /**
@@ -22,7 +25,6 @@ import { getPricingSectionName } from "./booking/pricing.js";
  */
 export function buildSeatStatusMap(bookings, seatMap, showtimeId = null) {
   const statusMap = new Map();
-  const normalizeSeatId = (id) => typeof id === "string" ? id.trim().toLowerCase() : "";
 
   for (const booking of Array.isArray(bookings) ? bookings : []) {
     if (!booking || !["pending", "confirmed"].includes(booking.status) ||
@@ -69,51 +71,6 @@ export function buildSeatStatusMap(bookings, seatMap, showtimeId = null) {
     for (const id of Array.isArray(seats) ? seats : []) {markBlocked(id);}
   }
   return statusMap;
-}
-
-export function normalizeOccupiedSeatIds(occupiedSeatIds) {
-  const seen = new Set();
-  const normalized = [];
-  for (const id of Array.isArray(occupiedSeatIds) ? occupiedSeatIds : []) {
-    const seatId = typeof id === "string" ? id.trim().toLowerCase() : "";
-    if (!seatId || seen.has(seatId)) {continue;}
-    seen.add(seatId);
-    normalized.push(seatId);
-  }
-  normalized.sort();
-  return normalized;
-}
-
-export function collectBlockedSeatIds(seatMap, showtimeId) {
-  const map = seatMap || {};
-  const blocked = map.blockedSeats || {};
-  const showtimeKey = showtimeId === undefined || showtimeId === null ? "" : String(showtimeId);
-  return normalizeOccupiedSeatIds([
-    ...Object.entries(map.indexMap || {}).flatMap(([id, seat]) => seat?.unavailable ? [id] : []),
-    ...(Array.isArray(blocked[""]) ? blocked[""] : []),
-    ...(showtimeKey && Array.isArray(blocked[showtimeKey]) ? blocked[showtimeKey] : []),
-  ]);
-}
-
-/**
- * Seats the editor must not offer. A selected occupied seat stays editable
- * unless a review excluded it. An occupied seat is booked, and a block does not replace it.
- */
-export function unavailableSeatDetails(occupiedSeatIds, blockedSeatIds, selectedIds, excludedIds) {
-  const selected = new Set(normalizeOccupiedSeatIds(selectedIds));
-  const excluded = new Set(normalizeOccupiedSeatIds(excludedIds));
-  const details = {};
-  const unavailable = new Set();
-  for (const id of normalizeOccupiedSeatIds(occupiedSeatIds)) {
-    if (selected.has(id) && !excluded.has(id)) {continue;}
-    details[id] = { status: "booked" };
-    unavailable.add(id);
-  }
-  for (const id of normalizeOccupiedSeatIds(blockedSeatIds)) {
-    unavailable.add(id);
-    if (!details[id]) {details[id] = { status: "blocked" };}
-  }
-  return { details, unavailable };
 }
 
 export function showtimeClaimMap(bookings, seatMap, showtimeId, occupiedByShowtime) {

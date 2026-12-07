@@ -13,7 +13,7 @@ import { storage } from "@services/storageService.js";
 import { ticketTypeService } from "@services/ticketTypeService.js";
 import { ZonePricing } from "@utils/booking/zonePricing.js";
 import { generateFullId, getDisplayLabel, displayedSeatNumber, shouldOmitSeatIndex } from "@utils/seatIdHelper.js";
-import { collectBlockedSeatIds, normalizeOccupiedSeatIds } from "@utils/seatStatusCalculator.js";
+import { collectBlockedSeatIds, unavailableSeatDetails } from "../../../models/seatInventory.js";
 import { placeBookingButtonLabel } from "@utils/booking/bookingStatusCopy.js";
 
 import { clearBookingError } from "./errorView.js";
@@ -68,17 +68,10 @@ export const bookingStepMethods = {
     if (!task.isCurrent()) {return;}
     const pricingSections = this.getPricingSections();
 
-    const seatDetails = {};
-    for (const id of normalizeOccupiedSeatIds(bookedSeats)) {
-      seatDetails[id] = { status: "booked" };
-    }
-
-    const blockedSeats = this.getBlockedSeatsForShowtime(this.selectedShowtimeId);
-    for (const id of normalizeOccupiedSeatIds(blockedSeats)) {
-      if (!seatDetails[id]) {
-        seatDetails[id] = { status: "blocked" };
-      }
-    }
+    const { details: seatDetails } = unavailableSeatDetails(
+      bookedSeats,
+      this.getBlockedSeatsForShowtime(this.selectedShowtimeId),
+    );
 
     if (pricingSections.length > 0 && layout.sections) {
       layout.sections.forEach((section, sectionIndex) => {

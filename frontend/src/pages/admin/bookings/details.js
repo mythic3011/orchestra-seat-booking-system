@@ -11,7 +11,7 @@ import {
   STATUS_CONFIGS,
 } from "@utils/status.js";
 import { notify } from "@utils/ui/notification.js";
-import { collectBlockedSeatIds, normalizeOccupiedSeatIds, unavailableSeatDetails } from "@utils/seatStatusCalculator.js";
+import { collectBlockedSeatIds, normalizeOccupiedSeatIds, unavailableSeatDetails } from "../../../models/seatInventory.js";
 import { escapeHtml, formatCurrency } from "@utils/utils.js";
 
 export const bookingDetailMethods = {
