@@ -1,5 +1,5 @@
 {
-  "head": "006a75e75699a87922312181b454af57af9a6c92",
+  "head": "f3603ef2916db99d45882e692a5ce1480e3e3d3f",
   "sourceState": "working tree",
   "files": [
     {
@@ -2660,9 +2660,9 @@
     },
     {
       "path": "frontend/src/pages/admin/SettingsPage.js",
-      "sha256": "8807384e75e3e23dcab0981695572717c13f0952bf816a87626b60362cd8cb0f",
-      "lines": 1046,
-      "functionCount": 40,
+      "sha256": "d5b90ff8e155b37cf411b885289b0cb8c6e1fffde4b6f22f77c5f338c5578aff",
+      "lines": 1102,
+      "functionCount": 48,
       "maxBranchScore": 21,
       "maxLoopDepth": 0
     },
@@ -3316,8 +3316,8 @@
     },
     {
       "path": "frontend/src/utils/__tests__/adminConstantsConsumers.test.js",
-      "sha256": "eccdc5fbfb165db5e9deadd2c106ba73ab4e0d493a42d21ef9643fc43d738920",
-      "lines": 63,
+      "sha256": "59f092e8070d57022bbe3c9aebea3dac18770486220ee71bb7e402a8dc2439a5",
+      "lines": 64,
       "functionCount": 29,
       "maxBranchScore": 2,
       "maxLoopDepth": 1
@@ -3561,6 +3561,14 @@
       "functionCount": 23,
       "maxBranchScore": 2,
       "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/settingsLifecycle.test.js",
+      "sha256": "2adf74ed3867c1762847ca085aa0264be3dde23757c53abfb6ae8539994fa7c1",
+      "lines": 101,
+      "functionCount": 26,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/utils/__tests__/toastLifecycle.test.js",
@@ -5655,12 +5663,12 @@
     {
       "path": "frontend/src/pages/admin/SettingsPage.js",
       "name": "showTicketTypeModal",
-      "line": 623,
-      "lines": 248,
+      "line": 675,
+      "lines": 249,
       "branches": 21,
-      "nodes": 280,
+      "nodes": 287,
       "maxLoopDepth": 0,
-      "bodyHash": "e2ba9672213463e1e208bbe26302e1de7b415d94cd71e84f40c2c8df124dd416"
+      "bodyHash": "d5e8f94270238207517e15774ec5250023895709bb28e1aa99a34c78b1cdf582"
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/showtimeBookings.js",

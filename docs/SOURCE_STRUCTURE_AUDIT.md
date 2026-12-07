@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `006a75e75699a87922312181b454af57af9a6c92`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `f3603ef2916db99d45882e692a5ce1480e3e3d3f`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 523/523 JavaScript/JSX/CJS/MJS files; 6381 functions; 96 duplicate-body groups above the size threshold.
+Parsed 524/524 JavaScript/JSX/CJS/MJS files; 6415 functions; 96 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -43,7 +43,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/services/performanceService.js:694 | calculateSeatPrice | 22 | 1 |
 | backend/src/models/Booking.js:100 | <anonymous> | 22 | 0 |
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
-| frontend/src/pages/admin/SettingsPage.js:623 | showTicketTypeModal | 21 | 0 |
+| frontend/src/pages/admin/SettingsPage.js:675 | showTicketTypeModal | 21 | 0 |
 | frontend/src/pages/admin/performanceDetails/showtimeBookings.js:329 | loadBookingData | 21 | 0 |
 | backend/src/services/userService.js:114 | updateUser | 21 | 0 |
 

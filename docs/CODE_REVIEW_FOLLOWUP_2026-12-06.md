@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 453 tests passed across 55 suites; production build passed.
+- Latest isolated staged-source frontend: 469 tests passed across 56 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -646,3 +646,15 @@ verification. The observed counts above describe the run, not preset compliance.
 - Owned timer state is bounded per toast, including a single removal delay regardless of repeated dismissal calls. A WeakMap does not retain toast keys by itself; this is not a heap/garbage-collection measurement. Active notification count remains caller-controlled, and external DOM removal requires explicit dismissal for immediate timer cleanup. `notify.queue` retains its existing references until clear; queue policy, settings lifecycle and the full semantic review remain open.
 
 - Refreshed AST inventory parses 523/523 files with 6,381 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Settings request and listener ownership
+
+- Settings initialization previously continued after cleanup, missing/replaced list elements, and newer visits. Ticket refreshes could overwrite newer data or report stale errors. Initialization now owns the exact main/list elements; each ticket load owns a request identity. Both are checked after constants/API awaits and before error handling. Missing pages start no requests. Current failures retain error reporting and empty rendering, with the count badge cleared consistently.
+- Page actions, tabs and notification toggles now delegate from the retained main element through an owned event namespace. Repeated setup removes only its own handlers; cleanup invalidates requests and detaches listeners. Detached/replaced pages cannot dispatch actions before router cleanup. Tab updates stay inside the owned root and compare data/IDs directly rather than interpolating a selector.
+- The four mutation/import completion paths capture their originating view for refresh. An old completion cannot refresh a later visit. Modal lifetime, API mutation cancellation, toast timing, notification storage parsing and the existing import-to-localStorage behavior are outside this correction; no destructive import policy is invented.
+- Twelve initial lifecycle checks reproduce ten failures against the preceding source, with current failure and ordinary initialization/disabled-delete controls passing. Four added checks cover root-local tabs/preferences, detached-root actions, superseded errors and a mutation completing after a new visit. All sixteen pass. Seven existing real-store constants consumer checks now initialize settings through its actual rendered page lifecycle; all pass.
+- The isolated staged-source frontend passes 469 tests in 56 suites and its production build. Scoped lint has zero errors and six existing source warnings (console statements and an unused catch binding). Existing font/import build warnings remain. Backend source is unchanged and was not rerun; live browser/server E2E and full semantic review remain unqualified.
+- Request/view ownership adds constant current state. Listener work stays bounded across repeated setup instead of accumulating handlers with each visit. Root-scoped tab changes still scan the page's tabs/panels; ticket rendering retains sorting plus output costs. Stale HTTP and mutation work may finish, but cannot install list results in a later view. No production latency or heap measurement is claimed.
+
+- Refreshed AST inventory parses 524/524 files with 6,415 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included; parsing is not complete semantic review.
