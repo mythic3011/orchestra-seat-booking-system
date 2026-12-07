@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `ef892b5a1b9e2210d43952dac4ea8488d1108122`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `a39bb8b1835cf197bbe380228aca6b75c63ec977`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 551/551 JavaScript/JSX/CJS/MJS files; 6843 functions; 75 duplicate-body groups above the size threshold.
+Parsed 551/551 JavaScript/JSX/CJS/MJS files; 6846 functions; 75 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -35,6 +35,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | frontend/src/services/storageService.js:204 | set | 25 | 0 |
 | frontend/src/utils/seatStatusCalculator.js:22 | buildSeatStatusMap | 25 | 2 |
 | backend/src/db/data/bookings.js:417 | generateSoldOutPerformance | 24 | 1 |
+| frontend/src/pages/admin/seatsManagement/data.js:24 | handleURLParamsChange | 24 | 0 |
 | frontend/src/components/venueLayout/preview.js:71 | updatePreview | 23 | 2 |
 | backend/src/db/data/bookings.js:226 | selectSeatsForBooking | 23 | 0 |
 | frontend/src/utils/ui/seatMapTooltip.js:71 | <anonymous> | 23 | 0 |
@@ -45,7 +46,6 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/services/performanceService.js:694 | calculateSeatPrice | 22 | 1 |
 | backend/src/models/Booking.js:100 | <anonymous> | 22 | 0 |
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
-| frontend/src/pages/admin/SettingsPage.js:678 | showTicketTypeModal | 21 | 0 |
 
 ## Exact body duplication candidates
 

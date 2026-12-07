@@ -1,5 +1,5 @@
 {
-  "head": "ef892b5a1b9e2210d43952dac4ea8488d1108122",
+  "head": "a39bb8b1835cf197bbe380228aca6b75c63ec977",
   "sourceState": "working tree",
   "files": [
     {
@@ -2652,10 +2652,10 @@
     },
     {
       "path": "frontend/src/pages/admin/SeatsManagementPage.js",
-      "sha256": "3ec0d8247a3aada0be5aeeff7bbb90ac8109c0d61b2013c060fa17fa68d1d10f",
-      "lines": 146,
+      "sha256": "5207107e21b549d291a47b530bfa333e89424eefbdfd98baf04a99de33b3a358",
+      "lines": 133,
       "functionCount": 2,
-      "maxBranchScore": 1,
+      "maxBranchScore": 4,
       "maxLoopDepth": 0
     },
     {
@@ -2708,9 +2708,9 @@
     },
     {
       "path": "frontend/src/pages/admin/__tests__/seatDataLoading.test.js",
-      "sha256": "15c94afe4431d8a4d446cebd020897648d8d27f37d87822f477181a3f8230740",
-      "lines": 105,
-      "functionCount": 14,
+      "sha256": "33e7e283c8402ff86ebff73d084f125d07b2f57d02f4bee5d680afaba8f78e57",
+      "lines": 210,
+      "functionCount": 22,
       "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
@@ -2852,16 +2852,16 @@
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/data.js",
-      "sha256": "5a72c604eaa1d06e023584712e33d19853ab6375444c93bfc41e0809af98f9ec",
-      "lines": 396,
-      "functionCount": 38,
-      "maxBranchScore": 9,
-      "maxLoopDepth": 0
+      "sha256": "e62fccddcbc571d4be9586366c26ab87f8e49ef365efb0f39d463806ee562752",
+      "lines": 332,
+      "functionCount": 33,
+      "maxBranchScore": 24,
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
-      "sha256": "e87495a3a3a6b1eb58a8e5e3bee565d31eb03d343a15211bbf32c42a7357aec1",
-      "lines": 780,
+      "sha256": "98df0ca92ab80c6e36813fe2751bfdd7e84cea739893eb91884d75f6162c960c",
+      "lines": 781,
       "functionCount": 45,
       "maxBranchScore": 26,
       "maxLoopDepth": 1
@@ -5543,6 +5543,16 @@
       "nodes": 562,
       "maxLoopDepth": 1,
       "bodyHash": "204feb848cb6a357191e8192e3c2f91e897cf3f97c1d26c5315816c44d031019"
+    },
+    {
+      "path": "frontend/src/pages/admin/seatsManagement/data.js",
+      "name": "handleURLParamsChange",
+      "line": 24,
+      "lines": 49,
+      "branches": 24,
+      "nodes": 291,
+      "maxLoopDepth": 0,
+      "bodyHash": "adf364ea349a28666e8ef03f075e179fa621678acef8c0bae4017f4b63e627cb"
     },
     {
       "path": "frontend/src/components/venueLayout/preview.js",
