@@ -103,6 +103,13 @@ class PerformanceFilter {
     if (this.options.enableURLSync) {
       this.urlManager = new URLQueryManager(DEFAULT_FILTER_PARAMS);
       this.syncFiltersFromURL();
+      this.urlManager.subscribe(() => {
+        this.cancelPendingSearch();
+        this.syncFiltersFromURL();
+        this.updateUI();
+        this.hideAutocomplete();
+        this.emitChange({ syncURL: false });
+      });
     }
 
     if (this.options.performances.length > 0) {
@@ -128,7 +135,7 @@ class PerformanceFilter {
    */
   syncFiltersToURL() {
     if (!this.urlManager) {return;}
-    this.urlManager.setParams(this.filters, { replaceState: true });
+    this.urlManager.setParams(this.filters, { replaceState: true, silent: true });
   }
 
   /**
@@ -663,8 +670,8 @@ class PerformanceFilter {
     };
   }
 
-  emitChange() {
-    this.syncFiltersToURL();
+  emitChange({ syncURL = true } = {}) {
+    if (syncURL) { this.syncFiltersToURL(); }
     const allFilters = this.getFilters();
     this.changeCallbacks.forEach((callback) => {
       try {
