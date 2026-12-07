@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 383 tests passed across 48 suites; production build passed.
+- Latest isolated staged-source frontend: 398 tests passed across 49 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -560,3 +560,16 @@ verification. The observed counts above describe the run, not preset compliance.
 - Filtering costs remain with `PerformanceFilter`; initialization now pays the same filtering work required by the visible URL query. Administrative initialization still lacks request-state checks after awaits, and list actions use broad document-handler removal and delayed dropdown listener setup. Existing cleanup in `performances/seatTemplates.js` destroys only the filter. Those lifecycle paths require separate regression coverage and remain open; full semantic review is incomplete.
 
 - Refreshed AST inventory parses 516/516 files with 6,217 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Administrative performance-list lifecycle and event ownership
+
+- Administrative initialization could continue after cleanup, overwrite a newer request, initialize replacement DOM IDs, or report a departed request's failure. Each initialization now captures request ownership and both exact table/filter elements, checks them after each await and before retained filter callbacks, and avoids starting requests when required targets are missing. Ticket types remain local until the whole current initialization succeeds. Existing request ordering is preserved.
+- Cleanup belongs to the page lifecycle rather than the seat-template mixin. It invalidates pending writes, destroys the current filter, releases list events and removes the legacy `window.PerformancesPage` reference only when the page owns it. Source search confirms the seat-template mixin has only this composition caller. In-flight requests are ignored when stale rather than cancelled.
+- List setup previously removed unrelated document/button click handlers, retained delegated actions after cleanup, and queued dropdown listener installation with a zero-delay timer. Each setup now owns a unique namespace and retained page root. Actions are delegated inside that root; setup/cleanup remove only owned listeners. Dropdown opening replaces the current dismissal handlers immediately, and closing/toggling/action/scroll/cleanup release them. The action-to-method mapping consolidates four repeated dispatch blocks while preserving selected IDs. Events can continue to unrelated document listeners; the prior document-level stop-propagation did not prevent other listeners on that same document.
+- Eleven initial real-filter/list/cleanup checks reproduce nine failures against the previous source, with ordinary dropdown/action behavior and current error reporting as controls. Four added checks cover outside-root actions, all four action dispatches, dropdown toggle/scroll with unrelated listeners, and conditional legacy-reference disposal. All fifteen pass. Existing initial-filter tests retain a controlled list mixin and now provide its cleanup contract explicitly.
+- The isolated staged-source frontend passes 398 tests in 49 suites and its production build. Scoped lint has zero errors and 58 warnings, including existing unused imports/constants and console assertions. Existing font/import build warnings remain. Backend source is unchanged and was not rerun. These checks do not qualify actual administrative mutation modals or live browser/server navigation.
+- Request guards add constant state per page. Fixed action handlers are bounded per retained root, and at most one dismissal click/scroll pair remains per open list dropdown; the delayed-listener queue is removed. Closing scans the root's dropdown elements, so DOM work is not claimed constant. Modal/template asynchronous work, post-mutation list refreshes, unused parent imports and complete semantic review remain open.
+- A fresh GitHub query returns no open PRs. Git registers only the main checkout, and no `orchestra-pr-*` filesystem paths remain. This verifies queue/worktree cleanup state without qualifying unrelated pending source.
+
+- Refreshed AST inventory parses 517/517 files with 6,246 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

@@ -1,5 +1,5 @@
 {
-  "head": "89747486d0a2ecd94d207ae7be220c50940d6e8a",
+  "head": "8c596dd26b4baf644b9003b21f1f12aa4277431b",
   "sourceState": "working tree",
   "files": [
     {
@@ -2644,10 +2644,10 @@
     },
     {
       "path": "frontend/src/pages/admin/PerformancesPage.js",
-      "sha256": "8dd4e920d0e8bb32db18652abd5b879414a147854ec879f531cd72da5c3114cf",
-      "lines": 175,
-      "functionCount": 3,
-      "maxBranchScore": 2,
+      "sha256": "48e337f41a5c12ab8c06a5dc2a57f49b833678ece9ce1e89adb821b0a6a0a912",
+      "lines": 197,
+      "functionCount": 5,
+      "maxBranchScore": 7,
       "maxLoopDepth": 0
     },
     {
@@ -2820,17 +2820,17 @@
     },
     {
       "path": "frontend/src/pages/admin/performances/listView.js",
-      "sha256": "fbc2cbc7a99daab4d60fda381a071b7162fe95c0761ab521caeb442519f6b981",
-      "lines": 305,
-      "functionCount": 17,
+      "sha256": "d7b0eec4f39845e543c6707ed1ca79d2c6df7cebb4bb01b88ae1cff3831ef003",
+      "lines": 273,
+      "functionCount": 15,
       "maxBranchScore": 4,
       "maxLoopDepth": 0
     },
     {
       "path": "frontend/src/pages/admin/performances/seatTemplates.js",
-      "sha256": "64734f82efe9c9a5f6c5d75aed90828bd5cf5528872de45ecbe978ab6214c53e",
-      "lines": 510,
-      "functionCount": 27,
+      "sha256": "ccae3d1f942b56e19f27d47c561ce32c12665f46d2849053f66d4c312d9d2992",
+      "lines": 504,
+      "functionCount": 26,
       "maxBranchScore": 11,
       "maxLoopDepth": 2
     },
@@ -3315,6 +3315,14 @@
       "maxLoopDepth": 1
     },
     {
+      "path": "frontend/src/utils/__tests__/adminPerformanceLifecycle.test.js",
+      "sha256": "6d1a33a84ab198a788df066134e4a951526931127c90cdb5ed078e51daedb72a",
+      "lines": 117,
+      "functionCount": 30,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "frontend/src/utils/__tests__/adminShowtimeSelection.test.js",
       "sha256": "9ccbea740a9dfd79bcefce4f371b4bc8f4f83b46e043c1807ce27281506ae1e8",
       "lines": 90,
@@ -3420,7 +3428,7 @@
     },
     {
       "path": "frontend/src/utils/__tests__/performanceListInitialFilters.test.js",
-      "sha256": "0341576aba5da4822cceaea0c0998f76b35832d3af4b3c79d7de75c2d60d84a1",
+      "sha256": "b983403ad3b4b11cd0414e5e3b5f0515da5986274edeb0b2187e96e94401b6de",
       "lines": 47,
       "functionCount": 20,
       "maxBranchScore": 3,
@@ -5180,6 +5188,18 @@
         "path": "frontend/src/pages/PerformancesPage.js",
         "name": "<anonymous>",
         "line": 217
+      }
+    ],
+    [
+      {
+        "path": "frontend/src/pages/PerformancesPage.js",
+        "name": "<anonymous>",
+        "line": 103
+      },
+      {
+        "path": "frontend/src/pages/admin/PerformancesPage.js",
+        "name": "<anonymous>",
+        "line": 167
       }
     ],
     [
