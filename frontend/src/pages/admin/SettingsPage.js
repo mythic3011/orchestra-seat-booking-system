@@ -188,23 +188,26 @@ export default {
           <div class="flex gap-2 opacity-100 group-hover:opacity-100 transition-opacity">
             ${FormComponents.actionButton({
         icon: "fa-copy",
+        className: "duplicate-ticket-type-btn",
         tooltip: "Duplicate",
         color: "green",
         dataAttributes: { id: type.id },
-      }).replace("<button", "<button class=\"duplicate-ticket-type-btn\"")}
+      })}
             ${FormComponents.actionButton({
         icon: "fa-edit",
+        className: "edit-ticket-type-btn",
         tooltip: "Edit",
         color: "blue",
         dataAttributes: { id: type.id },
-      }).replace("<button", "<button class=\"edit-ticket-type-btn\"")}
+      })}
             ${FormComponents.actionButton({
         icon: "fa-trash",
+        className: "delete-ticket-type-btn",
         tooltip: isDefault ? "Cannot delete default types" : "Delete",
         color: isDefault ? "gray" : "red",
         disabled: isDefault,
         dataAttributes: { id: type.id },
-      }).replace("<button", "<button class=\"delete-ticket-type-btn\"")}
+      })}
           </div>
         </div>
       </div>

@@ -205,6 +205,8 @@ export const FormComponents = {
     title,
     onClick,
     dataAttributes = {},
+    className = "",
+    disabled = false,
   }) {
     const dataAttrs = Object.entries(dataAttributes)
       .map(([key, value]) => `data-${key}="${value}"`)
@@ -276,7 +278,8 @@ export const FormComponents = {
         type="button"
         ${id ? `id="${id}"` : ""}
         class="inline-flex items-center ${sizeClass} ${colors.bg} ${colors.text
-      } ${colors.hover} rounded-lg transition-colors font-medium"
+      } ${colors.hover} rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed ${className}"
+        ${disabled ? "disabled" : ""}
         ${dataAttrs}
         ${title || tooltip ? `title="${title || tooltip}"` : ""}
         ${onClick ? `onclick="${onClick}"` : ""}
