@@ -1,74 +1,11 @@
-
-import dayjs from "dayjs";
-import page from "page";
-import Swal from "sweetalert2";
-
-import { SYSTEM_TICKET_TYPE_IDS } from "@/store/constants.js";
-import {
-  createModal,
-  openModal,
-  closeModal,
-  initImageUpload,
-  getImageDataURL,
-  createTemplateSelector,
-  initTemplateSelector,
-  createZoneEditor,
-  showZoneEditorDialog,
-  SeatMap,
-  SeatLayoutCustomizer,
-  PerformanceFormSections,
-  FormComponents,
-  admin,
-} from "@components/index.js";
 import { PerformanceFilter } from "@components/PerformanceFilter.js";
-import { getTierBadge } from "@config/tierConfig.js";
-import { ResponseExtractor, ticketTypeService, templateService, venueService, performanceAPI, venueAPI, handleApiError, storage } from "@services/index.js";
-import { bookingService } from "@services/bookingService.js";
-import { attachSeatTooltipListeners } from "@utils/booking/seatTooltip.js";
-import { getPerformanceImageUrl, getImageFallbackSvg } from "@utils/imageUtils.js";
-import { initializeSeatDetails } from "@utils/booking/seatUtils.js";
-import { showtimeManager } from "@utils/booking/showtimeManager.js";
-import {
-  getSectionColor,
-  getSeatStatusColor,
-  SwalColors,
-} from "@utils/colors.js";
-import { createDebounceSearch } from "@utils/data/filters.js";
-import { performanceUtils } from "@utils/performanceUtils.js";
-import { getDisplayLabel } from "@utils/seatIdHelper.js";
-import { getStatusBadge } from "@utils/status.js";
-import { notify } from "@utils/ui/notification.js";
-import { escapeHtml } from "@utils/utils.js";
+import { ResponseExtractor, ticketTypeService, performanceAPI, venueAPI, handleApiError } from "@services/index.js";
 import { performanceHelperMethods } from "./performances/helpers.js";
 import { performanceListMethods } from "./performances/listView.js";
 import { showtimeEditorMethods } from "./performances/showtimeEditor.js";
 import { performanceWizardMethods } from "./performances/wizard.js";
 import { performanceDetailMethods } from "./performances/details.js";
 import { seatTemplateMethods } from "./performances/seatTemplates.js";
-
-const { PerformanceDetails, ShowtimeManager, PerformanceWizardHandler, openQuickEdit, ShowtimeAvailabilityBadge } = admin;
-
-const DEFAULT_SEAT_LAYOUT = {
-  rows: 5,
-  seatsPerRow: 8,
-};
-
-const TIER_OPTIONS = ["vip", "premium", "standard", "economy"];
-
-const SEAT_STATUS_OPTIONS = {
-  available: "Available",
-  blocked: "Blocked",
-  reserved: "Reserved",
-};
-
-const ACCESSIBILITY_CATEGORIES = {
-  wheelchair: "Wheelchair Accessible",
-  "assisted-listening": "Assisted Listening",
-  "restricted-view": "Restricted View",
-  "extra-legroom": "Extra Legroom",
-};
-
-const DEFAULT_IMAGE_PATH = "/img/default-performance.jpg";
 
 export default {
   title: "Manage Performances | Admin",

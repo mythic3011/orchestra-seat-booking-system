@@ -6,23 +6,6 @@ const DEFAULT_SEAT_LAYOUT = {
   seatsPerRow: 8,
 };
 
-const TIER_OPTIONS = ["vip", "premium", "standard", "economy"];
-
-const SEAT_STATUS_OPTIONS = {
-  available: "Available",
-  blocked: "Blocked",
-  reserved: "Reserved",
-};
-
-const ACCESSIBILITY_CATEGORIES = {
-  wheelchair: "Wheelchair Accessible",
-  "assisted-listening": "Assisted Listening",
-  "restricted-view": "Restricted View",
-  "extra-legroom": "Extra Legroom",
-};
-
-const DEFAULT_IMAGE_PATH = "/img/default-performance.jpg";
-
 export const performanceHelperMethods = {
   getVenueDisplay(performance) {
     return (

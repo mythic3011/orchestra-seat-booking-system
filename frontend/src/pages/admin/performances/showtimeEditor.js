@@ -4,9 +4,8 @@ import { SYSTEM_TICKET_TYPE_IDS } from "@/store/constants.js";
 import {
   SeatMap,
   SeatLayoutCustomizer,
-  admin,
 } from "@components/index.js";
-import { getTierBadge } from "@config/tierConfig.js";
+import { getTierBadge, TIER_OPTIONS } from "@config/tierConfig.js";
 import { ticketTypeService, storage } from "@services/index.js";
 import { attachSeatTooltipListeners } from "@utils/booking/seatTooltip.js";
 import { initializeSeatDetails } from "@utils/booking/seatUtils.js";
@@ -23,23 +22,6 @@ const DEFAULT_SEAT_LAYOUT = {
   rows: 5,
   seatsPerRow: 8,
 };
-
-const TIER_OPTIONS = ["vip", "premium", "standard", "economy"];
-
-const SEAT_STATUS_OPTIONS = {
-  available: "Available",
-  blocked: "Blocked",
-  reserved: "Reserved",
-};
-
-const ACCESSIBILITY_CATEGORIES = {
-  wheelchair: "Wheelchair Accessible",
-  "assisted-listening": "Assisted Listening",
-  "restricted-view": "Restricted View",
-  "extra-legroom": "Extra Legroom",
-};
-
-const DEFAULT_IMAGE_PATH = "/img/default-performance.jpg";
 
 export const showtimeEditorMethods = {
   removePricingSection(showtimeIndex, sectionIndex) {

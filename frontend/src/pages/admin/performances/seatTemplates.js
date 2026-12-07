@@ -6,7 +6,6 @@ import {
   showZoneEditorDialog,
 } from "@components/index.js";
 import { templateService, venueService } from "@services/index.js";
-import { initializeSeatDetails } from "@utils/booking/seatUtils.js";
 import {
   SwalColors,
 } from "@utils/colors.js";
@@ -17,23 +16,6 @@ const DEFAULT_SEAT_LAYOUT = {
   rows: 5,
   seatsPerRow: 8,
 };
-
-const TIER_OPTIONS = ["vip", "premium", "standard", "economy"];
-
-const SEAT_STATUS_OPTIONS = {
-  available: "Available",
-  blocked: "Blocked",
-  reserved: "Reserved",
-};
-
-const ACCESSIBILITY_CATEGORIES = {
-  wheelchair: "Wheelchair Accessible",
-  "assisted-listening": "Assisted Listening",
-  "restricted-view": "Restricted View",
-  "extra-legroom": "Extra Legroom",
-};
-
-const DEFAULT_IMAGE_PATH = "/img/default-performance.jpg";
 
 export const seatTemplateMethods = {
   async loadSeatTemplate(showtimeIndex) {
