@@ -1,5 +1,5 @@
 {
-  "head": "52825b842926cbd1f2a001e2f6ef6c49bf588e8d",
+  "head": "8a1d9c8670b38be097fe23c20467e0fed3399810",
   "sourceState": "working tree",
   "files": [
     {
@@ -3868,11 +3868,11 @@
     },
     {
       "path": "frontend/src/utils/booking/__tests__/selectionRendering.test.js",
-      "sha256": "df27005405d8e3d661ef85ab3913b2060ab43b59152525648d480d29e44646cb",
-      "lines": 26,
-      "functionCount": 9,
+      "sha256": "3ac66c5fd14e5cdf850c0c4c9fec8ed72845db64ee7489f93ab7c95244449e4c",
+      "lines": 49,
+      "functionCount": 14,
       "maxBranchScore": 2,
-      "maxLoopDepth": 0
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/utils/booking/aisleLayout.js",
@@ -3908,16 +3908,16 @@
     },
     {
       "path": "frontend/src/utils/booking/seatMapGenerator.js",
-      "sha256": "bca3e25c1f8fc2a499a0138598f9f37a37067da5f7a970891f93d64222b78e16",
-      "lines": 887,
-      "functionCount": 40,
-      "maxBranchScore": 30,
+      "sha256": "7ba26ed06473fd63f650520d41cf35c4a5623e5405429d6a3676fa0afcd1e18f",
+      "lines": 820,
+      "functionCount": 42,
+      "maxBranchScore": 27,
       "maxLoopDepth": 2
     },
     {
       "path": "frontend/src/utils/booking/seatTooltip.js",
-      "sha256": "7120cc69e39559e132ad478186b97fe66b1d98965e0e0c67695c940dbdbcc8ae",
-      "lines": 226,
+      "sha256": "3e66dfb7c2709db46c93109f1d807d59001a4f33f4cccf2cbdc7911883246c95",
+      "lines": 227,
       "functionCount": 19,
       "maxBranchScore": 16,
       "maxLoopDepth": 1
@@ -5037,7 +5037,7 @@
       {
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
         "name": "getSeatColorFn",
-        "line": 575
+        "line": 508
       }
     ],
     [
@@ -5203,7 +5203,7 @@
       {
         "path": "frontend/src/utils/booking/seatMapGenerator.js",
         "name": "computeRowLabel",
-        "line": 534
+        "line": 467
       }
     ],
     [
@@ -5427,16 +5427,6 @@
       "bodyHash": "de93b1cda3a9e9cd710adc7d743f9a417d640fa7089ff5bdf1a16827e67b74b6"
     },
     {
-      "path": "frontend/src/utils/booking/seatMapGenerator.js",
-      "name": "<anonymous>",
-      "line": 355,
-      "lines": 131,
-      "branches": 30,
-      "nodes": 532,
-      "maxLoopDepth": 2,
-      "bodyHash": "c9a59702f7c2af13ddfd71865f04a5d03642177b0815fd3fc1ab27bdbded0329"
-    },
-    {
       "path": "backend/src/utils/seatIdHelper.js",
       "name": "validateSeatTicketStructure",
       "line": 149,
@@ -5468,13 +5458,13 @@
     },
     {
       "path": "frontend/src/utils/booking/seatMapGenerator.js",
-      "name": "<anonymous>",
-      "line": 242,
-      "lines": 98,
-      "branches": 28,
-      "nodes": 519,
-      "maxLoopDepth": 2,
-      "bodyHash": "1d9c45d8ee9ae79e280beef40a60fe831320570b221abba0d17bb785ca4eb5a5"
+      "name": "layoutSeatMarkup",
+      "line": 22,
+      "lines": 27,
+      "branches": 27,
+      "nodes": 347,
+      "maxLoopDepth": 0,
+      "bodyHash": "9888f6318ebb024d7183c498f4de7f749400bb152a6fcb33a71c6e30b1aa56fd"
     },
     {
       "path": "e2e-role-tests/scripts/monitorProduction.js",

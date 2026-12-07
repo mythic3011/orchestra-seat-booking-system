@@ -1029,3 +1029,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - The individual seat editor stored `blocked` and `available` only in showtime `seatDetails`. Booking reads `seatMap.blockedSeats`, so those edits did not change whether an indexed seat could be booked and did not check the current booking. Seats changed in the editor are now written through the inventory batch update before the layout save. Booked, reserved, and permanently unavailable seats are not sent. A failed inventory write leaves the layout unchanged. After both writes succeed, the open view updates its blocked list and status map. Choosing `reserved` in the editor still stores a configuration label; it does not create a booking.
 - The new regressions fail against the previous source. The frontend passes 725 tests in 79 suites, and the production build completes. The editor checks use the real modal with the inventory call mocked. They do not run against a live database.
 - The AST audit parses 555 of 555 JavaScript-family files, with 6,915 functions, 75 duplicate-body groups and 44 complexity candidates. The seat-editor save path remains above the branch-score threshold. The inventory hashes the working tree, including an uncommitted dashboard welcome-text edit that is not part of the price commit. This audit is structural. It does not prove the remaining semantic review.
+
+## Sectioned seat status colors
+
+- The two sectioned seat renderers copied the same seat markup and painted booked, blocked, and reserved seats with the reserved color. They now share one renderer. Blocked seats are red, booked seats use the booked color, and reserved seats stay amber. A missing or non-scalar seat price is left blank, and the booking tooltip shows `Price TBA` instead of `HKD 0`.
+- Each renderer still visits every seat once and resolves selection through one set. The status, price, and attribute rules are no longer repeated.
+- The existing aisle and selection checks still pass, and one new check covers both renderers. The frontend passes 726 tests in 79 suites. These are DOM checks, not a live booking.
+
