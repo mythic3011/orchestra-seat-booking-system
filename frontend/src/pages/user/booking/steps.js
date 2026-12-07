@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { escapeHtml } from "@utils/utils.js";
 import {
   BookingProgress,
   BookingSummaryCard,
@@ -323,10 +324,10 @@ export const bookingStepMethods = {
                 <div class="flex items-center justify-between mb-3">
                   <div class="flex items-center gap-3">
                     <div class="w-12 h-12 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-lg">
-                      ${getDisplayLabel(seat)}
+                      ${escapeHtml(getDisplayLabel(seat))}
                     </div>
                     <div>
-                      <p class="font-bold text-gray-900">Seat ${getDisplayLabel(seat)}</p>
+                      <p class="font-bold text-gray-900">Seat ${escapeHtml(getDisplayLabel(seat))}</p>
                       ${(() => {
               const zone = ZonePricing.getSeatZone(
                 seat,
@@ -344,12 +345,12 @@ export const bookingStepMethods = {
                     ? "text-blue-600"
                     : "text-green-600";
 
-              return `<p class="text-xs ${zoneColor} font-semibold">${zone.sectionName || "Section"} • ${tierLabel}</p>`;
+              return `<p class="text-xs ${zoneColor} font-semibold">${escapeHtml(zone.sectionName || "Section")} • ${escapeHtml(tierLabel)}</p>`;
             })()}
                       <p class="text-sm ${assigned ? "text-green-600" : "text-gray-500"
             }">
                         ${assigned
-              ? `${assigned.name
+              ? `${escapeHtml(assigned.name)
               } - HKD ${assigned.price.toLocaleString()}`
               : "No ticket assigned"
             }
@@ -360,7 +361,7 @@ export const bookingStepMethods = {
               ? `
                     <div class="text-right">
                       <p class="text-2xl font-bold text-green-600">HKD ${assigned.price.toLocaleString()}</p>
-                      <button class="change-ticket-btn text-xs text-indigo-600 hover:text-indigo-800 mt-1" data-seat="${seat}">
+                      <button class="change-ticket-btn text-xs text-indigo-600 hover:text-indigo-800 mt-1" data-seat="${escapeHtml(seat)}">
                         Change
                       </button>
                     </div>
@@ -381,14 +382,14 @@ export const bookingStepMethods = {
                 .map(
                   (type) => `
                       <button class="assign-ticket-btn text-left p-3 border-2 border-gray-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition-all"
-                              data-seat="${seat}"
-                              data-ticket='${JSON.stringify(type)}'>
+                              data-seat="${escapeHtml(seat)}"
+                              data-ticket='${escapeHtml(JSON.stringify(type))}'>
                         <div class="flex items-center justify-between">
                           <div>
-                            <p class="font-semibold text-gray-900 text-sm">${type.name
+                            <p class="font-semibold text-gray-900 text-sm">${escapeHtml(type.name)
                     }</p>
                             ${type.description
-                      ? `<p class="text-xs text-gray-600 mt-0.5">${type.description}</p>`
+                      ? `<p class="text-xs text-gray-600 mt-0.5">${escapeHtml(type.description)}</p>`
                       : ""
                     }
                             ${type.basePrice && type.price < type.basePrice
