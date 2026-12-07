@@ -1036,3 +1036,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Each renderer still visits every seat once and resolves selection through one set. The status, price, and attribute rules are no longer repeated.
 - The existing aisle and selection checks still pass, and one new check covers both renderers. The frontend passes 726 tests in 79 suites. These are DOM checks, not a live booking.
 
+
+## Reserved status is not seat configuration
+
+- Both seat editors offered Reserved as a status written into showtime `seatDetails`. That write did not create a pending booking, so a seat could look reserved without an occupancy record. Reserved status still comes from a pending booking, and booked status from a confirmed booking.
+- The individual editor and the showtime editor now offer only Available, Blocked, and pricing sections. An injected reserved or booked value is rejected and leaves the draft unchanged. Advanced selection still selects seats that a booking has already reserved.
+- Replacing a blocked seat now indexes the current blocked list once. Removal stays case-insensitive and still removes every stored spelling of that seat. The work is linear in the blocked list plus the seats being changed, instead of scanning the whole list for every change.
+- The batch apply path remains above the branch-score threshold because it still combines selection, inventory, and persistence checks. That score is not an asymptotic defect. Nested seat rendering that visits each seat once was not changed.
+- Four new regressions fail against the previous source. The frontend passes 730 tests in 79 suites. These are DOM checks with the inventory call mocked, not a live booking. Scoped lint on the edited files has no new errors. The pre-existing unused-result warning in the seat editor and the backend image-deletion URL lint error were left untouched.
+- The AST audit parses 555 of 555 files, with 6,928 functions, 75 duplicate-body groups and 43 complexity candidates. It hashes the working tree, including unrelated uncommitted source that is not part of this change. GitHub has no open pull requests, and the filesystem has no `orchestra-pr-*` worktrees. This audit is structural. It does not prove the remaining semantic review.
