@@ -1,5 +1,5 @@
 {
-  "head": "d043ba2a354468d4b41fe0f0e604998b3c42a4c0",
+  "head": "ad4e914a8e86893d1392f498e5feb270cde39482",
   "sourceState": "working tree",
   "files": [
     {
@@ -2611,6 +2611,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/models/seatInventory.js",
+      "sha256": "f1e4ac745106adefd96779c162af1aad2fb592101db1e3e8c45e562b695acdb3",
+      "lines": 71,
+      "functionCount": 5,
+      "maxBranchScore": 9,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "frontend/src/pages/HomePage.js",
       "sha256": "5932a5160072fe515ea25ea194c4f3c779bd46a2600b131fce56aca531fbb5e8",
       "lines": 135,
@@ -2756,7 +2764,7 @@
     },
     {
       "path": "frontend/src/pages/admin/bookings/details.js",
-      "sha256": "9765fe685059201410d0038b880d9d04bb119c3d19087f90cc9af356d165fe8a",
+      "sha256": "11ad5537fdfba2324c1f08169d297abc9e0b7df3445d7c2050c8e3967ebf064c",
       "lines": 617,
       "functionCount": 44,
       "maxBranchScore": 9,
@@ -3108,10 +3116,10 @@
     },
     {
       "path": "frontend/src/pages/user/booking/steps.js",
-      "sha256": "9d883275c6e1761e8fa5e7d488e2c393278a7ad76a124b26835b0f1dc4399960",
-      "lines": 678,
+      "sha256": "742ab2ee09cf964fac5a108ab7817112ee33b2cc8c68863345f8d7eb46d6e3fa",
+      "lines": 671,
       "functionCount": 20,
-      "maxBranchScore": 14,
+      "maxBranchScore": 11,
       "maxLoopDepth": 2
     },
     {
@@ -4284,9 +4292,9 @@
     },
     {
       "path": "frontend/src/utils/seatStatusCalculator.js",
-      "sha256": "dfc873955be00fad94f28654b390316928bc774df47e3fdce679d45765931cc7",
-      "lines": 404,
-      "functionCount": 21,
+      "sha256": "c9d2fea28e84fa31e9c0862b0b018851f3a74d883f72c802cacc967606b886ba",
+      "lines": 361,
+      "functionCount": 16,
       "maxBranchScore": 25,
       "maxLoopDepth": 2
     },
@@ -5567,12 +5575,12 @@
     {
       "path": "frontend/src/utils/seatStatusCalculator.js",
       "name": "buildSeatStatusMap",
-      "line": 23,
-      "lines": 50,
+      "line": 26,
+      "lines": 49,
       "branches": 25,
-      "nodes": 284,
+      "nodes": 281,
       "maxLoopDepth": 2,
-      "bodyHash": "f128b4cb1c713385674d21e075c1e99053c069791b4b8698e267852a208b9b94"
+      "bodyHash": "7c47924fc187ebfdbf9361b653992f421888ddb99527fb689a4bc14d2dc2de59"
     },
     {
       "path": "backend/src/db/data/bookings.js",
