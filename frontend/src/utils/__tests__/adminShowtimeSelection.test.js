@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { detailsBookingMethods } from "@components/admin/performanceDetailsView/bookings.js";
+import { detailsSeatMapMethods } from "@components/admin/performanceDetailsView/seatMap.js";
 import { renderChromeMethods } from "@pages/admin/performanceDetails/renderChrome.js";
 import { showtimeBookingMethods } from "@pages/admin/performanceDetails/showtimeBookings.js";
 import { seatMapMethods } from "@pages/admin/performanceDetails/seatMap.js";
@@ -104,4 +105,27 @@ test("page polling refreshes a numeric-zero showtime", async () => {
   await vi.advanceTimersByTimeAsync(30000);
   expect(fetch).toHaveBeenCalledExactlyOnceWith("p1", { maxRetries: 1, retryDelay: 500 });
   clearInterval(context._pollingInterval);
+});
+
+test("component showtime counts include an occupancy claim with no booking", () => {
+  const context = contextFor(detailsBookingMethods);
+  context._bookingsData = [{ status: "pending", showtimeId: null, seats: ["hall-a1"] }];
+  context._currentPerformance = { seatMap: { total: 4 } };
+  context._currentShowtimes = [{ id: "a", dateTime: "2027-01-01T12:00:00Z" }];
+  context.calculateTotalSeatsFromSeatMap = () => 4;
+  context._occupiedByShowtime = new Map([["a", ["hall-a2"]]]);
+  document.body.innerHTML = context.renderShowtimeSelector();
+  expect(document.body.textContent).toContain("Booked: 2");
+  expect(document.body.textContent).toContain("Available: 2");
+});
+
+test("component seat map marks an occupancy claim that has no booking row", () => {
+  const context = {
+    ...detailsSeatMapMethods,
+    _currentPerformance: { seatMap: { rows: 1, seats: 1 } },
+    _occupiedByShowtime: new Map([["a", ["hall-a2"]]]),
+    attachSeatTooltipHandlers: () => {},
+  };
+  context.renderSeatMapViewer("a", []);
+  expect(context._seatStatusMap.get("hall-a2")).toEqual({ status: "booked", booking: null, seatTicket: null });
 });

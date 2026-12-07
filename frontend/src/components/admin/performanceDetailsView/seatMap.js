@@ -1,5 +1,5 @@
 import { SeatMap } from "../../SeatMap.js";
-import { buildSeatStatusMap, getSeatColor, calculateBookingStatistics } from "@utils/seatStatusCalculator.js";
+import { getSeatColor, calculateBookingStatistics, showtimeClaimMap } from "@utils/seatStatusCalculator.js";
 import { generateFullId } from "@utils/seatIdHelper.js";
 
 export const detailsSeatMapMethods = {
@@ -19,8 +19,15 @@ export const detailsSeatMapMethods = {
 
     const seatMap = performance.seatMap;
 
-    // Build seat status map from bookings
-    this._seatStatusMap = buildSeatStatusMap(bookings, seatMap, showtimeId);
+    const statusMap = showtimeClaimMap(bookings, seatMap, showtimeId, this._occupiedByShowtime);
+    if (!statusMap) {
+      return `
+        <div class="text-center py-8">
+          <p class="text-gray-600 font-medium">Seat availability could not be loaded.</p>
+        </div>
+      `;
+    }
+    this._seatStatusMap = statusMap;
     this._selectedShowtimeId = showtimeId;
 
     // Check if using sections layout or simple layout
