@@ -11,6 +11,7 @@ import {
   STATUS_CONFIGS,
 } from "@utils/status.js";
 import { notify } from "@utils/ui/notification.js";
+import { collectBlockedSeatIds, normalizeOccupiedSeatIds, unavailableSeatDetails } from "@utils/seatStatusCalculator.js";
 import { escapeHtml, formatCurrency } from "@utils/utils.js";
 
 export const bookingDetailMethods = {
@@ -542,32 +543,30 @@ export const bookingDetailMethods = {
         const previous = this.readEditSeats();
         const canonicalIds = new Set(Object.keys(performance.seatMap?.indexMap || {}));
         const selected = new Set(previous.map((id) => {
-          const normalized = id.toLowerCase();
+          const normalized = id.trim().toLowerCase();
           if (canonicalIds.has(normalized)) {
             return normalized;
           }
           const matches = [...canonicalIds].filter((key) => key.endsWith(`-${normalized}`));
           return matches.length === 1 ? matches[0] : normalized;
         }));
-        const blocked = performance.seatMap?.blockedSeats?.[booking.showtimeId] || [];
         const reviews = await bookingAPI.getWorkflows(booking.id);
-        const excluded = new Set(reviews.data.seatReviews
+        const excludedIds = reviews.data.seatReviews
           .filter((review) => !review.resolvedAt && review.excludedFromOccupancy)
-          .map((review) => review.seatId));
+          .map((review) => review.seatId);
         if (!container.isConnected) {
           return;
         }
-        const unavailable = new Set(availability.occupiedSeatIds.filter((id) => !selected.has(id) || excluded.has(id)));
-        for (const id of blocked) {
-          unavailable.add(id.toLowerCase());
-        }
-        for (const id of excluded) {
+        const blockedIds = collectBlockedSeatIds(performance.seatMap, booking.showtimeId);
+        const { details: seatDetails, unavailable } = unavailableSeatDetails(
+          availability.occupiedSeatIds,
+          blockedIds,
+          selected,
+          excludedIds,
+        );
+        for (const id of normalizeOccupiedSeatIds([...excludedIds, ...unavailable])) {
           selected.delete(id);
         }
-        for (const id of unavailable) {
-          selected.delete(id);
-        }
-        const seatDetails = Object.fromEntries([...unavailable].map((id) => [id, { status: "reserved" }]));
         container.hidden = false;
         container.innerHTML = SeatMap.generateFromLayout(layout, seatDetails, [...selected], true);
         attachSeatTooltipListeners("#edit-seat-map svg");

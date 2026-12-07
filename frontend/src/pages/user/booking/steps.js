@@ -13,7 +13,7 @@ import { storage } from "@services/storageService.js";
 import { ticketTypeService } from "@services/ticketTypeService.js";
 import { ZonePricing } from "@utils/booking/zonePricing.js";
 import { generateFullId, getDisplayLabel, displayedSeatNumber, shouldOmitSeatIndex } from "@utils/seatIdHelper.js";
-import { normalizeOccupiedSeatIds } from "@utils/seatStatusCalculator.js";
+import { collectBlockedSeatIds, normalizeOccupiedSeatIds } from "@utils/seatStatusCalculator.js";
 import { placeBookingButtonLabel } from "@utils/booking/bookingStatusCopy.js";
 
 import { clearBookingError } from "./errorView.js";
@@ -244,14 +244,7 @@ export const bookingStepMethods = {
   },
 
   getBlockedSeatsForShowtime(showtimeId) {
-    const map = this.performanceData?.seatMap || {};
-    const blocked = map.blockedSeats || {};
-    const showtimeKey = showtimeId === undefined || showtimeId === null ? "" : String(showtimeId);
-    return [
-      ...Object.entries(map.indexMap || {}).flatMap(([id, seat]) => seat?.unavailable ? [id] : []),
-      ...(Array.isArray(blocked[""]) ? blocked[""] : []),
-      ...(showtimeKey && Array.isArray(blocked[showtimeKey]) ? blocked[showtimeKey] : []),
-    ];
+    return collectBlockedSeatIds(this.performanceData?.seatMap, showtimeId);
   },
 
   async getBookedSeats() {

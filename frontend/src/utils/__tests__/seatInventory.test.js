@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { buildSeatStatusMap, calculateBookingStatistics, claimUnlistedOccupiedSeats, getSeatStatus } from "../seatStatusCalculator.js";
+import { buildSeatStatusMap, calculateBookingStatistics, claimUnlistedOccupiedSeats, collectBlockedSeatIds, getSeatStatus, unavailableSeatDetails } from "../seatStatusCalculator.js";
 
 const seatMap = {
   total: 6,
@@ -54,4 +54,27 @@ it("leaves blocked seats in place when the occupancy list repeats them", () => {
   const map = buildSeatStatusMap(null, seatMap, "b");
   claimUnlistedOccupiedSeats(map, ["hall-a4"]);
   expect(map.get("hall-a4").status).toBe("blocked");
+});
+
+it("collects unavailable seats, permanent blocks, and only the selected showtime", () => {
+  expect(collectBlockedSeatIds(seatMap, "a")).toEqual(["hall-a2", "hall-a3", "hall-a4", "hall-a5"]);
+  expect(collectBlockedSeatIds(seatMap, "b")).toEqual(["hall-a3", "hall-a4", "hall-a6"]);
+});
+
+it("keeps a booking's own occupied seat editable and does not paint taken seats as reserved", () => {
+  const ownSeat = unavailableSeatDetails(
+    [" HALL-A1 ", "hall-a2"],
+    ["Hall-A2", "Hall-A6"],
+    ["hall-a1"],
+    [],
+  );
+  expect(ownSeat.details["hall-a1"]).toBeUndefined();
+  expect(ownSeat.unavailable.has("hall-a1")).toBe(false);
+  expect(ownSeat.details["hall-a2"]).toEqual({ status: "booked" });
+  expect(ownSeat.details["hall-a6"]).toEqual({ status: "blocked" });
+
+  const excluded = unavailableSeatDetails(["hall-a2"], [" HALL-A2 "], ["hall-a2"], ["Hall-A2"]);
+  expect(excluded.details["hall-a2"]).toEqual({ status: "booked" });
+  expect(excluded.unavailable.has("hall-a2")).toBe(true);
+  expect(Object.values(ownSeat.details).some((seat) => seat.status === "reserved")).toBe(false);
 });
