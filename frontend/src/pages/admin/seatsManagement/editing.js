@@ -3,7 +3,7 @@ import $ from "jquery";
 import Swal from "sweetalert2";
 import { createModal, openModal, closeModal } from "@components/Modal.js";
 import { batchUpdateSeatStatus, performanceService } from "@services/performanceService.js";
-import { buildSeatDetails, buildSeatStatusMap } from "@utils/seatStatusCalculator.js";
+import { buildSeatDetails, buildSeatStatusMap, getSeatStatus } from "@utils/seatStatusCalculator.js";
 import { getSectionColor } from "@utils/colors.js";
 import { seatUtils } from "@utils/booking/seatUtils.js";
 import { initializeSeatDetails } from "@utils/booking/seatUtils.js";
@@ -19,12 +19,12 @@ const pendingBatches = new WeakSet();
 export const seatEditingMethods = {
   updateStats() {
     const performance = this.selectedPerformance;
-    const venue = performance?.venue;
-    const venueLayout = venue?.layout;
+    const showtime = this.selectedShowtime;
+    const venueLayout = performance?.venue?.layout;
     const seatMap = performance?.seatMap;
     const statusMap = this.seatStatusMap || new Map();
 
-    let totalSeats = 0;
+    let layoutCapacity = 0;
     const sectionStats = {};
 
     if (venueLayout?.sections && venueLayout.sections.length > 0) {
@@ -32,54 +32,44 @@ export const seatEditingMethods = {
         const skipIndices = section.seatNumbering?.skipSeatIndices || [];
         const seatsPerRow = section.seatsPerRow - skipIndices.length;
         const sectionSeats = section.rows * seatsPerRow;
-        totalSeats += sectionSeats;
+        layoutCapacity += sectionSeats;
 
         const sectionName = section.name || `Section ${index + 1}`;
         sectionStats[sectionName.toLowerCase()] = {
           name: sectionName,
-          total: sectionSeats,
           count: sectionSeats,
           index: index,
         };
       });
     } else {
-      const layout = this.selectedShowtime.seatLayout || { rows: 5, seatsPerRow: 8 };
-      totalSeats = layout.rows * layout.seatsPerRow;
+      const layout = showtime?.seatLayout || { rows: 5, seatsPerRow: 8 };
+      layoutCapacity = layout.rows * layout.seatsPerRow;
     }
 
-    let availableCount = totalSeats;
+    const totalSeats = showtime?.totalSeats ?? performance?.capacityPerShowtime ?? seatMap?.total ??
+      (seatMap?.indexMap ? Object.keys(seatMap.indexMap).length : layoutCapacity);
     let blockedCount = 0;
     let bookedCount = 0;
     let reservedCount = 0;
 
-    if (seatMap?.indexMap) {
-      Object.values(seatMap.indexMap).forEach((seatData) => {
-        const sectionName = (seatData.sectionName || seatData.section || "").toLowerCase();
-        if (sectionStats[sectionName]) {
-          sectionStats[sectionName].count = sectionStats[sectionName].total;
-        }
-      });
-    }
-
     statusMap.forEach((seatStatus) => {
       if (seatStatus.status === "booked") {
         bookedCount++;
-        availableCount--;
       } else if (seatStatus.status === "reserved") {
         reservedCount++;
-        availableCount--;
+      } else if (seatStatus.status === "blocked") {
+        blockedCount++;
       }
     });
 
-    const showtimeSeatDetails = this.selectedShowtime?.seatDetails || {};
-    Object.values(showtimeSeatDetails).forEach((detail) => {
-      if (detail.status === "blocked") {
-        blockedCount++;
-        if (!statusMap.has(detail.seatId)) {
-          availableCount--;
+    if (!seatMap?.indexMap) {
+      for (const [id, detail] of Object.entries(showtime?.seatDetails || {})) {
+        if (detail?.status === "blocked" && !getSeatStatus(statusMap, id)) {
+          blockedCount++;
         }
       }
-    });
+    }
+    const availableCount = Math.max(0, totalSeats - bookedCount - reservedCount - blockedCount);
 
     $("#totalSeats").text(totalSeats);
     $("#availableSeats").text(availableCount);

@@ -71,6 +71,42 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test("statistics use the selected showtime capacity and canonical blocked seats", () => {
+  document.body.insertAdjacentHTML("beforeend", `
+    <span id="totalSeats"></span><span id="availableSeats"></span>
+    <span id="blockedSeats"></span><div id="dynamicStats"></div>
+  `);
+  page.selectedShowtime.totalSeats = 5;
+  page.selectedShowtime.seatDetails.A1.status = "blocked";
+  page.selectedPerformance.totalSeats = 10;
+  page.selectedPerformance.seatMap = { indexMap: { a1: {}, a2: {}, a3: {}, a4: {}, a5: {} } };
+  page.seatStatusMap = new Map([
+    ["a2", { status: "blocked" }], ["a3", { status: "booked" }], ["a4", { status: "reserved" }],
+  ]);
+
+  seatEditingMethods.updateStats.call(page);
+
+  expect($("#totalSeats").text()).toBe("5");
+  expect($("#availableSeats").text()).toBe("2");
+  expect($("#blockedSeats").text()).toBe("1");
+  expect($("#dynamicStats").text()).toContain("40%");
+});
+
+test("legacy statistics count overlapping live status and configured blocks once", () => {
+  document.body.insertAdjacentHTML("beforeend", `
+    <span id="totalSeats"></span><span id="availableSeats"></span><span id="blockedSeats"></span>
+  `);
+  page.selectedShowtime.seatLayout.seatsPerRow = 3;
+  page.selectedShowtime.seatDetails = { A1: { status: "blocked" }, A2: { status: "blocked" } };
+  page.seatStatusMap = new Map([["a1", { status: "booked" }]]);
+
+  seatEditingMethods.updateStats.call(page);
+
+  expect($("#totalSeats").text()).toBe("3");
+  expect($("#availableSeats").text()).toBe("1");
+  expect($("#blockedSeats").text()).toBe("1");
+});
+
 test("Cancel discards the applied draft without issuing a request", async () => {
   await edit();
   closeModal("editSeatsModal");
