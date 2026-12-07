@@ -35,11 +35,11 @@ export const showtimeEditorMethods = {
       html: `
         <div class="text-left">
           <p class="text-gray-700 mb-3">
-            Are you sure you want to remove the price tier <strong>"${sectionName}"</strong>?
+            Are you sure you want to remove the price tier <strong>"${escapeHtml(sectionName)}"</strong>?
           </p>
           <div class="bg-gray-50 rounded-lg p-3 text-sm">
-            <p class="text-gray-600 mb-1"><strong>Tier:</strong> ${section?.tier || "N/A"}</p>
-            <p class="text-gray-600"><strong>Base Price:</strong> $${section?.basePrice || 0}</p>
+            <p class="text-gray-600 mb-1"><strong>Tier:</strong> ${escapeHtml(section?.tier || "N/A")}</p>
+            <p class="text-gray-600"><strong>Base Price:</strong> $${escapeHtml(section?.basePrice || 0)}</p>
           </div>
           <p class="text-red-600 text-sm mt-3">
             <i class="fas fa-info-circle mr-1"></i>This action cannot be undone.
@@ -936,7 +936,7 @@ export const showtimeEditorMethods = {
               <div class="flex-1">
                 <label class="block text-xs font-medium text-gray-600 mb-1">Tier Name</label>
                 <input type="text" class="section-name text-base font-semibold text-gray-900 border border-gray-300 rounded-lg px-3 py-2 w-full focus:ring-2 focus:ring-indigo-500"
-                  value="${section.section}"
+                  value="${escapeHtml(section.section)}"
                   placeholder="e.g., Orchestra, Balcony, Gallery"
                   data-showtime="${showtimeIndex}"
                   data-section="${sectionIndex}">
@@ -968,7 +968,7 @@ export const showtimeEditorMethods = {
               <div class="relative">
                 <span class="absolute left-3 top-3 text-gray-500">$</span>
                 <input type="number" class="section-base-price w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-                  value="${section.basePrice || ""}"
+                  value="${escapeHtml(section.basePrice || "")}"
                   placeholder="500"
                   min="0"
                   step="10"
@@ -1025,7 +1025,7 @@ export const showtimeEditorMethods = {
                     data-showtime="${showtimeIndex}"
                     data-section="${sectionIndex}"
                     data-ticket-type="${escapeHtml(type.name)}"
-                    value="${section.prices?.[type.name] || ""}"
+                    value="${escapeHtml(section.prices?.[type.name] || "")}"
                     placeholder="0.00"
                     min="0"
                     step="0.01" />
