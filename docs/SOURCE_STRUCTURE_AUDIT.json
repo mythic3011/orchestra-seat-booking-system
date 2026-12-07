@@ -1,5 +1,5 @@
 {
-  "head": "6b9fa513896bab99848e7fadc02066cdc802c228",
+  "head": "33d7ca70bd9f89106ce0288ac14af926ff72a280",
   "sourceState": "working tree",
   "files": [
     {
@@ -1964,8 +1964,8 @@
     },
     {
       "path": "frontend/src/components/Modal.js",
-      "sha256": "94665ad5624dd82b41e31f942f9ffaf26621b752c25e5977d34885232e204bca",
-      "lines": 185,
+      "sha256": "40f6727149bf6acc1e82276f2c8a87c3659606611f3c0f46d7dcea89a5b5510a",
+      "lines": 189,
       "functionCount": 12,
       "maxBranchScore": 4,
       "maxLoopDepth": 0
@@ -3595,6 +3595,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/startupHandlers.test.js",
+      "sha256": "4f391159344aa973719f2fefe6968a3cd8e003722a0385168b630983bc63f741",
+      "lines": 43,
+      "functionCount": 10,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/toastLifecycle.test.js",
       "sha256": "9a59101a976cef1c6e10e690a4446ec42ae9b33331224f4dd7a69bd1d5024b5c",
       "lines": 61,
@@ -3844,8 +3852,8 @@
     },
     {
       "path": "frontend/src/utils/core/navigation.js",
-      "sha256": "afc4953589a10680c203e9abdd7965a66bb03c87f421d88b7848a075b8f8fbc8",
-      "lines": 28,
+      "sha256": "2a7d256c5f25045a4f0736bd9b18a3ba23947881a50e457f0c591467b6da5b2f",
+      "lines": 32,
       "functionCount": 6,
       "maxBranchScore": 3,
       "maxLoopDepth": 0

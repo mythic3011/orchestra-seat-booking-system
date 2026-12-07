@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 499 tests passed across 60 suites; production build passed.
+- Latest isolated staged-source frontend: 505 tests passed across 61 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -714,3 +714,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Five added regressions fail against the preceding source and pass after correction: redirect cancellation, duplicate delay/notice suppression, invalid response after stop, rejection after stop, and a fresh request surviving an old completion. The original seven checks remain passing. The isolated frontend passes all 499 tests in 60 suites and its production build. Scoped lint has zero errors and one existing console warning; existing font/import build warnings remain.
 - This bounds manager-owned active timers and prevents stale manager callbacks. The auth service still mutates state inside `checkSession`; no claim is made that this prevents its login/logout races. Stopped HTTP requests are not canceled and may overlap a newly started generation. Cleanup must be invoked by the caller; the production entrypoint currently has no shutdown hook. Redirect behavior after a later successful login or route transition remains unqualified. Backend tests and live browser/server E2E were not rerun.
 - Refreshed AST inventory parses 529/529 files with 6,459 functions, 80 duplicate-body groups and 40 complexity candidates; every recorded source hash matches. Pending working-tree source remains included. Full semantic and initialization review remain open.
+
+
+## Startup navigation and modal listener ownership
+
+- Direct startup tracing found SPA link initialization appends a delegated click handler on every call, dispatching navigation multiple times. Initialization now replaces only its own namespaced handler. Modal setup and cleanup previously removed every document handler in `.modal`, including independent lifecycle observers; its control handlers now use a separate private namespace while public modal lifecycle event names remain unchanged. Both modules explicitly import jQuery instead of relying on entrypoint globals.
+- Six DOM integration checks reproduce three failures against the previous source: duplicate navigation, lifecycle observer loss during modal setup, and observer loss during cleanup. Three controls retain unrelated delegated clicks, one modal close across repeated setup, and actual delegated-control removal during cleanup. All six pass. The isolated frontend passes 505 tests in 61 suites and its production build. Scoped lint has zero errors and two existing modal console warnings; existing font/import build warnings remain.
+- Owned listener count is constant across repeated startup helper calls instead of growing with setup count. No claim is made about URL eligibility, modified-click semantics, dynamic-selector safety, modal content escaping, animation/focus lifetime, or full App shutdown. Backend tests and live browser/server E2E were not rerun.
+- Direct source review also identified remaining health-monitor risks: interval ticks can overlap pending fetch/JSON work, stopping does not invalidate pending status/log writes, and older responses can replace newer status. These are open source-confirmed leads without reproduction or a shipped fix in this slice. Development startup currently enables that monitor; production startup does not.
+- Refreshed AST inventory parses 530/530 files with 6,469 functions, 80 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches; pending source remains included. Full semantic and initialization review remain open.
