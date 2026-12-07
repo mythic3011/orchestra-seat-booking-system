@@ -21,6 +21,7 @@ import { buildWhereClause } from "./helpers/filters.js";
 import { pageWindow } from "#utils/pagination.js";
 import { findEntityOrThrow } from "./helpers/entityHelpers.js";
 import { buildPricingSectionsFromVenue } from "./helpers/pricingSectionBuilder.js";
+import { findSeatSectionPrice } from "./helpers/seatSectionPricing.js";
 import logger from "#config/logger.js";
 import sequelize from "#config/database.js";
 import { BadRequestError, ConflictError } from "#utils/errors.js";
@@ -682,10 +683,8 @@ export const calculateSeatPrice = (seatId, performance, showtime = null) => {
     throw new Error(`Seat ${seatId} not found in seat map`);
   }
 
-  const seatSection = (sections) =>
-    sections?.find((section) => section.sectionName === seat.sectionName);
-  const showtimePrice = seatSection(showtime?.pricing?.sections)?.basePrice;
-  if (showtimePrice != null) {
+  const showtimePrice = findSeatSectionPrice(showtime?.pricing?.sections ?? [], seat);
+  if (showtimePrice !== undefined) {
     return showtimePrice;
   }
 
@@ -724,10 +723,8 @@ export const calculateSeatPrice = (seatId, performance, showtime = null) => {
     }
   }
 
-  const section = seatSection(pricingSections) ??
-    pricingSections.find((item) => item.tier && item.tier === seat.tier);
-  const sectionPrice = section?.basePrice ?? section?.price;
-  if (sectionPrice != null) {
+  const sectionPrice = findSeatSectionPrice(pricingSections, seat, { performancePricing: true });
+  if (sectionPrice !== undefined) {
     return sectionPrice;
   }
 

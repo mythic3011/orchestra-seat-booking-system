@@ -1,5 +1,6 @@
 import { jest, describe, it, expect, beforeEach } from "@jest/globals";
 import { Op } from "sequelize";
+import { BadRequestError } from "#utils/errors.js";
 
 const Performance = { findByPk: jest.fn(), findAll: jest.fn(), findAndCountAll: jest.fn(), update: jest.fn(), create: jest.fn() };
 const Booking = { findAll: jest.fn() };
@@ -41,6 +42,40 @@ beforeEach(() => {
   Booking.findAll.mockResolvedValue([]);
   SeatOccupancy.findAll.mockResolvedValue([]);
   Performance.findByPk.mockResolvedValue(makePerformance());
+});
+
+describe("performance seat pricing for saved catalogs", () => {
+  const seat = { sectionName: "Stalls", tier: "standard", rowLabel: "A", seatNumber: 1 };
+  const performance = (pricing) => ({ seatMap: { indexMap: { "stalls-a1": seat } }, ...pricing });
+  const quote = (pricing, showtime) => service.calculateSeatPrice("stalls-a1", performance(pricing), showtime);
+
+  it("quotes an explicit showtime price after an empty row", () => {
+    const showtime = { pricing: { sections: [null, { sectionName: "Stalls", basePrice: 80 }] } };
+    expect(quote({ pricingSections: [{ sectionName: "Stalls", basePrice: 70 }] }, showtime)).toBe(80);
+  });
+
+  it("prefers the named performance section after an empty row over an earlier tier", () => {
+    const pricingSections = [{ tier: "standard", basePrice: 60 }, null, { sectionName: "Stalls", price: "75.00" }];
+    expect(quote({ pricingSections })).toBe("75.00");
+  });
+
+  it("uses an explicit performance tier price after an empty row", () => {
+    expect(quote({ pricingSections: [null, { tier: "standard", basePrice: 60 }] })).toBe(60);
+  });
+
+  it("refuses to fall through from an incomplete showtime catalog to a performance price", () => {
+    const showtime = { pricing: { sections: [null, { sectionName: "Balcony", basePrice: 90 }] } };
+    expect(() => quote({ pricingSections: [{ sectionName: "Stalls", basePrice: 70 }] }, showtime))
+      .toThrow(BadRequestError);
+  });
+
+  it("refuses to substitute the default amount when the recorded catalog has an empty row", () => {
+    expect(() => quote({ pricingSections: [null] })).toThrow(BadRequestError);
+  });
+
+  it("keeps the default price when there are no configured prices", () => {
+    expect(quote({})).toBe(500);
+  });
 });
 
 describe("performance inventory service paths", () => {
