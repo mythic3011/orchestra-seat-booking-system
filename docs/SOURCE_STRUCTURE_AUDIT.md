@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `c2626395634da7e39fe2a4efd04cde8c882d5e60`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `7100440cae0b133d4ab4df97942509e82e8362ea`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 551/551 JavaScript/JSX/CJS/MJS files; 6864 functions; 75 duplicate-body groups above the size threshold.
+Parsed 552/552 JavaScript/JSX/CJS/MJS files; 6876 functions; 75 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -49,8 +49,8 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 
 ## Exact body duplication candidates
 
-- backend/src/middleware/validators/performanceValidators.js:135 (<anonymous>); backend/src/middleware/validators/performanceValidators.js:286 (<anonymous>)
-- backend/src/middleware/validators/performanceValidators.js:149 (<anonymous>); backend/src/middleware/validators/performanceValidators.js:299 (<anonymous>)
+- backend/src/middleware/validators/performanceValidators.js:163 (<anonymous>); backend/src/middleware/validators/performanceValidators.js:254 (<anonymous>)
+- backend/src/middleware/validators/performanceValidators.js:177 (<anonymous>); backend/src/middleware/validators/performanceValidators.js:267 (<anonymous>)
 - backend/src/utils/SeatNumberingSystem.js:15 (getSectionMeta); frontend/src/utils/SeatNumberingSystem.js:13 (getSectionMeta)
 - backend/src/utils/SeatNumberingSystem.js:65 (getRowOverride); frontend/src/utils/SeatNumberingSystem.js:53 (getRowOverride)
 - backend/src/utils/SeatNumberingSystem.js:142 (shouldSkipIndex); frontend/src/utils/SeatNumberingSystem.js:165 (shouldSkipIndex)

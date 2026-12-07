@@ -1,5 +1,5 @@
 {
-  "head": "c2626395634da7e39fe2a4efd04cde8c882d5e60",
+  "head": "7100440cae0b133d4ab4df97942509e82e8362ea",
   "sourceState": "working tree",
   "files": [
     {
@@ -860,8 +860,8 @@
     },
     {
       "path": "backend/src/middleware/validators/performanceValidators.js",
-      "sha256": "467451f7e4acad36b80421241bb1e799e7be89fe1f691f0117196ba13757adcf",
-      "lines": 386,
+      "sha256": "7240b295b73ce56babb2b899021ec1c17befe76b68225dcf15a07c6c5513e836",
+      "lines": 354,
       "functionCount": 5,
       "maxBranchScore": 7,
       "maxLoopDepth": 0
@@ -959,6 +959,14 @@
       "sha256": "3906cf3a57618119637db5d3bc5316ea1b604adb8d353401a0afb5fd1fbd42c3",
       "lines": 58,
       "functionCount": 16,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "backend/src/routes/__tests__/performancePricingValidation.test.js",
+      "sha256": "19596358a07d45abc82f21a1af3a1ea14d2339284ff03f0cef66ec86d85ab5e2",
+      "lines": 77,
+      "functionCount": 12,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -4416,24 +4424,24 @@
       {
         "path": "backend/src/middleware/validators/performanceValidators.js",
         "name": "<anonymous>",
-        "line": 135
+        "line": 163
       },
       {
         "path": "backend/src/middleware/validators/performanceValidators.js",
         "name": "<anonymous>",
-        "line": 286
+        "line": 254
       }
     ],
     [
       {
         "path": "backend/src/middleware/validators/performanceValidators.js",
         "name": "<anonymous>",
-        "line": 149
+        "line": 177
       },
       {
         "path": "backend/src/middleware/validators/performanceValidators.js",
         "name": "<anonymous>",
-        "line": 299
+        "line": 267
       }
     ],
     [
