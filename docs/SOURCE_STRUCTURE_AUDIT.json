@@ -1,5 +1,5 @@
 {
-  "head": "058733204f849dfb3d4dece6b4980504d9aebc4f",
+  "head": "b6830af475b475815a346dbb24c39cedc2c8bf7d",
   "sourceState": "working tree",
   "files": [
     {
@@ -3811,6 +3811,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/booking/__tests__/seatTooltipLifecycle.test.js",
+      "sha256": "84e635a02a6791144d452a9d148e6833952503c45054e6fd038763e73f9bf5a8",
+      "lines": 135,
+      "functionCount": 23,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "frontend/src/utils/booking/__tests__/selectionRendering.test.js",
       "sha256": "df27005405d8e3d661ef85ab3913b2060ab43b59152525648d480d29e44646cb",
       "lines": 26,
@@ -3860,11 +3868,11 @@
     },
     {
       "path": "frontend/src/utils/booking/seatTooltip.js",
-      "sha256": "dc74d460117aa580955a693035d428dbd2dbf6dd63e4fc68d572b1520bcef433",
-      "lines": 186,
-      "functionCount": 16,
+      "sha256": "7120cc69e39559e132ad478186b97fe66b1d98965e0e0c67695c940dbdbcc8ae",
+      "lines": 226,
+      "functionCount": 19,
       "maxBranchScore": 16,
-      "maxLoopDepth": 0
+      "maxLoopDepth": 1
     },
     {
       "path": "frontend/src/utils/booking/seatUtils.js",
