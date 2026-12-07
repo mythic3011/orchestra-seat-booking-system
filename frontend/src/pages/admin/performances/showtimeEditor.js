@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import $ from "jquery";
 import Swal from "sweetalert2";
 import { SYSTEM_TICKET_TYPE_IDS } from "@/store/constants.js";
 import {
@@ -22,6 +23,7 @@ const DEFAULT_SEAT_LAYOUT = {
   rows: 5,
   seatsPerRow: 8,
 };
+let nextSeatEditorId = 0;
 
 export const showtimeEditorMethods = {
   removePricingSection(showtimeIndex, sectionIndex) {
@@ -586,6 +588,20 @@ export const showtimeEditorMethods = {
 
     const sections = showtime.pricing?.sections || [];
     let selectedSeats = [];
+    let $popup = null;
+    let tooltipCleanup = null;
+    let closed = false;
+    const namespace = `.showtimeSeatEditor${++nextSeatEditorId}`;
+    const releaseTooltip = () => {
+      const cleanup = tooltipCleanup;
+      tooltipCleanup = null;
+      cleanup?.();
+    };
+    const cleanup = () => {
+      closed = true;
+      $popup?.off(namespace);
+      releaseTooltip();
+    };
 
     const result = await Swal.fire({
       title: "<i class=\"fas fa-chair text-green-600 mr-2\"></i>Edit Seats",
@@ -686,42 +702,49 @@ export const showtimeEditorMethods = {
       cancelButtonColor: SwalColors.cancel,
       confirmButtonText: "<i class=\"fas fa-save mr-1\"></i>Save Changes",
       cancelButtonText: "<i class=\"fas fa-times mr-1\"></i>Cancel",
-      didOpen: () => {
+      didOpen: (popup) => {
+        if (closed) {return;}
+        $popup = $(popup);
+        const map = popup.querySelector("#interactive-seat-map");
+        const isCurrent = () => !closed && popup.isConnected && map?.isConnected &&
+          popup.querySelector("#interactive-seat-map") === map;
         const renderInteractiveMap = () => {
+          if (!isCurrent()) {return;}
+          releaseTooltip();
           const mapHTML = this.generateInteractiveSeatMap(
             layout.rows,
             layout.seatsPerRow,
             showtime.seatDetails,
             selectedSeats
           );
-          $("#interactive-seat-map").html(mapHTML);
-
-          setTimeout(() => {
-            attachSeatTooltipListeners("#interactive-seat-map svg");
-          }, 100);
-
-          $(".interactive-seat").on("click", function (e) {
-            e.stopPropagation();
-            const $seatElement = $(e.target).closest(".interactive-seat");
-            if (!$seatElement.length) {return;}
-
-            const seatId = $seatElement.data("seat-id");
-            const index = selectedSeats.indexOf(seatId);
-
-            if (index > -1) {
-              selectedSeats.splice(index, 1);
-            } else {
-              selectedSeats.push(seatId);
-            }
-
-            $("#selected-count").text(selectedSeats.length);
-            renderInteractiveMap();
-          });
+          $(map).html(mapHTML);
+          const svg = map.querySelector("svg");
+          if (svg) {tooltipCleanup = attachSeatTooltipListeners(svg);}
         };
+
+        $popup.on(`click${namespace}`, "#interactive-seat-map .interactive-seat", function (e) {
+          if (!isCurrent()) {return;}
+          e.stopPropagation();
+          const $seatElement = $(e.target).closest(".interactive-seat");
+          if (!$seatElement.length) {return;}
+
+          const seatId = $seatElement.data("seat-id");
+          const index = selectedSeats.indexOf(seatId);
+
+          if (index > -1) {
+            selectedSeats.splice(index, 1);
+          } else {
+            selectedSeats.push(seatId);
+          }
+
+          $popup.find("#selected-count").text(selectedSeats.length);
+          renderInteractiveMap();
+        });
 
         renderInteractiveMap();
 
-        $("#select-all-btn").on("click", () => {
+        $popup.on(`click${namespace}`, "#select-all-btn", () => {
+          if (!isCurrent()) {return;}
           selectedSeats = [];
           for (let row = 0; row < layout.rows; row++) {
             for (let seat = 0; seat < layout.seatsPerRow; seat++) {
@@ -730,27 +753,29 @@ export const showtimeEditorMethods = {
               selectedSeats.push(`${rowLetter}${seatNumber}`);
             }
           }
-          $("#selected-count").text(selectedSeats.length);
+          $popup.find("#selected-count").text(selectedSeats.length);
           renderInteractiveMap();
         });
 
-        $("#clear-selection-btn").on("click", () => {
+        $popup.on(`click${namespace}`, "#clear-selection-btn", () => {
+          if (!isCurrent()) {return;}
           selectedSeats = [];
-          $("#selected-count").text(0);
+          $popup.find("#selected-count").text(0);
           renderInteractiveMap();
         });
 
-        $("#apply-changes-btn").on("click", () => {
+        $popup.on(`click${namespace}`, "#apply-changes-btn", () => {
+          if (!isCurrent()) {return;}
           if (selectedSeats.length === 0) {
             notify.warning("Please select at least one seat");
             return;
           }
 
-          const $typeSelectEl = $("#seat-type");
+          const $typeSelectEl = $popup.find("#seat-type");
           const seatType = $typeSelectEl.val();
-          const category = $("#seat-category").val();
-          const companion = $("#seat-companion").val().trim();
-          const notes = $("#seat-notes").val().trim();
+          const category = $popup.find("#seat-category").val();
+          const companion = $popup.find("#seat-companion").val().trim();
+          const notes = $popup.find("#seat-notes").val().trim();
 
           if (!seatType && !category && !companion && !notes) {
             notify.warning("Please make at least one change to apply");
@@ -791,18 +816,19 @@ export const showtimeEditorMethods = {
 
           notify.success(`Applied changes to ${selectedSeats.length} seat(s)`);
           selectedSeats = [];
-          $("#selected-count").text(0);
-          $("#seat-type").val("");
-          $("#seat-category").val("");
-          $("#seat-companion").val("");
-          $("#seat-notes").val("");
+          $popup.find("#selected-count").text(0);
+          $popup.find("#seat-type").val("");
+          $popup.find("#seat-category").val("");
+          $popup.find("#seat-companion").val("");
+          $popup.find("#seat-notes").val("");
           renderInteractiveMap();
         });
       },
+      willClose: cleanup,
       preConfirm: () => {
         return { seatDetails: showtime.seatDetails };
       },
-    });
+    }).finally(cleanup);
 
     if (result.isConfirmed) {
       this.showtimes[showtimeIndex].seatDetails = result.value.seatDetails;
