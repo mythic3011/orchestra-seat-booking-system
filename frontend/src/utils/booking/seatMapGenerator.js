@@ -192,6 +192,27 @@ export const seatMapGenerator = {
     );
   },
 
+  generateVerticalAislesHTML(layout, sectionIndex) {
+    const { aislePattern, verticalAisleWidths, spacingX } = layout;
+    let verticalAislesHTML = "";
+    let seatsBefore = 0;
+    let priorAisleWidth = 0;
+    for (let i = 0; i < aislePattern.length - 1; i++) {
+      seatsBefore += aislePattern[i];
+      const currentWidth = verticalAisleWidths[i];
+      const aisleX =
+        layout.x +
+        seatsBefore * spacingX +
+        priorAisleWidth +
+        (spacingX - currentWidth) / 2;
+      verticalAislesHTML += `<rect data-aisle-type="vertical" data-section-index="${sectionIndex}" data-aisle-index="${i}" data-width="${currentWidth}" x="${aisleX}" y="${layout.y - 5
+        }" width="${currentWidth}" height="${layout.height + 5
+        }" fill="rgba(200,200,200,0.3)" stroke="rgba(180,180,180,0.5)" stroke-dasharray="4,4" />`;
+      priorAisleWidth += currentWidth;
+    }
+    return verticalAislesHTML;
+  },
+
   generateLayoutSeatsHTML(
     layoutConfig,
     sectionLayouts,
@@ -220,23 +241,7 @@ export const seatMapGenerator = {
       `;
 
       const aislePattern = layout.aislePattern;
-      let verticalAislesHTML = "";
-      for (let i = 0; i < aislePattern.length - 1; i++) {
-        let seatsBefore = 0;
-        for (let j = 0; j <= i; j++) {seatsBefore += aislePattern[j];}
-        const priorAisleWidth = verticalAisleWidths
-          .slice(0, i)
-          .reduce((s, w) => s + w, 0);
-        const currentWidth = verticalAisleWidths[i];
-        const aisleX =
-          layout.x +
-          seatsBefore * spacingX +
-          priorAisleWidth +
-          (spacingX - currentWidth) / 2;
-        verticalAislesHTML += `<rect data-aisle-type="vertical" data-section-index="${sectionIndex}" data-aisle-index="${i}" data-width="${currentWidth}" x="${aisleX}" y="${layout.y - 5
-          }" width="${currentWidth}" height="${layout.height + 5
-          }" fill="rgba(200,200,200,0.3)" stroke="rgba(180,180,180,0.5)" stroke-dasharray="4,4" />`;
-      }
+      const verticalAislesHTML = this.generateVerticalAislesHTML(layout, sectionIndex);
       let horizontalAislesHTML = "";
       layout.horizontalAisles.forEach((aisle, hIndex) => {
         const aisleY = layout.y + aisle.position * rowSpacing + rowSpacing;
@@ -354,23 +359,7 @@ export const seatMapGenerator = {
       `;
 
       const aislePattern = layout.aislePattern;
-      let verticalAislesHTML = "";
-      for (let i = 0; i < aislePattern.length - 1; i++) {
-        let seatsBefore = 0;
-        for (let j = 0; j <= i; j++) {seatsBefore += aislePattern[j];}
-        const priorAisleWidth = verticalAisleWidths
-          .slice(0, i)
-          .reduce((s, w) => s + w, 0);
-        const currentWidth = verticalAisleWidths[i];
-        const aisleX =
-          layout.x +
-          seatsBefore * spacingX +
-          priorAisleWidth +
-          (spacingX - currentWidth) / 2;
-        verticalAislesHTML += `<rect data-aisle-type="vertical" data-section-index="${sectionIndex}" data-aisle-index="${i}" data-width="${currentWidth}" x="${aisleX}" y="${layout.y - 5
-          }" width="${currentWidth}" height="${layout.height + 5
-          }" fill="rgba(200,200,200,0.3)" stroke="rgba(180,180,180,0.5)" stroke-dasharray="4,4" />`;
-      }
+      const verticalAislesHTML = this.generateVerticalAislesHTML(layout, sectionIndex);
       let horizontalAislesHTML = "";
       layout.horizontalAisles.forEach((aisle, hIndex) => {
         const aisleY = layout.y + aisle.position * rowSpacing + rowSpacing;
