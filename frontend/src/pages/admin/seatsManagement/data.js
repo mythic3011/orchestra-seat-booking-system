@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import Swal from "sweetalert2";
 import { performanceService } from "@services/performanceService.js";
 import { bookingService } from "@services/bookingService.js";
-import { buildSeatStatusMap } from "@utils/seatStatusCalculator.js";
+import { buildSeatStatusMap, claimUnlistedOccupiedSeats } from "@utils/seatStatusCalculator.js";
 import { keyboard } from "@utils/ui/keyboard.js";
 import { notify } from "@utils/ui/notification.js";
 import { URLQueryManager } from "@utils/core/URLQueryManager.js";
@@ -270,14 +270,21 @@ export const seatDataMethods = {
     `);
 
     try {
-      const bookings = await bookingService.fetchBookingsByShowtime(
-        performance.id,
-        showtimeId
-      );
+      const [bookings, availability] = await Promise.all([
+        bookingService.fetchBookingsByShowtime(performance.id, showtimeId),
+        performanceService.getAvailability(performance.id, showtimeId),
+      ]);
       if (this.bookingLoad !== request) {return false;}
+      const occupiedSeatIds = availability?.availability?.occupiedSeatIds;
+      if (!Array.isArray(occupiedSeatIds)) {
+        throw new Error("Availability response did not include occupied seats");
+      }
 
       this.bookingsData = bookings;
-      this.seatStatusMap = buildSeatStatusMap(bookings, performance.seatMap, showtimeId);
+      this.seatStatusMap = claimUnlistedOccupiedSeats(
+        buildSeatStatusMap(bookings, performance.seatMap, showtimeId),
+        occupiedSeatIds,
+      );
       this.bookingsLoaded = true;
       this.bookingsLoading = false;
       return true;

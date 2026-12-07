@@ -72,6 +72,25 @@ export function buildSeatStatusMap(bookings, seatMap, showtimeId = null) {
 }
 
 /**
+ * Mark occupancy-table claims that have no booking row.
+ * Existing booking statuses, including reserved, stay in place.
+ * The returned map is the same map that was passed in.
+ *
+ * @param {Map} statusMap - Seat status map from bookings and blocks
+ * @param {Array} occupiedSeatIds - Occupied seat ids for this showtime
+ * @returns {Map} The same status map, with unlisted claims marked booked
+ */
+export function claimUnlistedOccupiedSeats(statusMap, occupiedSeatIds) {
+  const map = statusMap instanceof Map ? statusMap : new Map();
+  for (const id of Array.isArray(occupiedSeatIds) ? occupiedSeatIds : []) {
+    const seatId = typeof id === "string" ? id.trim().toLowerCase() : "";
+    if (!seatId || map.has(seatId)) {continue;}
+    map.set(seatId, { status: "booked", booking: null, seatTicket: null });
+  }
+  return map;
+}
+
+/**
  * Get seat color based on status
  *
  * @param {string} status - Seat status (available, booked, reserved, blocked)

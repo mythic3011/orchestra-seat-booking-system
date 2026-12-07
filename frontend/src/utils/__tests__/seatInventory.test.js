@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { buildSeatStatusMap, calculateBookingStatistics, getSeatStatus } from "../seatStatusCalculator.js";
+import { buildSeatStatusMap, calculateBookingStatistics, claimUnlistedOccupiedSeats, getSeatStatus } from "../seatStatusCalculator.js";
 
 const seatMap = {
   total: 6,
@@ -40,4 +40,18 @@ it("handles numeric zero showtimes and ignores malformed seat entries", () => {
     { status: "pending", showtimeId: 1, seats: ["hall-a2"] },
   ], { blockedSeats: { 0: ["hall-a3"] } }, "0");
   expect([...map.keys()].sort()).toEqual(["hall-a1", "hall-a3"]);
+});
+
+it("marks occupancy claims that have no booking and keeps an existing booking status", () => {
+  const map = buildSeatStatusMap(bookings, seatMap, "a");
+  claimUnlistedOccupiedSeats(map, [" HALL-A1 ", "hall-a6", "", 4, "hall-a6"]);
+  expect(map.get("hall-a1")).toMatchObject({ status: "booked", booking: { id: 1 } });
+  expect(map.get("hall-a2")).toMatchObject({ status: "reserved", booking: { id: 2 } });
+  expect(map.get("hall-a6")).toEqual({ status: "booked", booking: null, seatTicket: null });
+});
+
+it("leaves blocked seats in place when the occupancy list repeats them", () => {
+  const map = buildSeatStatusMap(null, seatMap, "b");
+  claimUnlistedOccupiedSeats(map, ["hall-a4"]);
+  expect(map.get("hall-a4").status).toBe("blocked");
 });

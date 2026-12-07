@@ -4,7 +4,7 @@ import Swal from "sweetalert2";
 import { createModal, openModal, closeModal } from "@components/Modal.js";
 import { batchUpdateSeatStatus, performanceService } from "@services/performanceService.js";
 import { bookingService } from "@services/bookingService.js";
-import { buildSeatDetails, buildSeatStatusMap, getSeatStatus } from "@utils/seatStatusCalculator.js";
+import { buildSeatDetails, buildSeatStatusMap, claimUnlistedOccupiedSeats, getSeatStatus } from "@utils/seatStatusCalculator.js";
 import { getSeatStatusColor, TailwindColors } from "@utils/colors.js";
 import { seatUtils } from "@utils/booking/seatUtils.js";
 import { initSeatMapPanzoom } from "@utils/panzoomSeatMap.js";
@@ -471,13 +471,21 @@ export const seatEditingMethods = {
         if (!isCurrent()) {return;}
         if (Swal.getPopup() === popup) {Swal.close();}
         try {
-          const [refreshed, bookings] = await Promise.all([
+          const [refreshed, bookings, availability] = await Promise.all([
             performanceService.getById(performance.id),
             bookingService.fetchBookingsByShowtime(performance.id, showtimeId),
+            performanceService.getAvailability(performance.id, showtimeId),
           ]);
           if (!isCurrent()) {return;}
           if (!refreshed?.seatMap?.indexMap) {throw new Error("Seat map unavailable");}
-          const statusMap = buildSeatStatusMap(bookings, refreshed.seatMap, showtimeId);
+          const occupiedSeatIds = availability?.availability?.occupiedSeatIds;
+          if (!Array.isArray(occupiedSeatIds)) {
+            throw new Error("Availability response did not include occupied seats");
+          }
+          const statusMap = claimUnlistedOccupiedSeats(
+            buildSeatStatusMap(bookings, refreshed.seatMap, showtimeId),
+            occupiedSeatIds,
+          );
           performance.seatMap = refreshed.seatMap;
           this.bookingsData = bookings;
           this.seatStatusMap = statusMap;

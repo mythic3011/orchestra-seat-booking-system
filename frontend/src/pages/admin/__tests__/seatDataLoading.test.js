@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import $ from "jquery";
 
-const { fetchBookingsByShowtime, getAll, getById, notify } = vi.hoisted(() => ({
-  fetchBookingsByShowtime: vi.fn(), getAll: vi.fn(), getById: vi.fn(), notify: { error: vi.fn(), warning: vi.fn() },
+const { fetchBookingsByShowtime, getAll, getById, getAvailability, notify } = vi.hoisted(() => ({
+  fetchBookingsByShowtime: vi.fn(), getAll: vi.fn(), getById: vi.fn(), getAvailability: vi.fn(),
+  notify: { error: vi.fn(), warning: vi.fn() },
 }));
 vi.mock("@services/bookingService.js", () => ({ bookingService: { fetchBookingsByShowtime } }));
 vi.mock("@services/performanceService.js", () => ({
-  performanceService: { getAll, getById }, batchUpdateSeatStatus: vi.fn(),
+  performanceService: { getAll, getById, getAvailability }, batchUpdateSeatStatus: vi.fn(),
 }));
 vi.mock("@utils/ui/notification.js", () => ({ notify }));
 const { seatDataMethods } = await import("../seatsManagement/data.js");
@@ -14,6 +15,7 @@ const { default: SeatsManagementPage } = await import("../SeatsManagementPage.js
 let ui;
 beforeEach(() => {
   vi.clearAllMocks();
+  getAvailability.mockResolvedValue({ availability: { occupiedSeatIds: [] } });
   ui = {
     html: vi.fn().mockReturnThis(), addClass: vi.fn().mockReturnThis(), removeClass: vi.fn().mockReturnThis(),
     empty: vi.fn().mockReturnThis(), append: vi.fn().mockReturnThis(),
@@ -97,7 +99,40 @@ it("uses the available fetch method for a successful showtime load", async () =>
   await expect(page.loadBookingDataForShowtime()).resolves.toBe(true);
   expect(page.releaseMainMap).toHaveBeenCalledExactlyOnceWith();
   expect(fetchBookingsByShowtime).toHaveBeenCalledExactlyOnceWith(7, "a");
+  expect(getAvailability).toHaveBeenCalledExactlyOnceWith(7, "a");
   expect(page.bookingsLoaded).toBe(true);
+});
+
+it("marks an occupancy claim that has no booking row as booked", async () => {
+  fetchBookingsByShowtime.mockResolvedValue([
+    { id: 1, status: "pending", showtimeId: "a", seats: [" HALL-A1 "] },
+  ]);
+  getAvailability.mockResolvedValue({
+    availability: { occupiedSeatIds: [" hall-a1 ", "hall-a9", "", 4] },
+  });
+  const page = makePage();
+  await expect(page.loadBookingDataForShowtime()).resolves.toBe(true);
+  expect(page.seatStatusMap.get("hall-a1")).toMatchObject({ status: "reserved", booking: { id: 1 } });
+  expect(page.seatStatusMap.get("hall-a9")).toEqual({ status: "booked", booking: null, seatTicket: null });
+});
+
+it.each([
+  ["rejects", new Error("Unavailable")],
+  ["omits occupied seats", { availability: {} }],
+])("does not render a map when availability %s", async (_label, availability) => {
+  fetchBookingsByShowtime.mockResolvedValue([]);
+  if (availability instanceof Error) {
+    getAvailability.mockRejectedValue(availability);
+  } else {
+    getAvailability.mockResolvedValue(availability);
+  }
+  const page = makePage();
+  await page.handleShowtimeChange({ target: { value: "0" } });
+  expect(page.bookingsLoaded).toBe(false);
+  expect(page.bookingsLoading).toBe(false);
+  expect(page.seatStatusMap).toEqual(new Map());
+  expect(page.renderSeatMap).not.toHaveBeenCalled();
+  expect(notify.error).toHaveBeenCalledWith("Failed to load booking data");
 });
 
 it("keeps actions hidden and skips seat rendering when loading fails", async () => {

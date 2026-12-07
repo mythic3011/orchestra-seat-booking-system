@@ -1,10 +1,11 @@
 import $ from "jquery";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-const { update, updateInventory, getById, fetchBookings, fire, getPopup, notify, panzoom, dispose, tooltipDestroy } = vi.hoisted(() => ({
+const { update, updateInventory, getById, getAvailability, fetchBookings, fire, getPopup, notify, panzoom, dispose, tooltipDestroy } = vi.hoisted(() => ({
   update: vi.fn(),
   updateInventory: vi.fn(),
   getById: vi.fn(),
+  getAvailability: vi.fn(),
   fetchBookings: vi.fn(),
   fire: vi.fn(),
   getPopup: vi.fn(),
@@ -14,7 +15,7 @@ const { update, updateInventory, getById, fetchBookings, fire, getPopup, notify,
   tooltipDestroy: vi.fn(),
 }));
 vi.mock("@services/performanceService.js", () => ({
-  performanceService: { update, getById },
+  performanceService: { update, getById, getAvailability },
   batchUpdateSeatStatus: updateInventory,
 }));
 vi.mock("@services/bookingService.js", () => ({
@@ -51,6 +52,7 @@ beforeEach(() => {
   update.mockReset().mockResolvedValue({});
   updateInventory.mockReset().mockResolvedValue({});
   getById.mockReset();
+  getAvailability.mockReset().mockResolvedValue({ availability: { occupiedSeatIds: [] } });
   fetchBookings.mockReset().mockResolvedValue([]);
   fire.mockReset();
   getPopup.mockReset();
@@ -441,6 +443,24 @@ test("batch refresh replaces stale claims alongside the updated seat map", async
   expect(page.seatStatusMap.get("level-2-aa1")?.status).toBe("blocked");
   expect(page.seatStatusMap.get("level-2-a11")?.status).toBe("booked");
   expect(page.seatStatusMap.has("level-2-aa3")).toBe(false);
+});
+
+test("batch refresh marks an occupancy claim that has no booking row", async () => {
+  const { popup, seatMap } = await openBatch();
+  const bookings = [{ id: 2, showtimeId: "s1", status: "pending", seats: ["level-2-a11"] }];
+  fetchBookings.mockResolvedValueOnce(bookings);
+  getAvailability.mockResolvedValueOnce({
+    availability: { occupiedSeatIds: [" LEVEL-2-A11 ", "level-2-aa3"] },
+  });
+  getById.mockResolvedValueOnce({ seatMap: { ...seatMap, blockedSeats: { s1: ["level-2-aa1"] } } });
+  fire.mockResolvedValueOnce({ value: "AA" });
+  popup.querySelector("#block-row").click();
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(getAvailability).toHaveBeenCalledExactlyOnceWith("p1", "s1");
+  expect(page.seatStatusMap.get("level-2-a11")).toMatchObject({ status: "reserved", booking: { id: 2 } });
+  expect(page.seatStatusMap.get("level-2-aa3")).toEqual({ status: "booked", booking: null, seatTicket: null });
+  expect(page.seatStatusMap.get("level-2-aa1")?.status).toBe("blocked");
 });
 
 test("a failed booking refresh preserves the displayed snapshot", async () => {
