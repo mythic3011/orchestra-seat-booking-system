@@ -29,6 +29,7 @@ function mountProfileModal(owner, kind, html) {
   state.close = () => {
     if (state.closing) {return;}
     state.closing = true;
+    state.imageCleanup?.();
     $(document).off(keyEvent);
     root.fadeOut(200, () => {
       scrollbarUtils.destroy(scrollbar);
@@ -249,7 +250,7 @@ export const userProfileMethods = {
       $(this).val(formatted);
     });
 
-    initImageUpload("editUserImageInput", "editUserImagePreview", {
+    state.imageCleanup = initImageUpload("editUserImageInput", "editUserImagePreview", {
       shape: "rounded-full",
       previewSize: "20",
     });
@@ -773,7 +774,7 @@ export const userProfileMethods = {
       $(this).val(formatted);
     });
 
-    initImageUpload("newUserImageInput", "newUserImagePreview", {
+    state.imageCleanup = initImageUpload("newUserImageInput", "newUserImagePreview", {
       shape: "rounded-full",
       previewSize: "20",
     });

@@ -1,13 +1,13 @@
 import { beforeEach, afterEach, expect, test, vi } from "vitest";
 import $ from "jquery";
-const { initModal, destroy } = vi.hoisted(() => ({ initModal: vi.fn(), destroy: vi.fn() }));
+const { initModal, destroy, imageCleanup } = vi.hoisted(() => ({ initModal: vi.fn(), destroy: vi.fn(), imageCleanup: vi.fn() }));
 vi.mock("../ui/scrollbar.js", () => ({ scrollbarUtils: { initModal, destroy } }));
-vi.mock("@components/ImageUpload.js", () => ({ initImageUpload: vi.fn(), getImageDataURL: vi.fn() }));
+vi.mock("@components/ImageUpload.js", () => ({ initImageUpload: vi.fn(() => imageCleanup), getImageDataURL: vi.fn() }));
 import { userProfileMethods } from "../../pages/admin/users/profile.js";
 let owner; let fades; let originalDollar;
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
 beforeEach(() => {
-  originalDollar = globalThis.$; globalThis.$ = $; fades = []; initModal.mockReset().mockReturnValue({}); destroy.mockReset();
+  originalDollar = globalThis.$; globalThis.$ = $; fades = []; initModal.mockReset().mockReturnValue({}); destroy.mockReset(); imageCleanup.mockReset();
   owner = { ...userProfileMethods, generateEditUserTitle: () => "", generateEditUserFormHTML: () => "", generateAddUserTitle: () => "", generateAddUserFormHTML: () => "", validateEditUserForm: vi.fn().mockResolvedValue({}), validateAddUserForm: vi.fn().mockResolvedValue({}), saveUserChanges: vi.fn().mockResolvedValue(), createNewUser: vi.fn().mockResolvedValue() };
   vi.spyOn($.fn, "fadeOut").mockImplementation(function (duration, callback) { const root = this[0]; fades.push(() => callback.call(root)); return this; });
 });
@@ -19,7 +19,7 @@ for (const mode of ["Edit", "Add"]) {
   const validate = () => owner[`validate${mode}UserForm`];
   const mutation = () => owner[mode === "Edit" ? "saveUserChanges" : "createNewUser"];
   test(`${mode} close releases its scrollbar once`, () => {
-    show(); close(); close(); expect(fades).toHaveLength(1); fades[0](); expect(destroy).toHaveBeenCalledExactlyOnceWith(initModal.mock.results[0].value);
+    show(); close(); close(); expect(imageCleanup).toHaveBeenCalledTimes(1); expect(fades).toHaveLength(1); fades[0](); expect(destroy).toHaveBeenCalledExactlyOnceWith(initModal.mock.results[0].value);
   });
   test(`${mode} old save completion cannot close a later modal`, async () => {
     const pending = deferred(); mutation().mockReturnValue(pending.promise); show();

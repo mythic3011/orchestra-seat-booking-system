@@ -1,6 +1,10 @@
 
+import $ from "jquery";
+
 import { fileHandler } from "@utils/core/fileHandler.js";
 import { notify } from "@utils/ui/notification.js";
+
+const uploadStates = new WeakMap();
 
 export function createImageUpload({
   id = "imageUpload",
@@ -64,6 +68,7 @@ export function createImageUpload({
  * @param {string} options.uploadEndpoint - Optional API endpoint for auto-upload
  * @param {Function} options.onUploadComplete - Callback when upload completes (response)
  * @param {Function} options.onUploadProgress - Callback for upload progress (percent, loaded, total)
+ * @returns {Function} Cleanup that invalidates pending work and removes its listener
  * @param {Array<string>} options.allowedTypes - Allowed file types (default: ['image/*'])
  */
 export function initImageUpload(inputId, previewId, options = {}) {
@@ -78,7 +83,18 @@ export function initImageUpload(inputId, previewId, options = {}) {
     allowedTypes = ["image/*"],
   } = options;
 
-  $(`#${inputId}`).on("change", async function (e) {
+  const input = document.getElementById(inputId);
+  if (!input) {return () => {};}
+  uploadStates.get(input)?.cleanup();
+  const preview = previewId ? document.getElementById(previewId) : null;
+  const state = { request: null };
+  uploadStates.set(input, state);
+  const isCurrent = (request) => uploadStates.get(input) === state && state.request === request &&
+    input.isConnected && document.getElementById(inputId) === input &&
+    (!preview || (preview.isConnected && document.getElementById(previewId) === preview));
+  const handler = async (e) => {
+    const request = {};
+    state.request = request;
     const file = e.target.files[0];
     if (!file) {return;}
 
@@ -91,10 +107,11 @@ export function initImageUpload(inputId, previewId, options = {}) {
     try {
       // Read and preview using fileHandler
       const dataURL = await fileHandler.readAsDataURL(file);
+      if (!isCurrent(request)) {return;}
 
       // Update preview if previewId provided
-      if (previewId) {
-        $(`#${previewId}`).html(
+      if (preview) {
+        $(preview).html(
           `<img src="${dataURL}" class="h-${previewSize} w-${previewSize} ${shape} object-cover" />`
         );
       }
@@ -105,15 +122,21 @@ export function initImageUpload(inputId, previewId, options = {}) {
       }
 
       // Optional: Auto-upload to server
-      if (uploadEndpoint) {
+      if (uploadEndpoint && isCurrent(request)) {
         const result = await fileHandler.upload(file, uploadEndpoint, {
           maxSize,
           allowedTypes,
-          onProgress: onUploadProgress || ((percent, loaded, total) => {
-            console.log(`Upload progress: ${percent.toFixed(2)}%`);
-          }),
+          onProgress: (percent, loaded, total) => {
+            if (!isCurrent(request)) {return;}
+            if (onUploadProgress) {
+              onUploadProgress(percent, loaded, total);
+            } else {
+              console.log(`Upload progress: ${percent.toFixed(2)}%`);
+            }
+          },
         });
 
+        if (!isCurrent(request)) {return;}
         if (result.success) {
           notify.success("Image uploaded successfully");
           if (onUploadComplete) {
@@ -124,11 +147,20 @@ export function initImageUpload(inputId, previewId, options = {}) {
         }
       }
     } catch (error) {
+      if (!isCurrent(request)) {return;}
       notify.error("Failed to process image");
       console.error("Image upload error:", error);
       e.target.value = "";
     }
-  });
+  };
+  const cleanup = () => {
+    state.request = null;
+    $(input).off("change.imageUpload", handler);
+    if (uploadStates.get(input) === state) {uploadStates.delete(input);}
+  };
+  state.cleanup = cleanup;
+  $(input).on("change.imageUpload", handler);
+  return cleanup;
 }
 
 /**
@@ -137,7 +169,7 @@ export function initImageUpload(inputId, previewId, options = {}) {
  * @returns {File|null} Selected file or null if none selected
  */
 export function getImageFile(inputId) {
-  const $fileInput = $(`#${inputId}`);
+  const $fileInput = $(document.getElementById(inputId));
   if ($fileInput.length && $fileInput[0].files.length > 0) {
     return $fileInput[0].files[0];
   }
@@ -169,8 +201,10 @@ export async function getImageDataURL(inputId) {
  * @param {string} defaultPreview - Optional HTML for default preview
  */
 export function clearImageUpload(inputId, previewId, defaultPreview = null) {
-  const $fileInput = $(`#${inputId}`);
+  const $fileInput = $(document.getElementById(inputId));
   if ($fileInput.length) {
+    const state = uploadStates.get($fileInput[0]);
+    if (state) {state.request = null;}
     $fileInput.val("");
   }
 
@@ -182,6 +216,6 @@ export function clearImageUpload(inputId, previewId, defaultPreview = null) {
         <i class="fas fa-user text-4xl text-gray-400"></i>
       </div>
     `;
-    $(`#${previewId}`).html(preview);
+    $(document.getElementById(previewId)).html(preview);
   }
 }
