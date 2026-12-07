@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 672 tests passed across 77 suites; production build passed.
+- Latest isolated staged-source frontend: 679 tests passed across 77 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -895,3 +895,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Setup now owns at most one tooltip disposer per dialog and four delegated action registrations independent of seat count; setup timers are removed. Seat generation, selection-array lookup, full-map regeneration and select-all loops retain their existing costs. No whole-editor complexity or browser latency bound is claimed.
 - A separate source-confirmed defect remains: Apply mutates the source showtime seat details before the Save Changes result, so cancellation can retain changes. Administrative booking-details still discards its tooltip disposer, and editor completion still lacks a guard against replaced performance/showtime state. These remain open; this slice establishes resource/DOM ownership rather than complete seat-edit transaction semantics. Full semantic review remains incomplete.
 - Refreshed AST evidence parses 549/549 files with 6,780 functions, 76 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Showtime seat editor cancellation and save
+
+- Apply now updates a dialog draft, copying each edited record before mutation. Cancel discards the draft, including seat maps initialized on open. Save checks the captured performance, list state, showtime, layout, seat details and preview references before committing. The check detects replacement of those references and does not detect arbitrary in-place changes by another editor.
+- The preview builds new records for its booking overlay. It still displays reserved seats and keeps the underlying seat configuration free of overlay fields. Draft creation takes O(S) work and space for S seat entries. Each Apply copies the edited seat records. Map regeneration and preview booking scans retain their existing costs.
+- Seven draft and stale-context checks fail against the previous implementation. The updated editor suite passes 19 checks, including the preview overlay test. The isolated frontend passes 679 tests in 77 suites and builds successfully. All 334 tracked frontend files match their staged bytes in the validation export. Scoped lint reports four existing warnings and zero errors.
+- The method is composed into the performances page, but source search found no active UI binding for the separate ShowtimeActions seat-edit button. The tests call the method directly. The active Seats Management editor has its own apply and save flow and still requires review. Backend tests and live browser/server E2E were not rerun.
+- The AST audit parses 549 of 549 files and records 6,786 functions, 76 duplicate-body groups and 40 complexity candidates. The hashes identify the scanned working tree, including pending source. Full semantic review remains open.
