@@ -1,5 +1,5 @@
 {
-  "head": "5f1cb06edd3b734d53d705d38b0ff012a148ad88",
+  "head": "c9314f5c3e1900bd4a19817b7bc4a5e7d6dadfeb",
   "sourceState": "working tree",
   "files": [
     {
@@ -3371,6 +3371,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/calculationStatistics.test.js",
+      "sha256": "80dc424b195dbe42da1249366902ea05f44d0b252cb19326fb2703cc43f4068c",
+      "lines": 41,
+      "functionCount": 4,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 1
+    },
+    {
       "path": "frontend/src/utils/__tests__/calendarDownload.test.js",
       "sha256": "c5ce12dcbbbd7ba198d345746b1f0641cf014a9eced0bafcd5d5358f89972c4c",
       "lines": 77,
@@ -3828,10 +3836,10 @@
     },
     {
       "path": "frontend/src/utils/calculations.js",
-      "sha256": "c765f8979c9b689a3f44d04074cce259eb3411255a00dda3a32c9e972c473fe2",
-      "lines": 205,
-      "functionCount": 21,
-      "maxBranchScore": 5,
+      "sha256": "15af9ebea5e132bd6f5d8e6c0bb73b0bc8e6bfca90aedf70531d8d2b508883f1",
+      "lines": 212,
+      "functionCount": 20,
+      "maxBranchScore": 6,
       "maxLoopDepth": 1
     },
     {

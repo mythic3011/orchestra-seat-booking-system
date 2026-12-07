@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 567 tests passed across 67 suites; production build passed.
+- Latest isolated staged-source frontend: 570 tests passed across 68 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -798,3 +798,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Selection work changes from O(S*K) repeated array comparisons to one O(K) index construction plus indexed lookups for S emitted seats, with O(U) extra space for U distinct selected IDs. Expected selection work is O(K+S) under ordinary Set lookup costs; this is not a whole-render bound or browser latency benchmark. Selection is snapshotted at render entry. No contract is claimed for custom callbacks/proxies mutating the source selection during a synchronous render.
 - The isolated frontend passes 567 tests in 67 suites and its production build. Scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun. Numbering, per-column geometry, placeholder output, generated markup safety and browser interaction retain separate costs/qualification limits.
 - Refreshed AST evidence parses 536/536 files with 6,582 functions, 76 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending source remains included; full semantic review remains open.
+
+## Statistics argument overflow follow-up — 2026-12-07
+
+- Direct review of `utils/calculations.js` found `calculateStatistics` spreading every accepted number into `Math.min` and `Math.max`. A standalone Node 24 check failed with 300,000 values; the worker-based Vitest run accepted that size, so the regression uses 1,000,000 values and fails against the previous source with `RangeError: Maximum call stack size exceeded`. Argument limits depend on the engine and execution context.
+- Sum, minimum and maximum now share one iteration with two-argument extrema calls. Their reduction uses O(N) time and O(1) extra state, without dataset-sized call arguments. Filtering and median sorting remain unchanged: the overall helper still allocates O(N) arrays and uses a numeric sort for the median. This is not a claim of linear overall statistics or a measured speedup.
+- Three tests cover the large frozen input, odd/even medians, empty/filtered input, signed-zero extrema, infinity behavior and source-array preservation. One regression fails against the prior implementation; the two behavioral controls pass. No current first-party caller of this helper was found, so this is shared-utility qualification rather than a demonstrated live page outage.
+- The isolated staged frontend passes 570 tests in 68 suites and its production build. Every tracked frontend file in the validation export matches its staged content. Scoped lint has zero errors or warnings; existing font/import build warnings remain. Backend tests and live browser/server E2E were not rerun.
+- Seat-status tooltip review remains open: its local 15-minute expiry has no confirmed booking-lifecycle owner, and numeric-string price failure has not been established against the actual API contract. No expiry policy or invalid-value fallback was introduced.
+- Refreshed AST evidence parses 537/537 files with 6,585 functions, 76 duplicate-body groups and 40 complexity candidates. Every source hash matches. Pending working-tree source remains included; the full semantic review is incomplete. The live PR queue is empty and only the main worktree is registered.
