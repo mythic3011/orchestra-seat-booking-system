@@ -6,9 +6,9 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `47d99539a0e95212f67c155a6015982ec8b97d53`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `35ffbc46687bb16af1872da267ff96ea42d231cc`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
-Parsed 550/550 JavaScript/JSX/CJS/MJS files; 6810 functions; 76 duplicate-body groups above the size threshold.
+Parsed 550/550 JavaScript/JSX/CJS/MJS files; 6826 functions; 75 duplicate-body groups above the size threshold.
 
 Structural parsing only. Branch score includes decisions, logical operators, loops and catch clauses, excluding nested functions. It is not an asymptotic complexity proof or semantic review. Exact AST body hashes preserve identifiers and literals; small bodies are excluded. HTML, CSS, SQL, shell, dependencies and ignored untracked files are outside this inventory.
 
@@ -19,7 +19,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/db/data/bookings.js:783 | generateBookings | 40 | 1 |
 | backend/src/services/bookingService.js:488 | <anonymous> | 34 | 1 |
 | frontend/src/services/validationService.js:272 | getValidationErrors | 33 | 1 |
-| frontend/src/pages/admin/performanceDetails/interaction.js:45 | <anonymous> | 33 | 0 |
+| frontend/src/pages/admin/performanceDetails/interaction.js:46 | <anonymous> | 33 | 0 |
 | frontend/src/utils/booking/seatMapGenerator.js:355 | <anonymous> | 30 | 2 |
 | backend/src/utils/seatIdHelper.js:149 | validateSeatTicketStructure | 30 | 1 |
 | frontend/src/pages/user/ProfilePage.js:52 | render | 29 | 0 |
@@ -36,6 +36,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/db/data/bookings.js:417 | generateSoldOutPerformance | 24 | 1 |
 | frontend/src/components/venueLayout/preview.js:71 | updatePreview | 23 | 2 |
 | backend/src/db/data/bookings.js:226 | selectSeatsForBooking | 23 | 0 |
+| frontend/src/pages/admin/seatsManagement/editing.js:346 | apply | 23 | 1 |
 | frontend/src/utils/ui/seatMapTooltip.js:71 | <anonymous> | 23 | 0 |
 | frontend/src/utils/reports/ticketGenerator.js:43 | generatePDFDefinition | 22 | 0 |
 | backend/src/services/bookingService.js:159 | <anonymous> | 22 | 1 |
@@ -45,7 +46,6 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | backend/src/models/Booking.js:100 | <anonymous> | 22 | 0 |
 | backend/src/db/data/mockDataValidator.js:180 | handleEdgeCases | 22 | 0 |
 | frontend/src/pages/admin/SettingsPage.js:678 | showTicketTypeModal | 21 | 0 |
-| frontend/src/pages/admin/performanceDetails/showtimeBookings.js:329 | loadBookingData | 21 | 0 |
 
 ## Exact body duplication candidates
 

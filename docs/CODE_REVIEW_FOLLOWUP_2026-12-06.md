@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 685 tests passed across 78 suites. The production build passed.
+- Latest isolated staged-source frontend: 691 tests passed across 78 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -914,3 +914,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - The six editor regressions pass. They exercise the installed modal component with its animations disabled and mock the API, tooltip, pan/zoom and map renderer. The full staged frontend passes 685 tests in 78 suites and builds. All 335 tracked frontend files match their staged bytes in the validation export. Scoped lint has zero errors and 27 existing warnings. Backend and browser/server end-to-end tests were not rerun.
 - The update API still replaces the showtime collection. This slice adds no server-side concurrency protection for two administrators editing the same performance. Batch operations and the global keyboard shortcut still use the shared save helper and have separate failure handling. Main-map delayed initialization and full semantic review also remain open.
 - The AST audit parses all 550 files, with 6,810 functions, 76 duplicate-body groups and 40 complexity candidates. The hashes identify the working-tree source, including pending changes.
+
+
+## Seats Management batch inventory and keyboard save
+
+- Batch actions previously wrote showtime display metadata and submitted a generic performance update. Booking availability reads the server seat map and occupancy. The batch actions now share the existing inventory endpoint with Performance Details. They send canonical seat IDs and a specific showtime, use the indexed row label and seat number to match targets, and leave booking and permanent availability rules with the server. The client excludes known booked, reserved and permanently unavailable seats. Make All Available removes applicable blocks for the selected showtime.
+- The page confirms success after the write and inventory refresh. It reports a failed write separately from a successful write followed by a failed refresh. The scoped view checks suppress updates from confirmations and requests belonging to an old selection. Sectioned map rendering takes availability status from the inventory and retains configuration section metadata.
+- Ctrl/Cmd+S now activates the open editor's Save Changes button. With no editor it issues no write or success notice. The removed shared save helper had no remaining callers. The modal, keyboard and batch tests mock network responses.
+- Batch target selection traverses the index once and uses a Set for scoped block membership. Refresh and rendering remain separate work. The update endpoint still guards concurrent booking claims on the backend. The view rebuilds bookable status from the fresh seat map and its current booking snapshot. Browser/server end-to-end testing was not run.
+- Individual seat editing still stores configuration through the performance update API. Its availability labels need a separate review because they can imply a change to the authoritative booking inventory. Full semantic review remains open.
+- The staged frontend passes 691 tests in 78 suites and the production build. All 335 tracked frontend files match staged bytes in the validation export. Scoped lint reports zero errors and 27 existing warnings. The AST audit parses all 550 files and records 6,826 functions, 75 duplicate-body groups and 41 complexity candidates. All source hashes match the scanned working tree.
