@@ -660,13 +660,13 @@ export const userProfileMethods = {
           ${bookingCount > 0 ? `
             <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
               <p class="text-yellow-800 font-semibold mb-2">
-                <i class="fas fa-ticket-alt mr-2"></i>User has ${bookingCount} booking${bookingCount > 1 ? 's' : ''}
+                <i class="fas fa-ticket-alt mr-2"></i>User has ${bookingCount} booking${bookingCount > 1 ? "s" : ""}
               </p>
               <p class="text-sm text-yellow-700">
                 All bookings associated with this user will also be permanently deleted.
               </p>
             </div>
-          ` : ''}
+          ` : ""}
           <div class="bg-red-50 border border-red-200 rounded-lg p-4">
             <p class="text-red-800 font-semibold mb-2">
               <i class="fas fa-exclamation-triangle mr-2"></i>Warning
@@ -674,7 +674,7 @@ export const userProfileMethods = {
             <ul class="text-sm text-red-700 space-y-1">
               <li>• This action cannot be undone</li>
               <li>• User account will be permanently deleted</li>
-              ${bookingCount > 0 ? `<li>• ${bookingCount} booking${bookingCount > 1 ? 's' : ''} will be permanently deleted</li>` : ''}
+              ${bookingCount > 0 ? `<li>• ${bookingCount} booking${bookingCount > 1 ? "s" : ""} will be permanently deleted</li>` : ""}
             </ul>
           </div>
         </div>
