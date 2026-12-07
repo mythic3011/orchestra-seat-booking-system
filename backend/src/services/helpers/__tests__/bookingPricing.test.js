@@ -79,6 +79,34 @@ describe("applyServerAuthoritativePricing (T4)", () => {
     )).toThrow(/Invalid booking amount/);
   });
 
+  it("accepts the largest amount representable by the booking columns", () => {
+    const result = applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1" }], performance, undefined, () => "99999999.99"
+    );
+    expect(result.totalAmount).toBe(99999999.99);
+  });
+
+  it.each([100000000, 1e308])("rejects an unstorable ticket quote (%s)", (price) => {
+    expect(() => applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1" }], performance, undefined, () => price
+    )).toThrow(/Booking amount exceeds the supported maximum/);
+  });
+
+  it("rejects an unstorable sum even when each ticket fits", () => {
+    expect(() => applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1" }, { seatId: "orchestra-a2" }],
+      performance,
+      undefined,
+      () => 50000000
+    )).toThrow(/Booking amount exceeds the supported maximum/);
+  });
+
+  it.each([1e308, "invalid", 0.001])("rejects an unrepresentable base price (%s)", (basePrice) => {
+    expect(() => applyServerAuthoritativePricing(
+      [{ seatId: "orchestra-a1" }], performance, undefined, () => ({ price: 1, basePrice })
+    )).toThrow(/Unable to price seat/);
+  });
+
   it("rejects client ticket prices that undershoot the server price", () => {
     expect(() =>
       applyServerAuthoritativePricing(

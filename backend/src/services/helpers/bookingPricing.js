@@ -1,12 +1,14 @@
 import { BadRequestError } from "#utils/errors.js";
+import { CENTS_PER_UNIT, MAX_BOOKING_AMOUNT_CENTS } from "#utils/bookingAmounts.js";
 
 const PRICE_TOLERANCE_CENTS = 1;
 
 const hasClientValue = (value) => value !== undefined && value !== null && value !== "";
-const toCents = (value) => Math.round(Number(value) * 100);
+const toCents = (value) => Math.round(value * CENTS_PER_UNIT);
+const fromCents = (cents) => cents / CENTS_PER_UNIT;
 const isWithinPriceTolerance = (amount, expectedCents) => {
-  const minimum = (expectedCents - PRICE_TOLERANCE_CENTS) / 100;
-  const maximum = (expectedCents + PRICE_TOLERANCE_CENTS) / 100;
+  const minimum = fromCents(expectedCents - PRICE_TOLERANCE_CENTS);
+  const maximum = fromCents(expectedCents + PRICE_TOLERANCE_CENTS);
   return amount >= minimum && amount <= maximum;
 };
 
@@ -41,13 +43,19 @@ export const applyServerAuthoritativePricing = (
       throw new BadRequestError(`Unable to price seat ${seatTicket.seatId}`);
     }
     const serverPrice = Number(quote?.price ?? quote);
-    const basePrice = Number(quote?.basePrice ?? serverPrice);
-
     if (!Number.isFinite(serverPrice) || serverPrice <= 0) {
       throw new BadRequestError(`Unable to price seat ${seatTicket.seatId}`);
     }
     const serverPriceCents = toCents(serverPrice);
     if (serverPriceCents <= 0) {
+      throw new BadRequestError(`Unable to price seat ${seatTicket.seatId}`);
+    }
+    totalAmountCents += serverPriceCents;
+    if (totalAmountCents > MAX_BOOKING_AMOUNT_CENTS) {
+      throw new BadRequestError("Booking amount exceeds the supported maximum");
+    }
+    const basePriceCents = toCents(Number(quote?.basePrice ?? serverPrice));
+    if (!Number.isSafeInteger(basePriceCents) || basePriceCents <= 0) {
       throw new BadRequestError(`Unable to price seat ${seatTicket.seatId}`);
     }
     if (hasClientValue(seatTicket.price)) {
@@ -62,14 +70,13 @@ export const applyServerAuthoritativePricing = (
 
     priced.push({
       ...seatTicket,
-      price: serverPriceCents / 100,
-      basePrice: toCents(basePrice) / 100,
+      price: fromCents(serverPriceCents),
+      basePrice: fromCents(basePriceCents),
       ticketTypeName: quote?.ticketTypeName ?? seatTicket.ticketTypeName,
     });
-    totalAmountCents += serverPriceCents;
   }
 
-  const totalAmount = totalAmountCents / 100;
+  const totalAmount = fromCents(totalAmountCents);
 
   if (hasClientValue(clientAmount)) {
     const numericAmount = Number(clientAmount);
