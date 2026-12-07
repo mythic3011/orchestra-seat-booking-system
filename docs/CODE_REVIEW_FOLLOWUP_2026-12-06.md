@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 477 tests passed across 57 suites; production build passed.
+- Latest isolated staged-source frontend: 481 tests passed across 58 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -671,3 +671,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Direct reads and normalized exported-AST comparison confirmed duplicate FormComponents implementations and duplicate StatsCard implementations. Existing direct consumers establish the root component modules as the implementation owners. The forms/data compatibility paths now explicitly re-export those owners, preserving exported names and import paths while removing 737 duplicated lines. This avoids separate copies drifting during later fixes; it does not claim a runtime complexity or latency improvement.
 - The isolated staged-source frontend passes all 477 tests across 57 suites and its production build after consolidation. Scoped lint passes with no errors or warnings. Existing font-resolution and mixed static/dynamic import build warnings remain.
 - Refreshed working-tree inventory parses 525/525 files with 6,410 functions, 80 duplicate-body groups and 40 complexity candidates. Every recorded source hash was verified. This includes pending working-tree source; structural parsing is not complete semantic review. Broader review, deployment acceptance and live browser/server E2E remain open.
+
+
+## Shared action button state and Settings styling
+
+- Direct source/caller inspection confirmed Settings passes `disabled` for default ticket deletion, but the shared `actionButton` discarded it. Settings also inserted a second class attribute through string replacement, which discarded the component presentation when parsed. The component now owns native disabled state and additional classes; Settings supplies its delegated action classes through that option. Existing default-type deletion guards remain in place.
+- Four DOM checks cover disabled native activation, additional classes retaining component styling, default-ticket controls and an enabled custom-ticket control. Three fail against the prior source; the enabled custom-ticket control passes. All four pass after correction. An initial test-file path mistake was corrected before reproduction; a missing loop brace was fixed after lint. No inline-handler or attribute serialization policy is changed in this slice.
+- The isolated staged-source frontend passes 481 tests in 58 suites and its production build. Scoped lint has zero errors and six existing Settings warnings. Existing font/import build warnings remain. The four focused checks also pass after the final test-only loop-brace correction. Backend tests and live browser/server E2E were not rerun. This is constant work per action button; no performance benchmark is claimed.
+
+- Refreshed AST evidence parses 526/526 files with 6,418 functions, 80 duplicate-body groups and 40 complexity candidates; every source hash matches. Pending working-tree source remains included. Full semantic review remains open.

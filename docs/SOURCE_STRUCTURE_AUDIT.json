@@ -1,5 +1,5 @@
 {
-  "head": "82075c3b987df1fb014a9613fef704d8f9598298",
+  "head": "bca2dfb99bafbcd1a6def09807b7eeea27f5d73d",
   "sourceState": "working tree",
   "files": [
     {
@@ -1940,10 +1940,10 @@
     },
     {
       "path": "frontend/src/components/FormComponents.js",
-      "sha256": "79b12fd8d0dbbc584afe3974cc30e298fbbe1ad28eb3504a2acafec262db6f5c",
-      "lines": 592,
+      "sha256": "3e7d26fe4bc21bd46b69f3438eee0c63c5695f370c42018fae93a48960fa0fca",
+      "lines": 595,
       "functionCount": 25,
-      "maxBranchScore": 8,
+      "maxBranchScore": 9,
       "maxLoopDepth": 0
     },
     {
@@ -2660,8 +2660,8 @@
     },
     {
       "path": "frontend/src/pages/admin/SettingsPage.js",
-      "sha256": "42df0682fb936cc522057b06851eb0f45e414ca69580809ad4d69ce8f8389c9c",
-      "lines": 1101,
+      "sha256": "40841ba738e0b3f4ea8f9958843836a3a20dcbb512baeafe5e599a65f50ae93b",
+      "lines": 1104,
       "functionCount": 48,
       "maxBranchScore": 21,
       "maxLoopDepth": 0
@@ -3312,6 +3312,14 @@
       "lines": 272,
       "functionCount": 22,
       "maxBranchScore": 20,
+      "maxLoopDepth": 1
+    },
+    {
+      "path": "frontend/src/utils/__tests__/actionButton.test.js",
+      "sha256": "ad3ee0e0b8fba29ba923e1636b7994c53ec0e69f560b9c6ca42180960c7367b8",
+      "lines": 30,
+      "functionCount": 8,
+      "maxBranchScore": 2,
       "maxLoopDepth": 1
     },
     {
@@ -5479,7 +5487,7 @@
     {
       "path": "frontend/src/pages/admin/SettingsPage.js",
       "name": "showTicketTypeModal",
-      "line": 675,
+      "line": 678,
       "lines": 248,
       "branches": 21,
       "nodes": 287,
