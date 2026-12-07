@@ -22,6 +22,11 @@ export const scrollbarUtils = {
     if (!el) {return null;}
 
     const config = { ...defaultOptions, ...options };
+    const existing = OverlayScrollbars(el);
+    if (existing) {
+      existing.options(config);
+      return existing;
+    }
     return OverlayScrollbars(el, config);
   },
 
