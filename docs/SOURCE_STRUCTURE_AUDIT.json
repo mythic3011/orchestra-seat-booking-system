@@ -1,5 +1,5 @@
 {
-  "head": "b7f7045c75032c5e01e9b5570cf87b4ec19ca675",
+  "head": "47d99539a0e95212f67c155a6015982ec8b97d53",
   "sourceState": "working tree",
   "files": [
     {
@@ -2652,8 +2652,8 @@
     },
     {
       "path": "frontend/src/pages/admin/SeatsManagementPage.js",
-      "sha256": "d2fb394b7911827b509768909d33fbdc4dc74b6286623fe602273b53106279ee",
-      "lines": 147,
+      "sha256": "3ec0d8247a3aada0be5aeeff7bbb90ac8109c0d61b2013c060fa17fa68d1d10f",
+      "lines": 146,
       "functionCount": 2,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
@@ -2860,9 +2860,9 @@
     },
     {
       "path": "frontend/src/pages/admin/seatsManagement/editing.js",
-      "sha256": "b87f899c3d54e7a5173f24b6d433fc08c85939a313f97af52f400a23cca9f787",
-      "lines": 859,
-      "functionCount": 54,
+      "sha256": "e2ab2283b7850dc76943594f292bcd91d15c989f8447ce67ba331994add71d8b",
+      "lines": 850,
+      "functionCount": 53,
       "maxBranchScore": 14,
       "maxLoopDepth": 1
     },
@@ -3663,6 +3663,14 @@
       "sha256": "2039a49e719ee996f063287ceb6e02b388c2e7f650695e1d34d56fa0e757f891",
       "lines": 131,
       "functionCount": 23,
+      "maxBranchScore": 2,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/seatsManagementEditing.test.js",
+      "sha256": "17db8549fca06c0b7649c23c1d7cb17085bc2298c0a045ee34da0ee9031890de",
+      "lines": 147,
+      "functionCount": 25,
       "maxBranchScore": 2,
       "maxLoopDepth": 0
     },
@@ -5270,7 +5278,7 @@
       {
         "path": "frontend/src/pages/admin/seatsManagement/editing.js",
         "name": "<anonymous>",
-        "line": 522
+        "line": 521
       },
       {
         "path": "frontend/src/pages/admin/seatsManagement/map.js",

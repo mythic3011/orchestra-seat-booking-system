@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 679 tests passed across 77 suites. The production build passed.
+- Latest isolated staged-source frontend: 685 tests passed across 78 suites. The production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -904,3 +904,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - Seven draft and stale-context checks fail against the previous implementation. The updated editor suite passes 19 checks, including the preview overlay test. The isolated frontend passes 679 tests in 77 suites and builds successfully. All 334 tracked frontend files match their staged bytes in the validation export. Scoped lint reports four existing warnings and zero errors.
 - The method is composed into the performances page, but source search found no active UI binding for the separate ShowtimeActions seat-edit button. The tests call the method directly. The active Seats Management editor has its own apply and save flow and still requires review. Backend tests and live browser/server E2E were not rerun.
 - The AST audit parses 549 of 549 files and records 6,786 functions, 76 duplicate-body groups and 40 complexity candidates. The hashes identify the scanned working tree, including pending source. Full semantic review remains open.
+
+
+## Seats Management editor save and cleanup
+
+- Apply used to write directly to the selected showtime. Cancel left those changes in memory. The editor also closed before saving and announced success even when the shared save helper caught an API error. Four tests reproduce the original problems, including delayed map setup after close.
+- The editor now writes to a draft and sends the showtimes field through the existing performance update API. It copies the edited showtime and preserves the other entries. The current page adopts the draft only after the request succeeds. On failure, the open editor retains the draft and enables retry. An in-flight save disables further editor actions. Page cleanup releases the modal and suppresses late completion for that view. Requests already sent can still complete on the server.
+- Each modal owns its delegated actions, tooltip and pan/zoom. The map is initialized after the modal opens, with no extra setup timer. Closing releases its resources. Sectioned layouts use the full seat ID from the seat-map index, and pricing section zero now survives option rendering. A Set supports expected constant-time selection membership. The editor still regenerates the map and rebuilds tooltip details on selection changes.
+- The six editor regressions pass. They exercise the installed modal component with its animations disabled and mock the API, tooltip, pan/zoom and map renderer. The full staged frontend passes 685 tests in 78 suites and builds. All 335 tracked frontend files match their staged bytes in the validation export. Scoped lint has zero errors and 27 existing warnings. Backend and browser/server end-to-end tests were not rerun.
+- The update API still replaces the showtime collection. This slice adds no server-side concurrency protection for two administrators editing the same performance. Batch operations and the global keyboard shortcut still use the shared save helper and have separate failure handling. Main-map delayed initialization and full semantic review also remain open.
+- The AST audit parses all 550 files, with 6,810 functions, 76 duplicate-body groups and 40 complexity candidates. The hashes identify the working-tree source, including pending changes.
