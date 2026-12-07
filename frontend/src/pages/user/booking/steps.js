@@ -1,3 +1,4 @@
+import $ from "jquery";
 import dayjs from "dayjs";
 import { escapeHtml } from "@utils/utils.js";
 import {
@@ -14,8 +15,11 @@ import { ZonePricing } from "@utils/booking/zonePricing.js";
 import { generateFullId, getDisplayLabel, displayedSeatNumber, shouldOmitSeatIndex } from "@utils/seatIdHelper.js";
 import { placeBookingButtonLabel } from "@utils/booking/bookingStatusCopy.js";
 
+import { beginBookingRender, invalidateBookingPage } from "./lifecycle.js";
+
 export const bookingStepMethods = {
   resetState() {
+    invalidateBookingPage(this);
     this.performanceData = null;
     this.selectedSeats = [];
     this.seatTicketTypes = {};
@@ -29,14 +33,19 @@ export const bookingStepMethods = {
   },
 
   async renderBookingForm() {
+    const task = beginBookingRender(this);
+    if (!task.isCurrent()) {return;}
+    const $root = $(task.root);
     const venue = this.performanceData.venue;
     const layout = venue?.layout || { sections: [] };
     let bookedSeats;
     try {
       bookedSeats = await this.getBookedSeats();
     } catch (error) {
+      if (!task.isCurrent()) {return;}
+      this.cleanupBookingInteractions();
       console.error("Error loading booked seats:", error);
-      $("#bookingContent").html(`
+      $root.html(`
         <div class="max-w-2xl mx-auto text-center py-16">
           <div class="bg-amber-50 border border-amber-200 rounded-lg p-8">
             <i class="fas fa-exclamation-triangle text-4xl text-amber-600 mb-4"></i>
@@ -46,14 +55,13 @@ export const bookingStepMethods = {
           </div>
         </div>
       `);
-      $(document)
-        .off("click", "#retryAvailability")
-        .on("click", "#retryAvailability", async () => {
-          await this.renderBookingForm();
-        });
+      $root.find("#retryAvailability").one("click", async () => {
+        if (task.isCurrent()) {await this.renderBookingForm();}
+      });
       return;
     }
 
+    if (!task.isCurrent()) {return;}
     const pricingSections = this.getPricingSections();
 
     const seatDetails = bookedSeats.reduce((acc, id) => {
@@ -120,6 +128,7 @@ export const bookingStepMethods = {
     );
 
     const stepContent = await this.renderStepContent();
+    if (!task.isCurrent()) {return;}
     const content = `
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-8">
@@ -172,7 +181,8 @@ export const bookingStepMethods = {
       </div>
     `;
 
-    $("#bookingContent").html(content);
+    this.cleanupBookingInteractions();
+    $root.html(content);
     this.attachEventListeners();
   },
 

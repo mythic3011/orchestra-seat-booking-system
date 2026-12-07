@@ -33,6 +33,7 @@ import { generateFullId, getDisplayLabel, parseSeatId, extractSection, extractRo
 import { bookingOutcomeCopy, placeBookingButtonLabel } from "@utils/booking/bookingStatusCopy.js";
 import { notify } from "@utils/ui/notification.js";
 import { escapeHtml } from "@utils/utils.js";
+import { captureBookingPage } from "./booking/lifecycle.js";
 import { bookingZoomMethods } from "./booking/zoom.js";
 import { bookingStepMethods } from "./booking/steps.js";
 import { bookingInteractionMethods } from "./booking/interaction.js";
@@ -74,6 +75,8 @@ export default {
   ...bookingZoomMethods,
   async afterRender(params) {
     this.resetState();
+    const task = captureBookingPage(this);
+    if (!task.isCurrent()) {return;}
 
     const performanceId = params?.performance || params?.id || params?.p;
     const showtimeId = params?.showtime;
@@ -86,6 +89,7 @@ export default {
     try {
       if (showtimeId && showtimeId !== "undefined") {
         const performances = await performanceService.getAll();
+        if (!task.isCurrent()) {return;}
         this.performanceData = performances.find((p) => {
           if (!p.showtimes || !Array.isArray(p.showtimes)) {return false;}
           return p.showtimes.some((st) => st && st.id === showtimeId);
@@ -95,7 +99,9 @@ export default {
           this.selectedShowtimeId = showtimeId;
         }
       } else if (performanceId && performanceId !== "undefined") {
-        this.performanceData = await performanceService.getById(performanceId);
+        const performance = await performanceService.getById(performanceId);
+        if (!task.isCurrent()) {return;}
+        this.performanceData = performance;
       }
 
       if (!this.performanceData) {
@@ -105,6 +111,7 @@ export default {
 
       await this.renderBookingForm();
     } catch (error) {
+      if (!task.isCurrent()) {return;}
       console.error("Error loading performance:", error);
       this.showError("Failed to load performance data. Please check your connection and try again.", 5);
     }

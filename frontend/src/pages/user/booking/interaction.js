@@ -15,6 +15,8 @@ import { bookingOutcomeCopy } from "@utils/booking/bookingStatusCopy.js";
 import { notify } from "@utils/ui/notification.js";
 import { escapeHtml } from "@utils/utils.js";
 
+import { captureBookingPage, invalidateBookingPage } from "./lifecycle.js";
+
 const interactionStates = new WeakMap();
 let nextInteractionId = 0;
 
@@ -48,7 +50,8 @@ export const bookingInteractionMethods = {
       tooltipCleanup: null,
     };
     interactionStates.set(this, state);
-    const isCurrent = () => interactionStates.get(this) === state && root.isConnected;
+    const pageTask = captureBookingPage(this);
+    const isCurrent = () => interactionStates.get(this) === state && pageTask.isCurrent();
     const self = this;
 
     $root
@@ -132,7 +135,7 @@ export const bookingInteractionMethods = {
         if (self.selectedSeats.length > 0) {
           self.bookingStep = 2;
           await self.renderBookingForm();
-          self.updateProgressSteps();
+          if (pageTask.isCurrent()) {self.updateProgressSteps();}
         } else {
           notify.warning("Please select at least one seat");
         }
@@ -144,7 +147,7 @@ export const bookingInteractionMethods = {
         const ticketData = $(this).data("ticket");
         self.seatTicketTypes[seat] = ticketData;
         await self.renderBookingForm();
-        self.updateProgressSteps();
+        if (pageTask.isCurrent()) {self.updateProgressSteps();}
       });
 
     $root
@@ -152,14 +155,14 @@ export const bookingInteractionMethods = {
         const seat = $(this).data("seat");
         delete self.seatTicketTypes[seat];
         await self.renderBookingForm();
-        self.updateProgressSteps();
+        if (pageTask.isCurrent()) {self.updateProgressSteps();}
       });
 
     $root
       .on(`click${state.namespace}`, "#backToSeats", async function () {
         self.bookingStep = 1;
         await self.renderBookingForm();
-        self.updateProgressSteps();
+        if (pageTask.isCurrent()) {self.updateProgressSteps();}
       });
 
     $root
@@ -170,7 +173,7 @@ export const bookingInteractionMethods = {
         if (allAssigned) {
           self.bookingStep = 3;
           await self.renderBookingForm();
-          self.updateProgressSteps();
+          if (pageTask.isCurrent()) {self.updateProgressSteps();}
         } else {
           notify.warning("Please assign ticket types to all seats");
         }
@@ -180,7 +183,7 @@ export const bookingInteractionMethods = {
       .on(`click${state.namespace}`, "#backToTickets", async function () {
         self.bookingStep = 2;
         await self.renderBookingForm();
-        self.updateProgressSteps();
+        if (pageTask.isCurrent()) {self.updateProgressSteps();}
       });
 
     $root
@@ -207,14 +210,14 @@ export const bookingInteractionMethods = {
 
         self.bookingStep = 4;
         await self.renderBookingForm();
-        self.updateProgressSteps();
+        if (pageTask.isCurrent()) {self.updateProgressSteps();}
       });
 
     $root
       .on(`click${state.namespace}`, "#backToReview", async function () {
         self.bookingStep = 3;
         await self.renderBookingForm();
-        self.updateProgressSteps();
+        if (pageTask.isCurrent()) {self.updateProgressSteps();}
       });
 
     $root
@@ -268,7 +271,12 @@ export const bookingInteractionMethods = {
     });
   },
 
+  cleanupBookingInteractions() {
+    releaseInteractions(this);
+  },
+
   cleanup() {
+    invalidateBookingPage(this);
     releaseInteractions(this);
   },
 
