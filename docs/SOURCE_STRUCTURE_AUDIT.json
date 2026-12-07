@@ -1,5 +1,5 @@
 {
-  "head": "b188806e778e25cbe19ec3b80242a82b6ed240e5",
+  "head": "9c46a961759a2f45347e325eb61dbb7783db1b12",
   "sourceState": "working tree",
   "files": [
     {
@@ -1980,9 +1980,9 @@
     },
     {
       "path": "frontend/src/components/PerformanceFilter.js",
-      "sha256": "d2294f703595fe91a8103e19bbec91808251a09e8d14d4be095c2ac6ed77780b",
-      "lines": 715,
-      "functionCount": 62,
+      "sha256": "570093b8fbe1479f70b3caeb44f4b6d392187f51c82d35a7d68f96acfefcc10f",
+      "lines": 722,
+      "functionCount": 63,
       "maxBranchScore": 14,
       "maxLoopDepth": 1
     },
@@ -3399,6 +3399,14 @@
       "sha256": "09c2bf6f630f9227c00fc99ff5d573afa1457192c35974c338b08235d5e1e377",
       "lines": 31,
       "functionCount": 5,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/performanceFilterHistory.test.js",
+      "sha256": "179b9e2878396d55f8d5a1622f84d651981aa5107fc2d0240dbc4b1e0af3bd0f",
+      "lines": 83,
+      "functionCount": 12,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },

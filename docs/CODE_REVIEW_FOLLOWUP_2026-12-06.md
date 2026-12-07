@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 371 tests passed across 46 suites; production build passed.
+- Latest isolated staged-source frontend: 377 tests passed across 47 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -539,3 +539,13 @@ verification. The observed counts above describe the run, not preset compliance.
 - The isolated staged-source frontend passes 371 tests in 46 suites and its production build. Scoped lint has zero errors and six existing console warnings. Existing font/import build warnings remain. Backend source is unchanged and was not rerun. Live browser/server acceptance and complete semantic review remain open.
 
 - Refreshed AST inventory parses 514/514 files with 6,184 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Performance-filter history synchronization
+
+- `URLQueryManager` notified subscribers on browser history changes, but `PerformanceFilter` did not subscribe. Controls, filter state and results stayed on the preceding query. The filter now reads manager state, updates its own controls and notifies result consumers on history notifications. It cancels pending debounced search and hides/releases old autocomplete rows before notification, preventing stale interaction from overwriting the restored query.
+- Filter-owned URL writes use the manager's existing silent option to avoid recursive/duplicate notifications. Applying history emits without writing history, preserving unrelated query values and fragments during that operation. Manager destruction clears this subscription with its other subscribers; URL-disabled filters remain independent.
+- Six real-component tests reproduce four failures against the previous source, with ordinary input and teardown/disabled behavior as controls. They check bidirectional query restoration, omitted defaults, subscriber-visible filtered results, stale timer/row disposal and no history rewrite. The isolated frontend passes 377 tests in 47 suites and its production build. Scoped lint has zero errors and one existing console warning. Existing font/import build warnings remain. Backend source is unchanged and was not rerun.
+- The subscription stores one callback per live filter; each history notification updates the fixed filter schema plus existing consumer filtering/rendering costs. These are DOM/history-event checks, not live-browser navigation acceptance. Both listing-page callers still initially pass the unfiltered catalogue to display despite initializing filter controls from URL state; this is a separate confirmed source lead requiring page-level regression coverage. Multi-showtime date matching and full semantic review also remain open.
+
+- Refreshed AST inventory parses 515/515 files with 6,197 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
