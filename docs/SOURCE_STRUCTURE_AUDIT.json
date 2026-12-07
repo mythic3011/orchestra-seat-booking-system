@@ -1,5 +1,5 @@
 {
-  "head": "a5f27378aaab2af6fb6c5fc92745bd4b1228eed1",
+  "head": "d6e01695b4c262f31398eddf5cc3434d9fa1160f",
   "sourceState": "working tree",
   "files": [
     {
@@ -1948,8 +1948,8 @@
     },
     {
       "path": "frontend/src/components/ImageUpload.js",
-      "sha256": "f8932c8b1500d06eb3a7d09b408e1290ad65e1189739c24198d9e8adedf04594",
-      "lines": 222,
+      "sha256": "2ade3da24523e49793550f6c4e87d4a709e8d6ed0a2a982ce1897d2a1ca08486",
+      "lines": 221,
       "functionCount": 10,
       "maxBranchScore": 13,
       "maxLoopDepth": 0
@@ -2444,10 +2444,10 @@
     },
     {
       "path": "frontend/src/components/forms/ImageUpload.js",
-      "sha256": "d1602158c7516f318578a01d5aa3dabad032f19035beae59be64d2773baadc76",
-      "lines": 180,
-      "functionCount": 7,
-      "maxBranchScore": 10,
+      "sha256": "488d3e07b82d034b667590746f3463b41a717e759c62757fb16cbc3766ee37b7",
+      "lines": 8,
+      "functionCount": 0,
+      "maxBranchScore": 0,
       "maxLoopDepth": 0
     },
     {
@@ -3412,9 +3412,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/imageUploadLifecycle.test.js",
-      "sha256": "0ecf23a9de64b59259b42855484e62ba1238153856871ab4ed9cc9c5580e0f2b",
-      "lines": 41,
-      "functionCount": 17,
+      "sha256": "4e7253d69f096c56f34a0570d72a60eade5877df077d048a9f1c5723b6d2f837",
+      "lines": 48,
+      "functionCount": 18,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -4825,30 +4825,6 @@
         "path": "frontend/src/components/data/EmptyState.js",
         "name": "createEmptyState",
         "line": 1
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/ImageUpload.js",
-        "name": "createImageUpload",
-        "line": 9
-      },
-      {
-        "path": "frontend/src/components/forms/ImageUpload.js",
-        "name": "createImageUpload",
-        "line": 9
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/components/ImageUpload.js",
-        "name": "getImageDataURL",
-        "line": 184
-      },
-      {
-        "path": "frontend/src/components/forms/ImageUpload.js",
-        "name": "getImageDataURL",
-        "line": 144
       }
     ],
     [

@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 553 tests passed across 66 suites; production build passed.
+- Latest isolated staged-source frontend: 561 tests passed across 66 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -780,3 +780,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - The isolated frontend passes 553 tests in 66 suites and its production build. Scoped lint has zero errors and eight existing warnings (console statements and an unused create-helper option). Existing font/import build warnings remain. Final import ordering and cleanup-wiring assertions were verified by the focused suites. Backend tests and live browser/server E2E were not rerun.
 - Current handler/selection metadata is constant per initialized input, but pending reads/uploads can accumulate if providers do not cancel them; no heap or latency bound for that external work is claimed. Independent `getImageDataURL` reads, actual image content/type validation, upload URL handling, generated markup serialization, and `components/forms/ImageUpload.js` remain outside this correction. The forms copy differs in API/formatting and was not silently consolidated. Its broader owner/consumer audit remains open.
 - Refreshed AST evidence parses 535/535 files with 6,579 functions, 78 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. The lower duplicate count partly reflects the modified root implementation diverging from the legacy forms copy, not removal of both copies. Pending source remains included; full semantic review remains open.
+
+
+## One image-upload owner across component paths
+
+- Direct reads confirm both component modules export the same five names; active direct consumers and the main component barrel use the root owner. The forms barrel exposes its legacy copy. Full source comparison found its creation function equivalent under normalized AST comparison except for the root's unused destructured `maxSize` option. That unused creation option is removed; upload validation still owns and uses its `maxSize` option in initialization/file handling. The creation body/remaining parameter AST is unchanged.
+- The legacy forms path now explicitly re-exports the root's five functions rather than maintaining a second implementation. Both import paths therefore share the same input-state WeakMap and lifecycle corrections, preserving import/export names. The old forms lifecycle is intentionally upgraded rather than claimed behavior-identical: its duplicate listeners and stale callbacks are confirmed defects. No active direct first-party forms-path caller was found outside its barrel.
+- The eight existing lifecycle cases now run through both public paths. Before consolidation, seven forms-path checks fail while all eight root checks and the forms ordinary-selection control pass. After consolidation, all sixteen pass. The isolated frontend passes 561 tests in 66 suites and its production build. Scoped lint has zero errors and three existing console warnings. Existing font/import build warnings remain; no backend or live browser/server E2E rerun is claimed.
+- Consolidation removes the legacy implementation and its separate lifecycle state, preventing future fixes from drifting between paths. No asymptotic, bundle-size, heap or latency improvement is claimed. Independent image-data reads, actual upload cancellation/server effects, content/URL handling, markup serialization and route teardown remain open.
+- Refreshed AST evidence parses 535/535 files with 6,573 functions, 76 duplicate-body groups and 40 complexity candidates. Every source hash matches. Pending source remains included; full semantic review remains open.
