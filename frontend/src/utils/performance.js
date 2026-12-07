@@ -85,13 +85,16 @@ export const performanceOptimizer = {
 
   createVirtualScroller(container, items, renderItem, itemHeight = 50) {
     const $container = $(container);
-    const totalHeight = items.length * itemHeight;
-    const visibleItems = Math.ceil($container.height() / itemHeight) + 2;
-
-    let scrollTop = $container.scrollTop();
-    let startIndex = Math.floor(scrollTop / itemHeight);
+    let frame = null;
+    let destroyed = false;
 
     const render = () => {
+      if (destroyed) { return; }
+      const totalHeight = items.length * itemHeight;
+      const viewportHeight = $container.height();
+      const visibleItems = Math.ceil(viewportHeight / itemHeight) + 2;
+      const scrollTop = Math.max(0, Math.min($container.scrollTop(), Math.max(0, totalHeight - viewportHeight)));
+      const startIndex = Math.floor(scrollTop / itemHeight);
       const endIndex = Math.min(startIndex + visibleItems, items.length);
       const visibleData = items.slice(startIndex, endIndex);
 
@@ -107,23 +110,30 @@ export const performanceOptimizer = {
           </div>
         </div>
       `);
+      $container.scrollTop(scrollTop);
+    };
+    const onScroll = () => {
+      if (destroyed || frame !== null) { return; }
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        render();
+      });
     };
 
-    $container.on(
-      "scroll",
-      this.throttle(() => {
-        scrollTop = $container.scrollTop();
-        startIndex = Math.floor(scrollTop / itemHeight);
-        render();
-      }, 100)
-    );
-
     render();
+    $container.on("scroll", onScroll);
 
     return {
       update: (newItems) => {
+        if (destroyed) { return; }
         items = newItems;
         render();
+      },
+      destroy: () => {
+        destroyed = true;
+        $container.off("scroll", onScroll);
+        if (frame !== null) { cancelAnimationFrame(frame); }
+        frame = null;
       },
     };
   },
