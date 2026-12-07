@@ -985,3 +985,10 @@ verification. The observed counts above describe the run, not preset compliance.
 - Checkout adds each quoted price to the total during the pricing loop. It removes the second traversal and repeat conversion of each ticket price. Runtime and result space are still O(T) for T tickets.
 - Four boundary checks fail against the previous source. All 240 backend tests across 38 suites pass in an isolated checkout with the pricing change. These checks exercise the pricing helper without a live database.
 - The AST audit parses all 551 JavaScript-family files with 6,863 functions, 75 duplicate-body groups and 43 complexity candidates. The inventory includes working-tree source and records its hashes. Review of malformed server pricing rows and individual-seat availability writes remains open.
+
+## Performance Details seat-map pricing lookup
+
+- An empty pricing row could stop either admin seat-map layout from rendering. The sectioned renderer and its tooltip now use the shared seat-details builder, with the same display names, first matching row, and blocked-seat timestamp. The simple grid keeps its first-row display price rule and can render when that row is empty.
+- The sectioned renderer indexes P pricing rows once and looks up S seats by name or tier in expected O(P + S) time, replacing an O(P × S) worst-case catalog scan. Each construction uses O(P) pricing index space and O(S) seat-detail output space.
+- Both regressions fail against the previous source. The isolated frontend passes 714 tests in 79 suites and builds successfully. The regressions verify data passed to the renderer and tooltip in a controlled DOM. Scoped lint reports zero errors and 20 existing warnings. Live browser, server, and checkout pricing behavior were outside this check.
+- The AST audit parses all 551 files with 6,864 functions, 75 duplicate-body groups and 43 complexity candidates. All recorded hashes match the scanned working tree. Server pricing-row validation remains open. The model allows null JSON values, and the performance update accepts these fields without an explicit row contract.

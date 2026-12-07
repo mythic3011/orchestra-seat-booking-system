@@ -1,5 +1,5 @@
 {
-  "head": "af0b0e84e252836cc24aab6160cacfeee2017afa",
+  "head": "c2626395634da7e39fe2a4efd04cde8c882d5e60",
   "sourceState": "working tree",
   "files": [
     {
@@ -2788,10 +2788,10 @@
     },
     {
       "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
-      "sha256": "9156d58ac5456b77fb7cfe4aadc07328416c481e8128d0fb4155cf75384b13c3",
-      "lines": 1090,
-      "functionCount": 55,
-      "maxBranchScore": 17,
+      "sha256": "9b1362d996326fe41c2afb854364fba51a642c36b55cc4a952a96666e47ff0af",
+      "lines": 1058,
+      "functionCount": 54,
+      "maxBranchScore": 15,
       "maxLoopDepth": 2
     },
     {
@@ -3644,9 +3644,9 @@
     },
     {
       "path": "frontend/src/utils/__tests__/seatMapSetup.test.js",
-      "sha256": "b9683593b0b23190e40b34cdc523a8ee0a02dd12b7a5cd625bdb8d3080b441c9",
-      "lines": 81,
-      "functionCount": 14,
+      "sha256": "52e041eea5e979e0b3f8cf1ec0c94bc73927270750d295d0da807389ff888ca8",
+      "lines": 124,
+      "functionCount": 16,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
@@ -5161,7 +5161,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "computeRowLabel",
-        "line": 382
+        "line": 350
       },
       {
         "path": "frontend/src/pages/user/booking/interaction.js",
@@ -5183,7 +5183,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "getSectionName",
-        "line": 501
+        "line": 469
       }
     ],
     [
@@ -5195,7 +5195,7 @@
       {
         "path": "frontend/src/pages/admin/performanceDetails/seatMap.js",
         "name": "renderTierBadge",
-        "line": 518
+        "line": 486
       }
     ],
     [
