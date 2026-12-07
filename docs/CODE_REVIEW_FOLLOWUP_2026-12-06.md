@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 433 tests passed across 53 suites; production build passed.
+- Latest isolated staged-source frontend: 441 tests passed across 54 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -623,3 +623,14 @@ verification. The observed counts above describe the run, not preset compliance.
 - Constants loading adds a cached dependency to the two administrative consumers. Performance loading keeps it parallel with catalogue/venue reads; settings waits before ticket-type classification. Pricing rendering retains O(S x T) output work for S sections and T ticket types. No browser startup-latency or production performance claim is made. Venue-template consumption, settings listener/request lifecycle, complete renderer escaping, modal ownership and full semantic review remain open.
 
 - Refreshed AST inventory parses 521/521 files with 6,353 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Pricing-section HTML attributes and removal confirmation
+
+- Section names were inserted directly into input value attributes, truncating ordinary names containing quotes and allowing element/attribute injection from controlled strings. Base-price and per-ticket-price attribute values had the same serialization gap. The renderer now uses the existing shared `escapeHtml` owner for all three fields. Number-input sanitization still applies to invalid numeric strings; attribute serialization does not make them valid prices or change zero/empty-value policy.
+- The removal confirmation interpolated section name, tier and base price as HTML. Those display values now use the same serializer. The existing removal/cancellation flow and underlying section data remain unchanged. This does not qualify the modal's asynchronous state ownership or other notification paths.
+- Seven checks reproduce failures against the previous source: three attribute-boundary injections, three confirmation-markup injections and an ordinary punctuation/numeric-value round trip. A cancellation control is added; all eight pass. Tests establish DOM element/attribute injection and literal-text preservation, not browser script execution or production exploit reachability. Malformed price fixtures test the renderer boundary without claiming that server-side numeric validation accepts them.
+- The isolated frontend passes 441 tests in 54 suites and its production build. Initial lint found three quote-style errors in the new test; after correction, the eight focused tests and scoped lint pass with zero errors and four existing source warnings. Existing font/import build warnings remain. Backend source is unchanged and was not rerun.
+- Serialization adds work proportional to displayed string lengths; section/ticket rendering retains its existing O(S x T) output structure. Remaining showtime-editor templates, notifications, settings listener/request lifecycle, modal ownership and complete semantic review remain open.
+
+- Refreshed AST inventory parses 522/522 files with 6,364 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

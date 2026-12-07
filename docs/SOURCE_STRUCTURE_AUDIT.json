@@ -1,5 +1,5 @@
 {
-  "head": "161f2c191493d4ef2bc16a284574d068e830ee19",
+  "head": "2ff1cc9ad1c76448322879346692a1f2653d360b",
   "sourceState": "working tree",
   "files": [
     {
@@ -2836,7 +2836,7 @@
     },
     {
       "path": "frontend/src/pages/admin/performances/showtimeEditor.js",
-      "sha256": "070fe1b48798d04e02f331096eda26ed1ea177834adcfe188eaea109faf5eda0",
+      "sha256": "c0d4b589630bb19e270160b19ad6e0763c94f9a31ce4580a90b72322d7260c9f",
       "lines": 1121,
       "functionCount": 59,
       "maxBranchScore": 12,
@@ -3479,6 +3479,14 @@
       "sha256": "e84074b27ecf4ae216f6db75d803400fc39907d6c35e20b3af7aac561f2c08cf",
       "lines": 88,
       "functionCount": 25,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/pricingSectionsEscaping.test.js",
+      "sha256": "9a46de14f20d126ee58a725c5ab7e824b02afbcb2e5b7b22ef6720592164f7a4",
+      "lines": 47,
+      "functionCount": 11,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
     },
