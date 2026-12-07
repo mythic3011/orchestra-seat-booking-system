@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 344 tests passed across 43 suites; production build passed.
+- Latest isolated staged-source frontend: 354 tests passed across 44 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -507,3 +507,14 @@ verification. The observed counts above describe the run, not preset compliance.
 - Fixed listeners and the search timer are bounded per live component; suggestion listeners use O(R) state for R currently rendered results and are released on replacement. The internal search path supplies at most ten suggestions, while direct public calls can supply more. URL synchronization still uses the existing generic value parser and filter schema: numeric/boolean-looking search values and multi-showtime date semantics remain review leads. Search-index construction, fuzzy-search cost and live browser keyboard/navigation acceptance are not qualified by these DOM/timer checks. Complete semantic review remains open.
 
 - Refreshed AST inventory parses 511/511 files with 6,138 functions, 96 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.
+
+
+## Declared text URL parameters and serializer ownership
+
+- The generic URL parser converted text filter values such as `0`, `001`, `false`, `true` and `null` before the filter consumed them. This lost leading zeros, silently disabled some searches, or raised `trim is not a function`. URL reads now retain strings for fields whose existing default value declares text. Other fields keep the existing generic conversion. Caller tracing found the performance filter's explicit text defaults and the seat-management caller's nullable IDs; nullable-ID conversion is unchanged.
+- History updates now call the existing query-string owner instead of duplicating default/empty-value filtering and encoding. Query/full-URL generation and history updates retain the same serializer. Both paths still traverse P current parameters in O(P) work plus URL encoding costs; this consolidates behavior without an asymptotic improvement.
+- Ten tests cover eight regressions reproduced against the previous source and controls for generic conversion and serialization of defaults, empty values, punctuation, false and zero. They also exercise real filter application, input values, URL round trips and manager popstate notifications. All pass. The isolated frontend passes 354 tests in 44 suites and its production build; scoped lint has no errors and one existing console warning. Existing font/import build warnings remain. Backend source is unchanged and was not rerun.
+- This uses declared text defaults, not a new general validation schema. Numeric parameter bounds, unknown keys, nullable-ID semantics and filter-page back/forward UI synchronization remain separate review concerns. Live browser/server acceptance and complete semantic coverage remain open.
+- A fresh GitHub open-PR query returns an empty list. Git registers only the main checkout, and the filesystem has no `orchestra-pr-*` paths remaining. This verifies the current queue/cleanup state; it does not qualify unrelated pending source for delivery.
+
+- Refreshed AST inventory parses 512/512 files with 6,151 functions, 95 duplicate-body groups and 40 complexity candidates. Every recorded source hash matches. Pending working-tree source remains included.

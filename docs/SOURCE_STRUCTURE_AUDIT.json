@@ -1,5 +1,5 @@
 {
-  "head": "c8ce06b00341d1297f3060b71564ce69e09aed63",
+  "head": "e1d956ed2565e63bd90b5f19b41ec9db642b482c",
   "sourceState": "working tree",
   "files": [
     {
@@ -3483,6 +3483,14 @@
       "maxLoopDepth": 0
     },
     {
+      "path": "frontend/src/utils/__tests__/urlParameterTypes.test.js",
+      "sha256": "ee3fa6c9e4241be1b7a6744ab836ab6a408d58a957386fafa88e35d88781fef9",
+      "lines": 50,
+      "functionCount": 14,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
       "path": "frontend/src/utils/__tests__/virtualScroller.test.js",
       "sha256": "c8f4e84e29c105bce07018f4fcfd44a4b5231d59aebf90be5f370d9fbee66552",
       "lines": 84,
@@ -3660,9 +3668,9 @@
     },
     {
       "path": "frontend/src/utils/core/URLQueryManager.js",
-      "sha256": "b8373c017744e05d1ce62b0e463b440c198db6a2098f6fc64f2c4e44c3a6aa51",
-      "lines": 219,
-      "functionCount": 25,
+      "sha256": "6c870140f79b9c54eb7f6986e0c1d47508c0f3137eaf5dd264e11c72d006bea8",
+      "lines": 210,
+      "functionCount": 24,
       "maxBranchScore": 6,
       "maxLoopDepth": 1
     },
@@ -5258,18 +5266,6 @@
         "path": "frontend/src/services/validationService.js",
         "name": "validateAge",
         "line": 68
-      }
-    ],
-    [
-      {
-        "path": "frontend/src/utils/core/URLQueryManager.js",
-        "name": "<anonymous>",
-        "line": 37
-      },
-      {
-        "path": "frontend/src/utils/core/URLQueryManager.js",
-        "name": "<anonymous>",
-        "line": 191
       }
     ],
     [
