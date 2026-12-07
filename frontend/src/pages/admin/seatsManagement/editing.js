@@ -3,6 +3,7 @@ import $ from "jquery";
 import Swal from "sweetalert2";
 import { createModal, openModal, closeModal } from "@components/Modal.js";
 import { batchUpdateSeatStatus, performanceService } from "@services/performanceService.js";
+import { bookingService } from "@services/bookingService.js";
 import { buildSeatDetails, buildSeatStatusMap, getSeatStatus } from "@utils/seatStatusCalculator.js";
 import { getSeatStatusColor, TailwindColors } from "@utils/colors.js";
 import { seatUtils } from "@utils/booking/seatUtils.js";
@@ -359,8 +360,10 @@ export const seatEditingMethods = {
       return;
     }
     const root = document.getElementById("seatMapContainer");
+    const bookingLoad = this.bookingLoad;
     const isCurrent = () => root?.isConnected && document.getElementById("seatMapContainer") === root &&
-      this.selectedPerformance === performance && this.selectedShowtime === showtime;
+      this.selectedPerformance === performance && this.selectedShowtime === showtime &&
+      this.bookingLoad === bookingLoad;
     const apply = async (status, matches, popup) => {
       if (!isCurrent() || performance.seatMap?.indexMap !== indexMap ||
           pendingBatches.has(this) || seatEditors.get(this)?.saving) {return;}
@@ -392,11 +395,16 @@ export const seatEditingMethods = {
         if (!isCurrent()) {return;}
         if (Swal.getPopup() === popup) {Swal.close();}
         try {
-          const refreshed = await performanceService.getById(performance.id);
+          const [refreshed, bookings] = await Promise.all([
+            performanceService.getById(performance.id),
+            bookingService.fetchBookingsByShowtime(performance.id, showtimeId),
+          ]);
           if (!isCurrent()) {return;}
           if (!refreshed?.seatMap?.indexMap) {throw new Error("Seat map unavailable");}
+          const statusMap = buildSeatStatusMap(bookings, refreshed.seatMap, showtimeId);
           performance.seatMap = refreshed.seatMap;
-          this.seatStatusMap = buildSeatStatusMap(this.bookingsData, refreshed.seatMap, showtimeId);
+          this.bookingsData = bookings;
+          this.seatStatusMap = statusMap;
           this.renderSeatMap();
           this.updateStats();
         } catch {

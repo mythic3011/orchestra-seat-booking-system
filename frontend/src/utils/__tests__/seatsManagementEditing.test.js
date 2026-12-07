@@ -1,10 +1,11 @@
 import $ from "jquery";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-const { update, updateInventory, getById, fire, getPopup, notify, panzoom, dispose, tooltipDestroy } = vi.hoisted(() => ({
+const { update, updateInventory, getById, fetchBookings, fire, getPopup, notify, panzoom, dispose, tooltipDestroy } = vi.hoisted(() => ({
   update: vi.fn(),
   updateInventory: vi.fn(),
   getById: vi.fn(),
+  fetchBookings: vi.fn(),
   fire: vi.fn(),
   getPopup: vi.fn(),
   notify: { error: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() },
@@ -15,6 +16,9 @@ const { update, updateInventory, getById, fire, getPopup, notify, panzoom, dispo
 vi.mock("@services/performanceService.js", () => ({
   performanceService: { update, getById },
   batchUpdateSeatStatus: updateInventory,
+}));
+vi.mock("@services/bookingService.js", () => ({
+  bookingService: { fetchBookingsByShowtime: fetchBookings },
 }));
 vi.mock("sweetalert2", () => ({ default: { fire, getPopup, close: vi.fn() } }));
 vi.mock("@utils/ui/notification.js", () => ({ notify }));
@@ -47,6 +51,7 @@ beforeEach(() => {
   update.mockReset().mockResolvedValue({});
   updateInventory.mockReset().mockResolvedValue({});
   getById.mockReset();
+  fetchBookings.mockReset().mockResolvedValue([]);
   fire.mockReset();
   getPopup.mockReset();
   panzoom.mockReturnValue({ dispose });
@@ -351,6 +356,56 @@ test("a completed update followed by a failed refresh reports that distinction",
   expect(updateInventory).toHaveBeenCalledExactlyOnceWith("p1", "s1", ["level-2-aa1", "level-2-a11"], "blocked");
   expect(notify.warning).toHaveBeenCalledWith("Seats were updated. Reload to see their current status.");
   expect(notify.error).not.toHaveBeenCalled();
+});
+
+test("batch refresh replaces stale claims alongside the updated seat map", async () => {
+  const { popup, seatMap } = await openBatch();
+  page.bookingsData = [{ id: 1, showtimeId: "s1", status: "pending", seats: ["level-2-aa3"] }];
+  const bookings = [{ id: 2, showtimeId: "s1", status: "confirmed", seats: ["level-2-a11"] }];
+  fetchBookings.mockResolvedValueOnce(bookings);
+  getById.mockResolvedValueOnce({ seatMap: { ...seatMap, blockedSeats: { s1: ["level-2-aa1"] } } });
+  fire.mockResolvedValueOnce({ value: "AA" });
+  popup.querySelector("#block-row").click();
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(fetchBookings).toHaveBeenCalledExactlyOnceWith("p1", "s1");
+  expect(page.bookingsData).toBe(bookings);
+  expect(page.seatStatusMap.get("level-2-aa1")?.status).toBe("blocked");
+  expect(page.seatStatusMap.get("level-2-a11")?.status).toBe("booked");
+  expect(page.seatStatusMap.has("level-2-aa3")).toBe(false);
+});
+
+test("a failed booking refresh preserves the displayed snapshot", async () => {
+  const { popup, seatMap } = await openBatch();
+  const previousStatus = page.seatStatusMap;
+  fetchBookings.mockRejectedValueOnce(new Error("unavailable"));
+  getById.mockResolvedValueOnce({ seatMap: { ...seatMap, blockedSeats: { s1: ["level-2-aa1"] } } });
+  fire.mockResolvedValueOnce({ value: "AA" });
+  popup.querySelector("#block-row").click();
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(page.selectedPerformance.seatMap).toBe(seatMap);
+  expect(page.seatStatusMap).toBe(previousStatus);
+  expect(notify.warning).toHaveBeenCalledWith("Seats were updated. Reload to see their current status.");
+  expect(notify.success).not.toHaveBeenCalled();
+});
+
+test("a refresh from an earlier visit cannot replace a reloaded showtime", async () => {
+  page.bookingLoad = Symbol();
+  const { popup, seatMap } = await openBatch();
+  let finishMap;
+  getById.mockImplementationOnce(() => new Promise(resolve => { finishMap = resolve; }));
+  fire.mockResolvedValueOnce({ value: "AA" });
+  popup.querySelector("#block-row").click();
+  await vi.advanceTimersByTimeAsync(0);
+
+  page.bookingLoad = Symbol();
+  finishMap({ seatMap: { ...seatMap, blockedSeats: { s1: ["level-2-aa1"] } } });
+  await vi.advanceTimersByTimeAsync(0);
+
+  expect(page.selectedPerformance.seatMap).toBe(seatMap);
+  expect(page.renderSeatMap).not.toHaveBeenCalled();
+  expect(notify.success).not.toHaveBeenCalled();
 });
 
 test("a batch confirmation cannot target a newly selected showtime", async () => {
