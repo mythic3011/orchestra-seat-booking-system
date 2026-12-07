@@ -1,7 +1,10 @@
 import dayjs from "dayjs";
+import $ from "jquery";
 import { Avatar } from "@components/common/Avatar.js";
 import { phoneUtils } from "@utils/forms/phoneFormat.js";
 import { scrollbarUtils } from "@utils/ui/scrollbar.js";
+
+let viewModalSequence = 0;
 
 export const UserModals = {
   showViewUserModal(user, bookings, totalSpent, onClose) {
@@ -103,17 +106,23 @@ export const UserModals = {
       </div>
     `;
 
-    $("body").append(modalHTML);
+    const $modal = $(modalHTML).appendTo("body");
+    const keyEvent = `keydown.viewUserModal${++viewModalSequence}`;
+    const scrollbar = scrollbarUtils.initModal($modal.find(".overflow-y-auto")[0]);
+    let closing = false;
 
     const closeModal = () => {
-      $(document).off("keydown.viewUserModal");
-      $("#viewUserModal").fadeOut(200, function () {
-        $(this).remove();
+      if (closing) {return;}
+      closing = true;
+      $(document).off(keyEvent);
+      $modal.fadeOut(200, function () {
+        scrollbarUtils.destroy(scrollbar);
+        $modal.remove();
         if (onClose) {onClose();}
       });
     };
 
-    $("#closeViewUserModal, #closeViewUserBtn, #viewUserModal").on("click", (e) => {
+    $modal.find("#closeViewUserModal, #closeViewUserBtn").add($modal).on("click", (e) => {
       if (
         e.target.id === "closeViewUserModal" ||
         e.target.id === "closeViewUserBtn" ||
@@ -124,17 +133,16 @@ export const UserModals = {
       }
     });
 
-    $(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
+    $modal.find(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
       e.stopPropagation();
     });
 
-    $(document).on("keydown.viewUserModal", (e) => {
+    $(document).on(keyEvent, (e) => {
       if (e.key === "Escape") {
         closeModal();
       }
     });
 
-    scrollbarUtils.initModal($("#viewUserModal .overflow-y-auto")[0]);
   },
 
   showConfirmModal({ title, message, confirmText, cancelText, onConfirm, onCancel, type = "warning" }) {
