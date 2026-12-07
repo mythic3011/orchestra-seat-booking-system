@@ -3,7 +3,7 @@ import {
   closeModal,
   getImageDataURL,
 } from "@components/index.js";
-import { ResponseExtractor, performanceAPI, handleApiError } from "@services/index.js";
+import { performanceAPI, handleApiError } from "@services/index.js";
 import { notify } from "@utils/ui/notification.js";
 const { PerformanceWizardHandler, openQuickEdit } = admin;
 
@@ -31,6 +31,7 @@ const DEFAULT_IMAGE_PATH = "/img/default-performance.jpg";
 
 export const performanceWizardMethods = {
   async handleSubmit(e) {
+    const listState = this._loadState;
     e.preventDefault();
 
     const eventCategories = [];
@@ -111,9 +112,7 @@ export const performanceWizardMethods = {
 
       closeModal("performanceModal");
 
-      const response = await performanceAPI.getAll();
-      this.performances = ResponseExtractor.extract(response, "performances");
-      this.displayPerformances(this.performances);
+      await this.refreshPerformances(listState);
     } catch (error) {
       console.error("Error saving performance:", error);
       handleApiError(
@@ -135,6 +134,7 @@ export const performanceWizardMethods = {
   },
 
   async createPerformanceFromWizard(formData) {
+    const listState = this._loadState;
     try {
       // Ensure venueId is a number
       const venueId = parseInt(formData.venueId);
@@ -216,9 +216,7 @@ export const performanceWizardMethods = {
 
       await performanceAPI.create(performanceData);
 
-      const response = await performanceAPI.getAll();
-      this.performances = ResponseExtractor.extract(response, "performances");
-      this.displayPerformances(this.performances);
+      await this.refreshPerformances(listState);
 
       notify.success("Performance created successfully!");
     } catch (error) {
@@ -238,12 +236,11 @@ export const performanceWizardMethods = {
   },
 
   async updatePerformanceFromWizard(id, formData) {
+    const listState = this._loadState;
     try {
       await performanceAPI.update(id, formData);
 
-      const response = await performanceAPI.getAll();
-      this.performances = ResponseExtractor.extract(response, "performances");
-      this.displayPerformances(this.performances);
+      await this.refreshPerformances(listState);
 
       notify.success("Performance updated successfully!");
     } catch (error) {

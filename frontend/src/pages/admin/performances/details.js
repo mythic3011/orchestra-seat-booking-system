@@ -5,7 +5,7 @@ import {
   admin,
 } from "@components/index.js";
 import { getTierBadge } from "@config/tierConfig.js";
-import { ResponseExtractor, performanceAPI, handleApiError, storage } from "@services/index.js";
+import { performanceAPI, handleApiError, storage } from "@services/index.js";
 import { bookingService } from "@services/bookingService.js";
 import { getPerformanceImageUrl, getImageFallbackSvg } from "@utils/imageUtils.js";
 import {
@@ -143,6 +143,7 @@ export const performanceDetailMethods = {
   },
 
   async duplicatePerformance(id) {
+    const listState = this._loadState;
     const performance = this.getPerformanceById(id);
     if (!performance) {return;}
 
@@ -177,9 +178,7 @@ export const performanceDetailMethods = {
         await performanceAPI.create(newPerformanceData);
         notify.success("Performance duplicated successfully!");
 
-        const response = await performanceAPI.getAll();
-        this.performances = ResponseExtractor.extract(response, "performances");
-        this.displayPerformances(this.performances);
+        await this.refreshPerformances(listState);
       } catch (error) {
         console.error("Error duplicating performance:", error);
         handleApiError(error, "Failed to duplicate performance");
@@ -387,6 +386,7 @@ export const performanceDetailMethods = {
   },
 
   async deletePerformance(id) {
+    const listState = this._loadState;
     const performance = this.performances.find((p) => p.id === id);
     if (!performance) {return;}
 
@@ -402,13 +402,13 @@ export const performanceDetailMethods = {
           ${bookingCount > 0 ? `
             <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
               <p class="text-yellow-800 font-semibold mb-2">
-                <i class="fas fa-ticket-alt mr-2"></i>Performance has ${bookingCount} booking${bookingCount > 1 ? 's' : ''}
+                <i class="fas fa-ticket-alt mr-2"></i>Performance has ${bookingCount} booking${bookingCount > 1 ? "s" : ""}
               </p>
               <p class="text-sm text-yellow-700">
                 All bookings for this performance will be permanently deleted.
               </p>
             </div>
-          ` : ''}
+          ` : ""}
           <div class="bg-red-50 border border-red-200 rounded-lg p-4">
             <p class="text-red-800 font-semibold mb-2">
               <i class="fas fa-exclamation-triangle mr-2"></i>Warning
@@ -416,7 +416,7 @@ export const performanceDetailMethods = {
             <ul class="text-sm text-red-700 space-y-1">
               <li>• This action cannot be undone</li>
               <li>• Performance will be permanently deleted</li>
-              ${bookingCount > 0 ? `<li>• ${bookingCount} booking${bookingCount > 1 ? 's' : ''} will be permanently deleted</li>` : ''}
+              ${bookingCount > 0 ? `<li>• ${bookingCount} booking${bookingCount > 1 ? "s" : ""} will be permanently deleted</li>` : ""}
             </ul>
           </div>
         </div>
@@ -434,9 +434,7 @@ export const performanceDetailMethods = {
         await performanceAPI.delete(id);
         notify.success("Performance deleted successfully!");
 
-        const response = await performanceAPI.getAll();
-        this.performances = ResponseExtractor.extract(response, "performances");
-        this.displayPerformances(this.performances);
+        await this.refreshPerformances(listState);
       } catch (error) {
         console.error("Error deleting performance:", error);
         handleApiError(error, "Failed to delete performance");

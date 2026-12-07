@@ -130,11 +130,9 @@ export default {
     const table = document.getElementById("performancesTable");
     const filterContainer = document.getElementById("performanceFilterContainer");
     if (!table || !filterContainer) { return; }
-    const state = {};
+    const state = { table, filterContainer };
     this._loadState = state;
-    const isCurrent = () => this._loadState === state &&
-      document.getElementById("performancesTable") === table &&
-      document.getElementById("performanceFilterContainer") === filterContainer;
+    const isCurrent = () => this.isCurrentList(state);
     try {
       const ticketTypes = await ticketTypeService.getAll();
       if (!isCurrent()) { return; }
@@ -180,8 +178,34 @@ export default {
   },
 
 
+  isCurrentList(state) {
+    return Boolean(state) && this._loadState === state &&
+      document.getElementById("performancesTable") === state.table &&
+      document.getElementById("performanceFilterContainer") === state.filterContainer;
+  },
+
+  async refreshPerformances(state) {
+    const filter = this.performanceFilter;
+    if (!this.isCurrentList(state) || !filter) { return; }
+    const refresh = {};
+    this._refreshState = refresh;
+    const isCurrent = () => this.isCurrentList(state) &&
+      this.performanceFilter === filter && this._refreshState === refresh;
+    try {
+      const response = await performanceAPI.getAll();
+      if (!isCurrent()) { return; }
+      const performances = ResponseExtractor.extract(response, "performances");
+      filter.setPerformances(performances);
+      this.performances = performances;
+      this.displayPerformances(filter.applyFilters(performances));
+    } catch (error) {
+      if (isCurrent()) { throw error; }
+    }
+  },
+
   cleanup() {
     this._loadState = null;
+    this._refreshState = null;
     this.performanceFilter?.destroy();
     this.performanceFilter = null;
     this.cleanupListEvents();
