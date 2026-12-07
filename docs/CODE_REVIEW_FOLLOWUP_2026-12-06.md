@@ -79,7 +79,7 @@ rtk npm run build
 ```
 
 - Latest isolated staged-source backend: 234 tests passed across 38 suites.
-- Latest isolated staged-source frontend: 481 tests passed across 58 suites; production build passed.
+- Latest isolated staged-source frontend: 485 tests passed across 59 suites; production build passed.
 - Default frontend worker startup timed out during initial dependency installation. The explicit single-worker run completed.
 - The sanitizer unit test isolates the unused HTML parser because Jest 29 cannot load the installed parser's ESM dependency through CommonJS. A separate native Node run exercised credential/search normalization with real dependencies.
 - The clean-export build emitted existing mixed static/dynamic import warnings. Webfonts require the normal frontend postinstall copy step when exporting source without installing dependencies.
@@ -680,3 +680,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - The isolated staged-source frontend passes 481 tests in 58 suites and its production build. Scoped lint has zero errors and six existing Settings warnings. Existing font/import build warnings remain. The four focused checks also pass after the final test-only loop-brace correction. Backend tests and live browser/server E2E were not rerun. This is constant work per action button; no performance benchmark is claimed.
 
 - Refreshed AST evidence parses 526/526 files with 6,418 functions, 80 duplicate-body groups and 40 complexity candidates; every source hash matches. Pending working-tree source remains included. Full semantic review remains open.
+
+
+## Linear vertical aisle marking
+
+- Direct review of the two seat-map renderer candidates found the same repeated-prefix implementation: each aisle rescanned all preceding seat segments and sliced/reduced all preceding widths. For A aisles, that geometry work was O(A squared), with repeated prefix-array allocation. A shared generator method now accumulates seat counts and prior widths once, taking O(A) geometry work and constant auxiliary state apart from the output string. Both ordinary and virtualized renderers call the same implementation.
+- Four integration checks exercise both renderer paths. Two ordinary coordinate/width/index controls pass against the old source; two operation-count checks fail, recording 32,896 seat-pattern reads for 256 aisles. The corrected implementation passes a bound of 512 reads while preserving all 256 aisle markers. These deterministic checks establish the affected traversal bound, not a browser latency benchmark or a bound on JavaScript string allocation.
+- The isolated staged-source frontend passes 485 tests in 59 suites and its production build. Focused final-source tests also pass after whitespace/quote corrections; scoped lint has zero errors or warnings. Existing font/import build warnings remain. Backend and live browser/server tests were not rerun.
+- Per-seat coordinate lookup still scans aisle patterns and creates width prefixes; selected-seat membership, numbering and placeholder rendering have separate costs. This change does not make the whole renderer linear or prove virtualization avoids offscreen seat work. Those paths, remaining initialization and broader semantic coverage stay open.
