@@ -3,7 +3,7 @@ import Swal from "sweetalert2";
 
 import { createEmptyState } from "@components/EmptyState.js";
 import { FormComponents } from "@components/FormComponents.js";
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 import { createTable } from "@components/Table.js";
 import { ticketTypeService, bookingService, performanceService, userAPI, handleApiError, bookingAPI } from "@services/index.js";
 import { updateSeatSelectionAppearance } from "@utils/booking/seatUtils.js";

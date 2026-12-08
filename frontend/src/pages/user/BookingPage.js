@@ -9,7 +9,7 @@ import {
 } from "@components/booking/index.js";
 import { FormComponents } from "@components/FormComponents.js";
 import { createLoadingState } from "@components/LoadingState.js";
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 import { ROUTES } from "@config/routes.js";
 import {
   getTierColors,

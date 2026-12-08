@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 import { performanceService, handleApiError, bookingAPI } from "@services/index.js";
 import { updateSeatSelectionAppearance } from "@utils/booking/seatUtils.js";
 import { attachSeatTooltipListeners } from "@utils/booking/seatTooltip.js";

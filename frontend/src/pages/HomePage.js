@@ -1,7 +1,7 @@
 
 
 import { createLoadingState } from "@components/LoadingState.js";
-import { PerformanceCard } from "@components/PerformanceCard.js";
+import { PerformanceCard } from "@components/booking/PerformanceCard.js";
 import { performanceService } from "@services/performanceService.js";
 
 const FEATURED_PERFORMANCE_LIMIT = 6;

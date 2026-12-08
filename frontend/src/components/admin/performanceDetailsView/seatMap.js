@@ -1,4 +1,4 @@
-import { SeatMap } from "../../SeatMap.js";
+import { SeatMap } from "../../booking/SeatMap.js";
 import { getSeatColor, calculateBookingStatistics, showtimeClaimMap } from "@utils/seatStatusCalculator.js";
 import { generateFullId } from "@utils/seatIdHelper.js";
 

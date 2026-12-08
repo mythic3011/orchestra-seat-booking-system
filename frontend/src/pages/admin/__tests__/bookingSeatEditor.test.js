@@ -6,7 +6,7 @@ const { getById, getAvailability, getWorkflows, drawMap } = vi.hoisted(() => ({
 vi.mock("@services/index.js", () => ({
   performanceService: { getById, getAvailability }, bookingAPI: { getWorkflows }, handleApiError: vi.fn(),
 }));
-vi.mock("@components/SeatMap.js", () => ({ SeatMap: { generateFromLayout: drawMap } }));
+vi.mock("@components/booking/SeatMap.js", () => ({ SeatMap: { generateFromLayout: drawMap } }));
 vi.mock("@utils/booking/seatTooltip.js", () => ({ attachSeatTooltipListeners: vi.fn() }));
 import { bookingDetailMethods } from "../bookings/details.js";
 

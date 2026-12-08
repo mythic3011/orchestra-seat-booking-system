@@ -1,4 +1,4 @@
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 import { getSeatColor, buildSeatDetails } from "@utils/seatStatusCalculator.js";
 import { getSeatStatusColor, getSectionColor } from "@utils/colors.js";
 import { initializeSeatDetails } from "@utils/booking/seatUtils.js";

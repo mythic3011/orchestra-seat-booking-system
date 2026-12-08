@@ -1,6 +1,6 @@
 
 
-import { PerformanceCard } from "@components/PerformanceCard.js";
+import { PerformanceCard } from "@components/booking/PerformanceCard.js";
 import { PerformanceFilter } from "@components/PerformanceFilter.js";
 import { performanceService } from "@services/performanceService.js";
 import { renderEmptyState } from "@utils/data/table.js";

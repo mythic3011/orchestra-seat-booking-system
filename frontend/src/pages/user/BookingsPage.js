@@ -2,7 +2,7 @@
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
 
-import { BookingCard } from "@components/BookingCard.js";
+import { BookingCard } from "@components/booking/BookingCard.js";
 import { createEmptyState } from "@components/EmptyState.js";
 import { FormComponents } from "@components/FormComponents.js";
 import { bookingAPI, handleApiError } from "@services/apiClient.js";

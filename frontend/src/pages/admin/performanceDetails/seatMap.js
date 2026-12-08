@@ -1,7 +1,7 @@
 import { hasShowtimeId } from "@utils/bookingInventory.js";
 import dayjs from "dayjs";
 import isEqual from "lodash/isEqual.js";
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 import { buildSeatStatusMap, buildSeatDetails, claimUnlistedOccupiedSeats, getSeatColor, getSeatStatus, normalizeOccupiedSeatIds } from "@utils/seatStatusCalculator.js";
 import { bookingService } from "@services/bookingService.js";
 import { performanceService } from "@services/performanceService.js";

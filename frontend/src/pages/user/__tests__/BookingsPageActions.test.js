@@ -10,7 +10,7 @@ vi.mock("@utils/reports/ticketGenerator.js", () => ({ TicketGenerator: { downloa
 vi.mock("@utils/ui/notification.js", () => ({ notify: { info: vi.fn(), success: vi.fn(), error: vi.fn() } }));
 
 import page from "../BookingsPage.js";
-import { BookingCard } from "@components/BookingCard.js";
+import { BookingCard } from "@components/booking/BookingCard.js";
 import { InvoiceGenerator } from "@utils/reports/invoiceGenerator.js";
 import { TicketGenerator } from "@utils/reports/ticketGenerator.js";
 import { getCurrentUser } from "@utils/core/auth.js";

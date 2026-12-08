@@ -4,7 +4,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 
 import { sectionFirstPrice } from "@utils/catalogPrice.js";
 
-import { BookingCard } from "@components/BookingCard.js";
+import { BookingCard } from "@components/booking/BookingCard.js";
 import { createEmptyState } from "@components/EmptyState.js";
 import { FormComponents } from "@components/FormComponents.js";
 import { createLoadingState } from "@components/LoadingState.js";

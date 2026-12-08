@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import page from "page";
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 import { buildSeatStatusMap, getSeatColor, formatBookingTooltip } from "@utils/seatStatusCalculator.js";
 import { generateFullId } from "@utils/seatIdHelper.js";
 import { bookingService } from "@services/bookingService.js";

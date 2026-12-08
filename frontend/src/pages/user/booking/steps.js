@@ -6,7 +6,7 @@ import {
   BookingSummaryCard,
 } from "@components/booking/index.js";
 import { FormComponents } from "@components/FormComponents.js";
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 import { ROUTES } from "@config/routes.js";
 import { performanceService } from "@services/performanceService.js";
 import { storage } from "@services/storageService.js";
