@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import { ROUTES, getRouteMetadata } from "@config/routes.js";
 import { SwalColors } from "@utils/colors.js";
 import { getCurrentUser, logout } from "@utils/core/auth.js";
+import { escapeHtml } from "@utils/utils.js";
 import { Avatar } from "@components/common/Avatar.js";
 import { notificationService } from "@services/notificationService.js";
 
@@ -219,8 +220,8 @@ export const Navbar = {
         <div class="flex justify-center mb-3">
           ${sidebarAvatar}
         </div>
-        <div class="text-white font-medium">${username}</div>
-        <div class="text-indigo-200 text-sm capitalize">${role}</div>
+        <div class="text-white font-medium">${escapeHtml(username)}</div>
+        <div class="text-indigo-200 text-sm capitalize">${escapeHtml(role)}</div>
       </div>
       <div class="py-3 border-t border-indigo-700">
         ${links}
