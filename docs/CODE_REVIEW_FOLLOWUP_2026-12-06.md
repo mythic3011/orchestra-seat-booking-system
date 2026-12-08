@@ -1130,3 +1130,11 @@ verification. The observed counts above describe the run, not preset compliance.
 - Aggregate status maps still include blocks from all showtimes; the model’s per-showtime block collector retains its permanent-only behavior when no showtime is selected. Those distinct scopes were not collapsed.
 - All 751 frontend tests in 80 suites pass, including public form lifecycle and admin click-handler regressions. Scoped ESLint reports zero errors and two existing console warnings in the booking form. No live booking acceptance was performed.
 - Initialization remains bounded by the inventory lists, with sorting O(n log n), expected constant-time Set lookups, and linear extra storage. The shared model removes repetition without claiming an asymptotic speedup. AST inventory: 557/557 files, 6,976 functions, 75 duplicate-body groups, 43 complexity candidates. This snapshot includes unrelated dirty sources and is not complete semantic coverage.
+
+
+## Mobile sidebar identity escaping
+
+- `Navbar.renderMobileSidebarContent` inserted username and role directly into HTML. The current API escapes identity fields before storage, which limits a direct stored-XSS claim, but the rendering boundary still accepted raw markup from other callers/state. Both identity values now use the existing `escapeHtml` helper.
+- Five DOM regressions cover image event markup, SVG breakout, ordinary special characters, role markup, and anonymous navigation. Four failed before the correction; all five pass after it. The full frontend passes 756 tests in 81 suites. Scoped ESLint has zero errors and five pre-existing console warnings. This proves DOM escaping, not a deployed exploit or browser-header acceptance.
+- Only the sidebar hunk and required helper import were committed; existing desktop/logout escaping edits remain unstaged. Header and IDOR investigations have not established a defect requiring changes. The broader security audit is still incomplete.
+- Structural snapshot after `1477c48`: 558/558 files, 6,980 functions, 75 duplicate-body groups and 43 complexity candidates; includes unrelated dirty source.

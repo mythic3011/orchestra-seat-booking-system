@@ -1,5 +1,5 @@
 {
-  "head": "ad4e914a8e86893d1392f498e5feb270cde39482",
+  "head": "1477c48a525c6038ccc31b77be00a044ab02ad97",
   "sourceState": "working tree",
   "files": [
     {
@@ -2500,7 +2500,7 @@
     },
     {
       "path": "frontend/src/components/layout/Navbar.js",
-      "sha256": "128965ca068a6b21d579f8a1b8904ed232ae65f6b270c87d810b62f93743d0ed",
+      "sha256": "80c8a3d165c6345b1d7282f59fe263d7a4d191b0a917c5de333093a5628dd133",
       "lines": 531,
       "functionCount": 30,
       "maxBranchScore": 10,
@@ -3534,6 +3534,14 @@
       "path": "frontend/src/utils/__tests__/layoutSeatId.test.js",
       "sha256": "694bd95f4d4a39d347a42f6bdd66b0213efc0730e3b5d5f2b8b8c3b6b8155124",
       "lines": 28,
+      "functionCount": 4,
+      "maxBranchScore": 1,
+      "maxLoopDepth": 0
+    },
+    {
+      "path": "frontend/src/utils/__tests__/navbarEscaping.test.js",
+      "sha256": "ed2fc271e93149c393c158701b8d353eb632745132d3480c28ab728755859cdd",
+      "lines": 30,
       "functionCount": 4,
       "maxBranchScore": 1,
       "maxLoopDepth": 0
