@@ -6,7 +6,7 @@ Run from the repository root:
 rtk proxy node backend/scripts/audit-source-structure.mjs
 ```
 
-Snapshot: working tree based on `1477c48a525c6038ccc31b77be00a044ab02ad97`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
+Snapshot: working tree based on `926f8acb6a334d2d9b45f5b197fe2c6ac09601ff`. File hashes in [the inventory](SOURCE_STRUCTURE_AUDIT.json) identify the actual source scanned.
 
 Parsed 558/558 JavaScript/JSX/CJS/MJS files; 6980 functions; 75 duplicate-body groups above the size threshold.
 
@@ -28,7 +28,7 @@ Structural parsing only. Branch score includes decisions, logical operators, loo
 | e2e-role-tests/scripts/monitorProduction.js:322 | runMonitoring | 26 | 0 |
 | backend/src/services/performanceService.js:392 | <anonymous> | 26 | 1 |
 | frontend/src/components/VenueLayoutEditorSVG.js:93 | renderSVGPreview | 25 | 2 |
-| frontend/src/components/BookingCard.js:90 | renderGrid | 25 | 0 |
+| frontend/src/components/booking/BookingCard.js:90 | renderGrid | 25 | 0 |
 | frontend/src/pages/admin/performanceDetails/showtimeBookings.js:337 | loadBookingData | 25 | 0 |
 | frontend/src/pages/user/booking/submission.js:35 | submitBooking | 25 | 0 |
 | frontend/src/pages/admin/performanceDetails/renderChrome.js:523 | <anonymous> | 25 | 0 |

@@ -1138,3 +1138,12 @@ verification. The observed counts above describe the run, not preset compliance.
 - Five DOM regressions cover image event markup, SVG breakout, ordinary special characters, role markup, and anonymous navigation. Four failed before the correction; all five pass after it. The full frontend passes 756 tests in 81 suites. Scoped ESLint has zero errors and five pre-existing console warnings. This proves DOM escaping, not a deployed exploit or browser-header acceptance.
 - Only the sidebar hunk and required helper import were committed; existing desktop/logout escaping edits remain unstaged. Header and IDOR investigations have not established a defect requiring changes. The broader security audit is still incomplete.
 - Structural snapshot after `1477c48`: 558/558 files, 6,980 functions, 75 duplicate-body groups and 43 complexity candidates; includes unrelated dirty source.
+
+
+## Frontend directory reorganization
+
+- Moved five booking/seat-view components into existing `frontend/src/components/booking`: BookingCard, PerformanceCard, SeatMap, SeatMapViewer and ShowtimeActions. Updated direct imports, component index exports and mock targets; no forwarding modules were added. Root component files decreased from 24 to 19.
+- Split the 55 files directly under `frontend/src/utils/__tests__` into feature folders: admin (5), booking (8), core (7), performances (13), seats (12), and ui (10). No individual test group has more than 13 direct files. Vitest already discovers these folders recursively; its config is unchanged.
+- JavaScript parsing located path string literals for import/export, dynamic imports and mocks. Moved files’ relative references were rebased, and all tracked frontend consumers were updated. The committed transformation was generated from HEAD so unrelated existing edits in shared consumers remained unstaged. This is a path-only change, not a business-logic refactor.
+- `rtk npm test` in frontend passes all 756 tests in 81 suites; `rtk npm run build` passes with chunk-size/mixed-import warnings. These checks used the working tree, including unrelated source edits. Structural audit still parses 558/558 files, 6,980 functions, 75 duplicate-body groups and 43 complexity candidates. Snapshot follows `926f8ac`.
+- Backend migrations remain chronological; unrelated dirty auth/MFA and UI modules were preserved. This pass addresses the most crowded frontend test folder and a coherent production component group; it does not claim a repository-wide directory redesign or completion of the security audit.
