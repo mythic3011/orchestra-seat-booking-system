@@ -113,10 +113,14 @@ export class SeatNumberingSystem {
 
     seatNumber -= skipped;
 
-    for (const skipNum of skipNumbers) {
-      if (seatNumber >= skipNum) {
-        seatNumber++;
+    const skippedNumbers = [...new Set(Array.isArray(skipNumbers) ? skipNumbers : [])]
+      .filter((number) => Number.isInteger(number) && number >= startNumber)
+      .sort((a, b) => a - b);
+    for (const number of skippedNumbers) {
+      if (number > seatNumber) {
+        break;
       }
+      seatNumber += 1;
     }
 
     return `${prefix}${seatNumber}${suffix}`;

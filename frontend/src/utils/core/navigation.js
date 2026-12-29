@@ -1,11 +1,15 @@
 import page from "page";
+import $ from "jquery";
+
+const SPA_LINK_NAMESPACE = ".spaLinks";
 
 export function navigate(path) {
   page(path);
 }
 
 export function initSPALinks() {
-  $(document).on("click", "a[data-link]", function (e) {
+  $(document).off(SPA_LINK_NAMESPACE);
+  $(document).on(`click${SPA_LINK_NAMESPACE}`, "a[data-link]", function (e) {
     e.preventDefault();
     const href = $(this).attr("href");
     if (href && href !== "#") {

@@ -3,15 +3,19 @@ export const performanceOptimizer = {
   memoizedFunctions: new Map(),
 
   memoize(fn, keyGenerator) {
+    const owner = {};
     return (...args) => {
       const key = keyGenerator ? keyGenerator(...args) : JSON.stringify(args);
 
-      if (this.cache.has(key)) {
-        return this.cache.get(key);
+      const cached = this.cache.get(key);
+      if (cached?.has(owner)) {
+        return cached.get(owner);
       }
 
       const result = fn(...args);
-      this.cache.set(key, result);
+      const entries = this.cache.get(key) || new WeakMap();
+      entries.set(owner, result);
+      this.cache.set(key, entries);
 
       return result;
     };
@@ -58,34 +62,39 @@ export const performanceOptimizer = {
 
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
-        updates(batched.slice());
-        batched.length = 0;
+        const current = batched.splice(0);
+        timeoutId = null;
+        updates(current);
       }, delay);
     };
   },
 
   lazyLoad(loadFn) {
-    let loaded = false;
-    let result;
+    let pending;
 
     return async () => {
-      if (!loaded) {
-        result = await loadFn();
-        loaded = true;
+      if (!pending) {
+        pending = (async () => loadFn())().catch(error => {
+          pending = null;
+          throw error;
+        });
       }
-      return result;
+      return pending;
     };
   },
 
   createVirtualScroller(container, items, renderItem, itemHeight = 50) {
     const $container = $(container);
-    const totalHeight = items.length * itemHeight;
-    const visibleItems = Math.ceil($container.height() / itemHeight) + 2;
-
-    let scrollTop = $container.scrollTop();
-    let startIndex = Math.floor(scrollTop / itemHeight);
+    let frame = null;
+    let destroyed = false;
 
     const render = () => {
+      if (destroyed) { return; }
+      const totalHeight = items.length * itemHeight;
+      const viewportHeight = $container.height();
+      const visibleItems = Math.ceil(viewportHeight / itemHeight) + 2;
+      const scrollTop = Math.max(0, Math.min($container.scrollTop(), Math.max(0, totalHeight - viewportHeight)));
+      const startIndex = Math.floor(scrollTop / itemHeight);
       const endIndex = Math.min(startIndex + visibleItems, items.length);
       const visibleData = items.slice(startIndex, endIndex);
 
@@ -101,23 +110,30 @@ export const performanceOptimizer = {
           </div>
         </div>
       `);
+      $container.scrollTop(scrollTop);
+    };
+    const onScroll = () => {
+      if (destroyed || frame !== null) { return; }
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        render();
+      });
     };
 
-    $container.on(
-      "scroll",
-      this.throttle(() => {
-        scrollTop = $container.scrollTop();
-        startIndex = Math.floor(scrollTop / itemHeight);
-        render();
-      }, 100)
-    );
-
     render();
+    $container.on("scroll", onScroll);
 
     return {
       update: (newItems) => {
+        if (destroyed) { return; }
         items = newItems;
         render();
+      },
+      destroy: () => {
+        destroyed = true;
+        $container.off("scroll", onScroll);
+        if (frame !== null) { cancelAnimationFrame(frame); }
+        frame = null;
       },
     };
   },
@@ -166,11 +182,13 @@ export const performanceOptimizer = {
     let timer;
 
     const flush = () => {
-      if (batch.length > 0) {
-        batchFn(batch.slice());
-        batch = [];
-      }
+      clearTimeout(timer);
       timer = null;
+      if (batch.length > 0) {
+        const current = batch;
+        batch = [];
+        batchFn(current);
+      }
     };
 
     return (item) => {
@@ -242,13 +260,16 @@ export const performanceOptimizer = {
 export const createOptimizedRender = (renderFn, dependencies = []) => {
   let lastDeps = [];
   let lastResult;
+  let initialized = false;
 
   return (...args) => {
-    const depsChanged = dependencies.some((dep, i) => dep !== lastDeps[i]);
+    const depsChanged = dependencies.length !== lastDeps.length ||
+      dependencies.some((dep, i) => dep !== lastDeps[i]);
 
-    if (!lastResult || depsChanged) {
+    if (!initialized || depsChanged) {
       lastResult = renderFn(...args);
       lastDeps = [...dependencies];
+      initialized = true;
     }
 
     return lastResult;

@@ -5,53 +5,73 @@ const HEALTH_ENDPOINT = `${APP_CONFIG.apiBaseUrl}/health`;
 
 let healthCheckInterval = null;
 let lastHealthStatus = null;
+let activeCheck = null;
+
+async function runCheck(request, logHealth) {
+  const startTime = performance.now();
+
+  try {
+    const response = await fetch(HEALTH_ENDPOINT, {
+      method: "GET",
+      credentials: "include",
+      signal: request.controller.signal,
+    });
+
+    const endTime = performance.now();
+    const responseTime = Math.round(endTime - startTime);
+
+    const data = await response.json();
+
+    const status = {
+      success: response.ok,
+      statusCode: response.status,
+      responseTime: `${responseTime}ms`,
+      timestamp: new Date().toISOString(),
+      data,
+    };
+
+    if (activeCheck === request) {
+      lastHealthStatus = status;
+      logHealth(status);
+    }
+
+    return status;
+  } catch (error) {
+    const endTime = performance.now();
+    const responseTime = Math.round(endTime - startTime);
+
+    const status = {
+      success: false,
+      statusCode: 0,
+      responseTime: `${responseTime}ms`,
+      timestamp: new Date().toISOString(),
+      error: error.message,
+    };
+
+    if (activeCheck === request) {
+      lastHealthStatus = status;
+      logHealth(status);
+    }
+
+    return status;
+  }
+}
 
 export const healthCheck = {
-  async check() {
-    const startTime = performance.now();
-
-    try {
-      const response = await fetch(HEALTH_ENDPOINT, {
-        method: "GET",
-        credentials: "include",
-      });
-
-      const endTime = performance.now();
-      const responseTime = Math.round(endTime - startTime);
-
-      const data = await response.json();
-
-      const status = {
-        success: response.ok,
-        statusCode: response.status,
-        responseTime: `${responseTime}ms`,
-        timestamp: new Date().toISOString(),
-        data,
-      };
-
-      lastHealthStatus = status;
-
-      this.logHealth(status);
-
-      return status;
-    } catch (error) {
-      const endTime = performance.now();
-      const responseTime = Math.round(endTime - startTime);
-
-      const status = {
-        success: false,
-        statusCode: 0,
-        responseTime: `${responseTime}ms`,
-        timestamp: new Date().toISOString(),
-        error: error.message,
-      };
-
-      lastHealthStatus = status;
-
-      this.logHealth(status);
-
-      return status;
+  check() {
+    if (activeCheck) {
+      return activeCheck.promise;
     }
+    const request = { controller: new window.AbortController(), promise: null };
+    activeCheck = request;
+    request.promise = runCheck(request, (status) => this.logHealth(status));
+    const release = () => {
+      if (activeCheck === request) {
+        activeCheck = null;
+      }
+    };
+    request.promise.then(release, release);
+    return request.promise;
   },
 
   logHealth(status) {
@@ -92,9 +112,7 @@ export const healthCheck = {
   },
 
   startMonitoring(interval = HEALTH_CHECK_INTERVAL) {
-    if (healthCheckInterval) {
-      this.stopMonitoring();
-    }
+    this.stopMonitoring();
 
     console.log(
       "%cHealth Monitoring Started",
@@ -110,7 +128,10 @@ export const healthCheck = {
   },
 
   stopMonitoring() {
-    if (healthCheckInterval) {
+    const request = activeCheck;
+    activeCheck = null;
+    request?.controller.abort();
+    if (healthCheckInterval !== null) {
       clearInterval(healthCheckInterval);
       healthCheckInterval = null;
       console.log(

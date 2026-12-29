@@ -7,6 +7,7 @@
  */
 
 import Fuse from "fuse.js";
+import { escapeHtml } from "@utils/utils.js";
 import { URLQueryManager } from "@utils/core/URLQueryManager.js";
 
 const DEFAULT_FILTER_PARAMS = {
@@ -93,6 +94,8 @@ class PerformanceFilter {
     this.urlManager = null;
     this.changeCallbacks = [];
     this.debounceTimer = null;
+    this.eventController = null;
+    this.autocompleteController = null;
     this.autocompleteVisible = false;
     this.autocompleteIndex = -1;
     this.autocompleteResults = [];
@@ -100,6 +103,13 @@ class PerformanceFilter {
     if (this.options.enableURLSync) {
       this.urlManager = new URLQueryManager(DEFAULT_FILTER_PARAMS);
       this.syncFiltersFromURL();
+      this.urlManager.subscribe(() => {
+        this.cancelPendingSearch();
+        this.syncFiltersFromURL();
+        this.updateUI();
+        this.hideAutocomplete();
+        this.emitChange({ syncURL: false });
+      });
     }
 
     if (this.options.performances.length > 0) {
@@ -125,7 +135,7 @@ class PerformanceFilter {
    */
   syncFiltersToURL() {
     if (!this.urlManager) {return;}
-    this.urlManager.setParams(this.filters, { replaceState: true });
+    this.urlManager.setParams(this.filters, { replaceState: true, silent: true });
   }
 
   /**
@@ -277,6 +287,7 @@ class PerformanceFilter {
    */
   render() {
     if (!this.container) {return;}
+    this.cancelPendingSearch();
 
     const venueOptions = [
       { value: "", label: "All Venues" },
@@ -311,7 +322,7 @@ class PerformanceFilter {
                   class="w-full px-4 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 >
                   ${venueOptions.map((opt) => `
-                    <option value="${opt.value}" ${opt.value === this.filters.venue ? "selected" : ""}>
+                    <option value="${this.escapeHtml(opt.value)}" ${opt.value === this.filters.venue ? "selected" : ""}>
                       ${this.escapeHtml(opt.label)}
                     </option>
                   `).join("")}
@@ -326,7 +337,7 @@ class PerformanceFilter {
                   class="w-full px-4 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 >
                   ${GENRE_OPTIONS.map((opt) => `
-                    <option value="${opt.value}" ${opt.value === this.filters.genre ? "selected" : ""}>
+                    <option value="${this.escapeHtml(opt.value)}" ${opt.value === this.filters.genre ? "selected" : ""}>
                       ${opt.label}
                     </option>
                   `).join("")}
@@ -341,7 +352,7 @@ class PerformanceFilter {
                   class="w-full px-4 py-2.5 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 >
                   ${STATUS_OPTIONS.map((opt) => `
-                    <option value="${opt.value}" ${opt.value === this.filters.status ? "selected" : ""}>
+                    <option value="${this.escapeHtml(opt.value)}" ${opt.value === this.filters.status ? "selected" : ""}>
                       ${opt.label}
                     </option>
                   `).join("")}
@@ -357,7 +368,7 @@ class PerformanceFilter {
                 <input
                   type="date"
                   id="filter-date-from"
-                  value="${this.filters.dateFrom || ""}"
+                  value="${this.escapeHtml(this.filters.dateFrom || "")}"
                   class="flex-1 sm:w-40 px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 />
               </div>
@@ -366,7 +377,7 @@ class PerformanceFilter {
                 <input
                   type="date"
                   id="filter-date-to"
-                  value="${this.filters.dateTo || ""}"
+                  value="${this.escapeHtml(this.filters.dateTo || "")}"
                   class="flex-1 sm:w-40 px-3 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
                 />
               </div>
@@ -397,38 +408,44 @@ class PerformanceFilter {
   }
 
   escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+    return escapeHtml(text);
   }
 
 
   attachEventListeners() {
-    const searchInput = document.getElementById("filter-search");
-    const venueSelect = document.getElementById("filter-venue");
-    const genreSelect = document.getElementById("filter-genre");
-    const statusSelect = document.getElementById("filter-status");
-    const dateFromInput = document.getElementById("filter-date-from");
-    const dateToInput = document.getElementById("filter-date-to");
-    const clearButton = document.getElementById("filter-clear");
-    const autocompleteDropdown = document.getElementById("autocomplete-dropdown");
+    this.autocompleteController?.abort();
+    this.autocompleteController = null;
+    this.eventController?.abort();
+    const Controller = this.container.ownerDocument.defaultView.AbortController;
+    this.eventController = new Controller();
+    const listen = (target, event, callback) => target.addEventListener(event, callback, {
+      signal: this.eventController.signal,
+    });
+    const searchInput = this.container?.querySelector("[id=filter-search]");
+    const venueSelect = this.container?.querySelector("[id=filter-venue]");
+    const genreSelect = this.container?.querySelector("[id=filter-genre]");
+    const statusSelect = this.container?.querySelector("[id=filter-status]");
+    const dateFromInput = this.container?.querySelector("[id=filter-date-from]");
+    const dateToInput = this.container?.querySelector("[id=filter-date-to]");
+    const clearButton = this.container?.querySelector("[id=filter-clear]");
+    const autocompleteDropdown = this.container?.querySelector("[id=autocomplete-dropdown]");
 
     if (searchInput) {
-      searchInput.addEventListener("input", (e) => {
+      listen(searchInput, "input", (e) => {
         this.handleSearchInput(e.target.value);
       });
 
-      searchInput.addEventListener("keydown", (e) => {
+      listen(searchInput, "keydown", (e) => {
         this.handleKeyboardNavigation(e);
       });
 
-      searchInput.addEventListener("focus", () => {
+      listen(searchInput, "focus", () => {
         if (this.autocompleteResults.length > 0) {
           this.showAutocomplete(this.autocompleteResults);
         }
       });
 
-      document.addEventListener("click", (e) => {
+      listen(this.container.ownerDocument, "click", (e) => {
         if (!searchInput.contains(e.target) && !autocompleteDropdown?.contains(e.target)) {
           this.hideAutocomplete();
         }
@@ -436,53 +453,56 @@ class PerformanceFilter {
     }
 
     if (venueSelect) {
-      venueSelect.addEventListener("change", (e) => {
+      listen(venueSelect, "change", (e) => {
         this.filters.venue = e.target.value;
         this.emitChange();
       });
     }
 
     if (genreSelect) {
-      genreSelect.addEventListener("change", (e) => {
+      listen(genreSelect, "change", (e) => {
         this.filters.genre = e.target.value;
         this.emitChange();
       });
     }
 
     if (statusSelect) {
-      statusSelect.addEventListener("change", (e) => {
+      listen(statusSelect, "change", (e) => {
         this.filters.status = e.target.value;
         this.emitChange();
       });
     }
 
     if (dateFromInput) {
-      dateFromInput.addEventListener("change", (e) => {
+      listen(dateFromInput, "change", (e) => {
         this.filters.dateFrom = e.target.value;
         this.emitChange();
       });
     }
 
     if (dateToInput) {
-      dateToInput.addEventListener("change", (e) => {
+      listen(dateToInput, "change", (e) => {
         this.filters.dateTo = e.target.value;
         this.emitChange();
       });
     }
 
     if (clearButton) {
-      clearButton.addEventListener("click", () => {
+      listen(clearButton, "click", () => {
         this.clearFilters();
       });
     }
   }
 
-  handleSearchInput(value) {
-    if (this.debounceTimer) {
-      clearTimeout(this.debounceTimer);
-    }
+  cancelPendingSearch() {
+    clearTimeout(this.debounceTimer);
+    this.debounceTimer = null;
+  }
 
+  handleSearchInput(value) {
+    this.cancelPendingSearch();
     this.debounceTimer = setTimeout(() => {
+      this.debounceTimer = null;
       this.filters.search = value;
 
       if (value.length >= 1 && this.fuse) {
@@ -499,7 +519,7 @@ class PerformanceFilter {
   }
 
   handleKeyboardNavigation(e) {
-    const dropdown = document.getElementById("autocomplete-dropdown");
+    const dropdown = this.container?.querySelector("[id=autocomplete-dropdown]");
     if (!dropdown || !this.autocompleteVisible) {return;}
 
     const items = dropdown.querySelectorAll(".autocomplete-item");
@@ -542,7 +562,7 @@ class PerformanceFilter {
   }
 
   showAutocomplete(results) {
-    const dropdown = document.getElementById("autocomplete-dropdown");
+    const dropdown = this.container?.querySelector("[id=autocomplete-dropdown]");
     if (!dropdown) {return;}
 
     if (results.length === 0) {
@@ -565,16 +585,21 @@ class PerformanceFilter {
     this.autocompleteVisible = true;
     this.autocompleteIndex = -1;
 
+    this.autocompleteController?.abort();
+    const Controller = this.container.ownerDocument.defaultView.AbortController;
+    this.autocompleteController = new Controller();
     dropdown.querySelectorAll(".autocomplete-item").forEach((item) => {
       item.addEventListener("click", () => {
         const index = parseInt(item.dataset.index, 10);
         this.selectAutocompleteItem(results[index]);
-      });
+      }, { signal: this.autocompleteController.signal });
     });
   }
 
   hideAutocomplete() {
-    const dropdown = document.getElementById("autocomplete-dropdown");
+    this.autocompleteController?.abort();
+    this.autocompleteController = null;
+    const dropdown = this.container?.querySelector("[id=autocomplete-dropdown]");
     if (dropdown) {
       dropdown.classList.add("hidden");
     }
@@ -584,8 +609,9 @@ class PerformanceFilter {
 
   selectAutocompleteItem(item) {
     if (!item) {return;}
+    this.cancelPendingSearch();
 
-    const searchInput = document.getElementById("filter-search");
+    const searchInput = this.container?.querySelector("[id=filter-search]");
     if (searchInput) {
       searchInput.value = item.title || "";
       this.filters.search = item.title || "";
@@ -597,6 +623,7 @@ class PerformanceFilter {
 
 
   setFilters(filters) {
+    this.cancelPendingSearch();
     this.filters = { ...DEFAULT_FILTER_PARAMS, ...filters };
     this.updateUI();
     this.syncFiltersToURL();
@@ -607,6 +634,7 @@ class PerformanceFilter {
   }
 
   clearFilters() {
+    this.cancelPendingSearch();
     this.filters = { ...DEFAULT_FILTER_PARAMS };
     this.updateUI();
     this.syncFiltersToURL();
@@ -615,12 +643,12 @@ class PerformanceFilter {
   }
 
   updateUI() {
-    const searchInput = document.getElementById("filter-search");
-    const venueSelect = document.getElementById("filter-venue");
-    const genreSelect = document.getElementById("filter-genre");
-    const statusSelect = document.getElementById("filter-status");
-    const dateFromInput = document.getElementById("filter-date-from");
-    const dateToInput = document.getElementById("filter-date-to");
+    const searchInput = this.container?.querySelector("[id=filter-search]");
+    const venueSelect = this.container?.querySelector("[id=filter-venue]");
+    const genreSelect = this.container?.querySelector("[id=filter-genre]");
+    const statusSelect = this.container?.querySelector("[id=filter-status]");
+    const dateFromInput = this.container?.querySelector("[id=filter-date-from]");
+    const dateToInput = this.container?.querySelector("[id=filter-date-to]");
 
     if (searchInput) {searchInput.value = this.filters.search || "";}
     if (venueSelect) {venueSelect.value = this.filters.venue || "";}
@@ -642,8 +670,8 @@ class PerformanceFilter {
     };
   }
 
-  emitChange() {
-    this.syncFiltersToURL();
+  emitChange({ syncURL = true } = {}) {
+    if (syncURL) { this.syncFiltersToURL(); }
     const allFilters = this.getFilters();
     this.changeCallbacks.forEach((callback) => {
       try {
@@ -669,9 +697,13 @@ class PerformanceFilter {
   }
 
   destroy() {
-    if (this.debounceTimer) {
-      clearTimeout(this.debounceTimer);
-    }
+    this.cancelPendingSearch();
+    this.eventController?.abort();
+    this.eventController = null;
+    this.autocompleteController?.abort();
+    this.autocompleteController = null;
+    this.urlManager?.destroy();
+    this.urlManager = null;
     this.changeCallbacks = [];
     if (this.container) {
       this.container.innerHTML = "";

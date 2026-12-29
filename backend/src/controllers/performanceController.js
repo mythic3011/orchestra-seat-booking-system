@@ -22,14 +22,18 @@ export const getAllPerformances = async (req, res, next) => {
       search: req.query.search,
       dateFrom: req.query.dateFrom,
       dateTo: req.query.dateTo,
+      page: req.query.page,
+      limit: req.query.limit,
     };
 
-    const performances = await performanceService.getAllPerformances(filters);
+    const result = await performanceService.getAllPerformances(filters);
 
     res.json({
       success: true,
-      data: { performances },
-      count: performances.length,
+      data: { performances: result.performances },
+      count: result.total,
+      page: result.page,
+      limit: result.limit,
     });
   } catch (error) {
     next(error);

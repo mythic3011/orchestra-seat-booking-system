@@ -11,7 +11,9 @@ export const sanitizeQuery = (req, res, next) => {
   if (req.query && typeof req.query === "object") {
     Object.keys(req.query).forEach((key) => {
       if (typeof req.query[key] === "string") {
-        req.query[key] = sanitizeString(req.query[key]);
+        req.query[key] = ["search", "q", "query"].includes(key)
+          ? req.query[key].trim()
+          : sanitizeString(req.query[key]);
       }
     });
   }

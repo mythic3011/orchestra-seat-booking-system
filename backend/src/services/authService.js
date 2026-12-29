@@ -10,6 +10,7 @@
  */
 
 import { User } from "#models/index.js";
+import { createWithBusinessUserId } from "./helpers/businessUserId.js";
 import { hashPassword } from "#utils/hash.js";
 import { ConflictError, UnauthorizedError } from "#utils/errors.js";
 import { publicRegistrationPrivileges } from "./helpers/privilegeFields.js";
@@ -53,11 +54,7 @@ export const register = async (userData) => {
 
   const hashedPassword = await hashPassword(password);
 
-  const userCount = await User.count();
-  const userId = String(userCount + 1).padStart(6, "0");
-
-  const user = await User.create({
-    userId,
+  const user = await createWithBusinessUserId(User, {
     username,
     email,
     password: hashedPassword,

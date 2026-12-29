@@ -1,5 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { SeatSelectionStrategy } from "./seatSelectionStrategy.js";
+import { performanceInventory, inventoryCounts, inventoryStatus } from "#services/helpers/performanceInventory.js";
+import { OCCUPYING_BOOKING_STATUSES } from "#services/helpers/seatOccupancy.js";
 
 /**
  * Generates a unique booking reference code
@@ -569,7 +571,7 @@ export function generateSoldOutPerformance(
             performanceTitle: performance.title,
             venueId: performance.venueId,
             venueName: performance.venueName || 'Unknown Venue',
-            showtimeId: performance.showtimes?.[0]?.id || `showtime-${performance.id}`,
+            showtimeId: performance.showtimes?.[0]?.id ?? null,
             showtime: new Date(performance.date),
             seats: null,
             seatTickets,
@@ -735,7 +737,7 @@ export function handlePreOrderPerformance(
             performanceTitle: performance.title,
             venueId: performance.venueId,
             venueName: performance.venueName || 'Unknown Venue',
-            showtimeId: performance.showtimes?.[0]?.id || `showtime-${performance.id}`,
+            showtimeId: performance.showtimes?.[0]?.id ?? null,
             showtime: new Date(performance.date),
             seats: null,
             seatTickets,
@@ -790,6 +792,9 @@ export async function generateBookings(options = {}) {
     } = options;
 
     // Validate required inputs
+    if (!Number.isSafeInteger(count) || count < 0) {
+        throw new Error("Booking count must be a non-negative safe integer");
+    }
     if (!users || users.length === 0) {
         throw new Error('No users provided for booking generation');
     }
@@ -825,7 +830,7 @@ export async function generateBookings(options = {}) {
     });
 
     if (validPerformances.length === 0) {
-        console.warn('No valid performances with seat maps found for booking generation');
+        if (count > 0) { throw new Error("No valid performances with seat maps found for booking generation"); }
         return { bookings: [], performanceUpdates: [] };
     }
 
@@ -894,13 +899,26 @@ export async function generateBookings(options = {}) {
         const maxGroupSize = patterns.maxGroupSize || 6;
         const groupBookingProbability = patterns.groupBookingProbability || 0.3;
 
-        // Generate bookings until we reach the target count
+        // Generate bookings until we reach the target count.
+        // Attempts are capped so a full or unusable catalogue cannot spin forever.
+        const exhaustedPerformances = new Set();
+        let attempts = 0;
+        const maxAttempts = Math.max(targetBookings * 50, 50);
         while (bookingsGenerated < targetBookings) {
-            // Select a performance for this booking
-            const performance = selectPerformanceForBooking(regularPerformances, patterns);
+            if (++attempts > maxAttempts || exhaustedPerformances.size >= regularPerformances.length) {
+                throw new Error(
+                    `Could not generate ${targetBookings} bookings after ${attempts} attempts (${bookingsGenerated} created)`
+                );
+            }
 
-            if (!performance || !performance.seatMap) {
-                // Skip performances without seat maps
+            // Select a performance for this booking
+            const candidates = regularPerformances.filter((item) => !exhaustedPerformances.has(item.id));
+            const performance = selectPerformanceForBooking(candidates, patterns);
+
+            if (!performance || !performance.seatMap || exhaustedPerformances.has(performance.id)) {
+                if (performance?.id) {
+                    exhaustedPerformances.add(performance.id);
+                }
                 continue;
             }
 
@@ -916,7 +934,7 @@ export async function generateBookings(options = {}) {
             const availableSeats = strategy.getAvailableSeats();
 
             if (availableSeats.length === 0) {
-                // Performance is full, skip it
+                exhaustedPerformances.add(performance.id);
                 continue;
             }
 
@@ -974,7 +992,7 @@ export async function generateBookings(options = {}) {
             );
 
             if (!seatTickets || seatTickets.length === 0) {
-                // Unable to select seats, try another performance
+                exhaustedPerformances.add(performance.id);
                 continue;
             }
 
@@ -1026,7 +1044,7 @@ export async function generateBookings(options = {}) {
                 performanceTitle: performance.title,
                 venueId: performance.venueId,
                 venueName: performance.venueName || 'Unknown Venue',
-                showtimeId: performance.showtimes?.[0]?.id || `showtime-${performance.id}`,
+                showtimeId: performance.showtimes?.[0]?.id ?? null,
                 showtime: new Date(performance.date),
                 seats: null,
                 seatTickets,
@@ -1063,36 +1081,19 @@ export async function generateBookings(options = {}) {
  * 
  * @param {Array} bookings - Array of booking objects
  * @param {Array} performances - Array of performance objects
- * @returns {Array} Array of performance update objects with id, bookedSeats, and availableSeats
+ * @returns {Array} Aggregate performance counters and availability-derived status
  */
 export function calculatePerformanceAvailability(bookings, performances) {
     const bookingsByPerformance = new Map();
-
-    bookings.forEach(booking => {
-        if (!bookingsByPerformance.has(booking.performanceId)) {
-            bookingsByPerformance.set(booking.performanceId, []);
-        }
-        bookingsByPerformance.get(booking.performanceId).push(booking);
+    const holdingStatuses = new Set(OCCUPYING_BOOKING_STATUSES);
+    for (const booking of bookings) {
+        if (!holdingStatuses.has(booking.status)) { continue; }
+        const key = String(booking.performanceId);
+        if (!bookingsByPerformance.has(key)) { bookingsByPerformance.set(key, []); }
+        bookingsByPerformance.get(key).push(booking);
+    }
+    return performances.map((performance) => {
+        const inventory = performanceInventory(performance, bookingsByPerformance.get(String(performance.id)) || []);
+        return { id: performance.id, ...inventoryCounts(inventory), status: inventoryStatus(performance, inventory) };
     });
-
-    const updates = [];
-
-    performances.forEach(performance => {
-        const performanceBookings = bookingsByPerformance.get(performance.id) || [];
-
-        const bookedSeats = performanceBookings.reduce((sum, booking) => {
-            return sum + (booking.seatCount || 0);
-        }, 0);
-
-        const totalSeats = performance.totalSeats || 0;
-        const availableSeats = Math.max(0, totalSeats - bookedSeats);
-
-        updates.push({
-            id: performance.id,
-            bookedSeats,
-            availableSeats
-        });
-    });
-
-    return updates;
 }

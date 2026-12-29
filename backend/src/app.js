@@ -19,12 +19,14 @@ await ensureUploadDirExists();
 
 import "./config/env.js";
 import { corsConfig } from "./config/cors.js";
+import { requestPolicy } from "./config/requestPolicy.js";
 import { sessionConfig } from "./config/session.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { apiLimiter } from "./middleware/rateLimiter.js";
 import { openApiSpec } from "./config/openapi.js";
-import { requestLogger } from "./config/logger.js";
+import logger, { requestLogger } from "./config/logger.js";
 import { sanitizeAll } from "./middleware/sanitize.js";
+import { requireTrustedOrigin } from "./middleware/requestOrigin.js";
 import { requestId } from "./middleware/requestId.js";
 import { performanceMonitor } from "./middleware/performance.js";
 
@@ -40,6 +42,9 @@ import devToolsRoutes from "./routes/devTools.js";
 import imageRoutes from "./routes/images.js";
 
 const app = express();
+if (requestPolicy.proxies.length) {
+  app.set("trust proxy", requestPolicy.proxies);
+}
 
 app.use(compression());
 
@@ -82,6 +87,7 @@ if (process.env.NODE_ENV === "development") {
   app.use(performanceMonitor);
 }
 app.use(requestLogger);
+app.use("/api", apiLimiter, requireTrustedOrigin);
 
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
@@ -147,11 +153,11 @@ app.get("/api/health", async (req, res) => {
     const sequelize = sequelizeModule.default;
     await sequelize.authenticate();
     health.services.database = "healthy";
-  } catch (error) {
+  } catch {
     health.success = false;
     health.status = "unhealthy";
     health.services.database = "unhealthy";
-    health.error = error.message;
+    logger.warn("Health check could not connect to the database");
   }
 
   const statusCode = health.success ? 200 : 503;
@@ -172,7 +178,6 @@ app.get("/api/openapi.json", (req, res) => {
 });
 
 // registered routes
-app.use("/api", apiLimiter);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);

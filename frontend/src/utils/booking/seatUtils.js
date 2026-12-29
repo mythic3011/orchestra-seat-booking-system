@@ -30,10 +30,22 @@ export const selectRowRange = (seatDetails, layout, startRow, endRow) => {
   const selectedSeats = [];
   const startCode = startRow.charCodeAt(0);
   const endCode = endRow.charCodeAt(0);
+  if (startCode > endCode) {return selectedSeats;}
+
+  const seatsByRow = new Map();
+  for (const fullId of Object.keys(seatDetails)) {
+    const parsed = parseSeatId(fullId);
+    if (!parsed) {continue;}
+    const row = parsed.rowLabel.toLowerCase();
+    if (!seatsByRow.has(row)) {seatsByRow.set(row, []);}
+    seatsByRow.get(row).push(fullId);
+  }
 
   for (let code = startCode; code <= endCode; code++) {
-    const rowLetter = String.fromCharCode(code);
-    selectedSeats.push(...selectRow(seatDetails, layout, rowLetter));
+    const rowLetter = String.fromCharCode(code).toLowerCase();
+    for (const fullId of seatsByRow.get(rowLetter) || []) {
+      selectedSeats.push(fullId);
+    }
   }
 
   return selectedSeats;
@@ -267,23 +279,18 @@ export const filterSeats = (seatDetails, filters) => {
 
 export const selectPattern = (seatDetails, layout, pattern) => {
   const selectedSeats = [];
-
-  const allSeats = Object.keys(seatDetails).map((fullId) => {
-    const parsed = parseSeatId(fullId);
-    if (!parsed) {return null;}
-
-    const rowCode = parsed.rowLabel.toUpperCase().charCodeAt(0) - 65;
-    return {
-      fullId,
-      rowIndex: rowCode,
-      seatNumber: parsed.seatNumber,
-    };
-  }).filter(Boolean);
-
-  if (allSeats.length === 0) {return [];}
-
-  const maxRow = Math.max(...allSeats.map(s => s.rowIndex));
-  const maxSeat = Math.max(...allSeats.map(s => s.seatNumber));
+  const allSeats = [];
+  let maxRow = 0;
+  let maxSeat = 0;
+  for (const [fullId, detail] of Object.entries(seatDetails)) {
+    const parsed = detail?.rowIndex === undefined ? parseSeatId(fullId) : null;
+    const rowIndex = parsed ? parsed.rowLabel.toUpperCase().charCodeAt(0) - 65 : detail?.rowIndex;
+    const seatNumber = parsed?.seatNumber ?? detail?.seatNumber;
+    if (!Number.isInteger(rowIndex) || !Number.isInteger(seatNumber)) {continue;}
+    allSeats.push({ fullId, rowIndex, seatNumber });
+    maxRow = Math.max(maxRow, rowIndex);
+    maxSeat = Math.max(maxSeat, seatNumber);
+  }
 
   allSeats.forEach(({ fullId, rowIndex, seatNumber }) => {
     let shouldSelect = false;

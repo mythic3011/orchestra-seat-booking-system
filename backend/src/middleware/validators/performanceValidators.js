@@ -1,5 +1,100 @@
 import { body, param, query } from "express-validator";
 
+const performancePricingValidator = [
+  body("showtimes").optional().isArray().withMessage("Showtimes must be an array"),
+
+  body("showtimes.*").isObject().withMessage("Showtime must be an object"),
+
+  body("showtimes.*.pricing")
+    .optional({ values: "null" })
+    .isObject()
+    .withMessage("Showtime pricing must be an object"),
+
+  body("showtimes.*.pricing.sections")
+    .optional({ values: "null" })
+    .isArray()
+    .withMessage("Showtime pricing sections must be an array"),
+
+  body("showtimes.*.pricing.sections.*")
+    .isObject()
+    .withMessage("Showtime pricing section must be an object"),
+
+  body("pricingSections")
+    .optional()
+    .isArray()
+    .withMessage("Pricing sections must be an array"),
+
+  body("pricingSections.*").isObject().withMessage("Pricing section must be an object"),
+
+  body("priceTiers")
+    .optional()
+    .isArray()
+    .withMessage("Price tiers must be an array"),
+
+  body("priceTiers.*").isObject().withMessage("Price tier must be an object"),
+
+  body("priceTiers.*.name")
+    .optional()
+    .isString()
+    .withMessage("Price tier name must be a string"),
+
+  body("priceTiers.*.basePrice")
+    .optional()
+    .isFloat({ min: 0 })
+    .withMessage("Base price must be a non-negative number"),
+
+  body("priceTiers.*.tier")
+    .optional()
+    .isString()
+    .withMessage("Tier must be a string"),
+
+  body("priceTiers.*.seatRefs")
+    .optional()
+    .isArray()
+    .withMessage("Seat refs must be an array"),
+
+  body("priceTiers.*.seatRefs.*")
+    .isString()
+    .withMessage("Seat ref must be a string"),
+
+  body("priceTiers.*.zoneRefs")
+    .optional()
+    .isArray()
+    .withMessage("Zone refs must be an array"),
+
+  body("pricingZones")
+    .optional()
+    .isArray()
+    .withMessage("Pricing zones must be an array"),
+
+  body("pricingZones.*").isObject().withMessage("Pricing zone must be an object"),
+
+  body("pricingZones.*.id")
+    .optional()
+    .isString()
+    .withMessage("Zone id must be a string"),
+
+  body("pricingZones.*.name")
+    .optional()
+    .isString()
+    .withMessage("Zone name must be a string"),
+
+  body("pricingZones.*.tier")
+    .optional()
+    .isString()
+    .withMessage("Zone tier must be a string"),
+
+  body("pricingZones.*.sections")
+    .optional()
+    .isArray()
+    .withMessage("Zone sections must be an array"),
+
+  body("pricingZones.*.rows")
+    .optional()
+    .isArray()
+    .withMessage("Zone rows must be an array"),
+];
+
 export const createPerformanceValidator = [
   body("title")
     .trim()
@@ -49,74 +144,7 @@ export const createPerformanceValidator = [
 
   body("program").optional().isArray().withMessage("Program must be an array"),
 
-  body("showtimes").optional().isArray().withMessage("Showtimes must be an array"),
-
-  body("pricingSections")
-    .optional()
-    .isArray()
-    .withMessage("Pricing sections must be an array"),
-
-  // Validate pricing tiers
-  body("priceTiers")
-    .optional()
-    .isArray()
-    .withMessage("Price tiers must be an array"),
-
-  body("priceTiers.*.name")
-    .optional()
-    .isString()
-    .withMessage("Price tier name must be a string"),
-
-  body("priceTiers.*.basePrice")
-    .optional()
-    .isFloat({ min: 0 })
-    .withMessage("Base price must be a non-negative number"),
-
-  body("priceTiers.*.tier")
-    .optional()
-    .isString()
-    .withMessage("Tier must be a string"),
-
-  body("priceTiers.*.seatRefs")
-    .optional()
-    .isArray()
-    .withMessage("Seat refs must be an array"),
-
-  body("priceTiers.*.zoneRefs")
-    .optional()
-    .isArray()
-    .withMessage("Zone refs must be an array"),
-
-  // Validate pricing zones
-  body("pricingZones")
-    .optional()
-    .isArray()
-    .withMessage("Pricing zones must be an array"),
-
-  body("pricingZones.*.id")
-    .optional()
-    .isString()
-    .withMessage("Zone id must be a string"),
-
-  body("pricingZones.*.name")
-    .optional()
-    .isString()
-    .withMessage("Zone name must be a string"),
-
-  body("pricingZones.*.tier")
-    .optional()
-    .isString()
-    .withMessage("Zone tier must be a string"),
-
-  body("pricingZones.*.sections")
-    .optional()
-    .isArray()
-    .withMessage("Zone sections must be an array"),
-
-  body("pricingZones.*.rows")
-    .optional()
-    .isArray()
-    .withMessage("Zone rows must be an array"),
+  ...performancePricingValidator,
 
   body("tags").optional().isArray().withMessage("Tags must be an array"),
 
@@ -219,67 +247,7 @@ export const updatePerformanceValidator = [
     ])
     .withMessage("Invalid status"),
 
-  // Validate pricing tiers
-  body("priceTiers")
-    .optional()
-    .isArray()
-    .withMessage("Price tiers must be an array"),
-
-  body("priceTiers.*.name")
-    .optional()
-    .isString()
-    .withMessage("Price tier name must be a string"),
-
-  body("priceTiers.*.basePrice")
-    .optional()
-    .isFloat({ min: 0 })
-    .withMessage("Base price must be a non-negative number"),
-
-  body("priceTiers.*.tier")
-    .optional()
-    .isString()
-    .withMessage("Tier must be a string"),
-
-  body("priceTiers.*.seatRefs")
-    .optional()
-    .isArray()
-    .withMessage("Seat refs must be an array"),
-
-  body("priceTiers.*.zoneRefs")
-    .optional()
-    .isArray()
-    .withMessage("Zone refs must be an array"),
-
-  // Validate pricing zones
-  body("pricingZones")
-    .optional()
-    .isArray()
-    .withMessage("Pricing zones must be an array"),
-
-  body("pricingZones.*.id")
-    .optional()
-    .isString()
-    .withMessage("Zone id must be a string"),
-
-  body("pricingZones.*.name")
-    .optional()
-    .isString()
-    .withMessage("Zone name must be a string"),
-
-  body("pricingZones.*.tier")
-    .optional()
-    .isString()
-    .withMessage("Zone tier must be a string"),
-
-  body("pricingZones.*.sections")
-    .optional()
-    .isArray()
-    .withMessage("Zone sections must be an array"),
-
-  body("pricingZones.*.rows")
-    .optional()
-    .isArray()
-    .withMessage("Zone rows must be an array"),
+  ...performancePricingValidator,
 
   body("image")
     .optional()

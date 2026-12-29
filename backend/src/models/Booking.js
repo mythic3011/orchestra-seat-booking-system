@@ -9,6 +9,7 @@
 
 import { DataTypes } from "sequelize";
 import sequelize from "#config/database.js";
+import { BOOKING_AMOUNT_PRECISION, BOOKING_AMOUNT_SCALE } from "#utils/bookingAmounts.js";
 
 /**
  * Booking model representing seat reservations for performances
@@ -141,11 +142,11 @@ const Booking = sequelize.define(
       defaultValue: 1,
     },
     amount: {
-      type: DataTypes.DECIMAL(10, 2),
+      type: DataTypes.DECIMAL(BOOKING_AMOUNT_PRECISION, BOOKING_AMOUNT_SCALE),
       allowNull: false,
     },
     totalAmount: {
-      type: DataTypes.DECIMAL(10, 2),
+      type: DataTypes.DECIMAL(BOOKING_AMOUNT_PRECISION, BOOKING_AMOUNT_SCALE),
       allowNull: false,
     },
     bookingDate: {

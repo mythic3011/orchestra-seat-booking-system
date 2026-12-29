@@ -10,6 +10,7 @@ class ConstantsStore {
         this._constants = null;
         this._loading = false;
         this._initialized = false;
+        this._initialization = null;
     }
 
     /**
@@ -21,30 +22,44 @@ class ConstantsStore {
             return this._constants;
         }
 
+        if (this._initialization) {
+            return this._initialization.promise;
+        }
+        const initialization = {};
+        this._initialization = initialization;
+        this._loading = true;
+        initialization.promise = this._loadConstants(initialization);
+        return initialization.promise;
+    }
+
+    async _loadConstants(initialization) {
         try {
-            this._loading = true;
-            this._constants = await constantsService.getAll();
-            this._initialized = true;
-            console.log("[Constants] Loaded from API");
-            return this._constants;
+            const constants = await constantsService.getAll();
+            if (this._initialization === initialization) {
+                this._constants = constants;
+                this._initialized = true;
+                console.log("[Constants] Loaded from API");
+            }
+            return constants;
         } catch (error) {
-            console.error("[Constants] Failed to load from API:", error);
-            // Fallback to empty objects to prevent crashes
-            this._constants = this._getDefaultConstants();
+            if (this._initialization === initialization) {
+                console.error("[Constants] Failed to load from API:", error);
+                this._constants = this._getDefaultConstants();
+            }
             throw error;
         } finally {
-            this._loading = false;
+            if (this._initialization === initialization) {
+                this._loading = false;
+                this._initialization = null;
+            }
         }
     }
 
     /**
-     * Get all constants (will initialize if not already done)
+     * Get all constants, sharing a pending initialization when needed
      */
     async getAll() {
-        if (!this._initialized) {
-            await this.initialize();
-        }
-        return this._constants;
+        return this.initialize();
     }
 
     /**
@@ -140,6 +155,8 @@ class ConstantsStore {
      * Clear cache and force reload
      */
     async reload() {
+        this._initialization = null;
+        this._loading = false;
         this._initialized = false;
         this._constants = null;
         constantsService.clearCache();

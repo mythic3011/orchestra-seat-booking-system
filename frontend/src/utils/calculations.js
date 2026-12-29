@@ -118,7 +118,14 @@ export const calculationService = {
             };
         }
 
-        const sum = numbers.reduce((acc, val) => acc + val, 0);
+        let sum = 0;
+        let min = Infinity;
+        let max = -Infinity;
+        for (const value of numbers) {
+            sum += value;
+            min = Math.min(min, value);
+            max = Math.max(max, value);
+        }
         const average = sum / numbers.length;
         const sorted = [...numbers].sort((a, b) => a - b);
         const mid = Math.floor(sorted.length / 2);
@@ -131,8 +138,8 @@ export const calculationService = {
             count: numbers.length,
             sum,
             average,
-            min: Math.min(...numbers),
-            max: Math.max(...numbers),
+            min,
+            max,
             median,
         };
     },

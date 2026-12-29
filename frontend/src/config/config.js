@@ -122,8 +122,11 @@ export const CALENDAR_CONFIG = {
   getOrganizerMailto() {
     return `mailto:${this.organizer.email}`;
   },
-  getAlarmTrigger() {
-    return `-PT${this.alarm.minutesBefore}M`;
+  getAlarmTrigger(minutesBefore = this.alarm.minutesBefore) {
+    if (!Number.isSafeInteger(minutesBefore) || minutesBefore < 0) {
+      throw new TypeError("Calendar reminder minutes must be a nonnegative safe integer");
+    }
+    return `-PT${minutesBefore}M`;
   },
 };
 

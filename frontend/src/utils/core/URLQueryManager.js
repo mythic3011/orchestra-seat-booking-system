@@ -8,10 +8,12 @@ class URLQueryManager {
   }
 
   setupPopStateListener() {
-    window.addEventListener("popstate", () => {
+    if (this.popStateHandler) { window.removeEventListener("popstate", this.popStateHandler); }
+    this.popStateHandler = () => {
       this.syncFromURL();
       this.notifySubscribers();
-    });
+    };
+    window.addEventListener("popstate", this.popStateHandler);
   }
 
   syncFromURL() {
@@ -19,7 +21,9 @@ class URLQueryManager {
     this.currentParams = {};
 
     for (const [key, value] of urlParams.entries()) {
-      this.currentParams[key] = this.parseValue(value);
+      this.currentParams[key] = typeof this.defaultParams[key] === "string"
+        ? value
+        : this.parseValue(value);
     }
 
     Object.keys(this.defaultParams).forEach((key) => {
@@ -30,18 +34,7 @@ class URLQueryManager {
   }
 
   syncToURL(replaceState = false) {
-    const urlParams = new URLSearchParams();
-
-    Object.entries(this.currentParams).forEach(([key, value]) => {
-      if (value !== null && value !== undefined && value !== "") {
-        const defaultValue = this.defaultParams[key];
-        if (value !== defaultValue) {
-          urlParams.set(key, String(value));
-        }
-      }
-    });
-
-    const queryString = urlParams.toString();
+    const queryString = this.getQueryString();
     const newURL = queryString
       ? `${window.location.pathname}?${queryString}`
       : window.location.pathname;
@@ -206,6 +199,8 @@ class URLQueryManager {
   }
 
   destroy() {
+    window.removeEventListener("popstate", this.popStateHandler);
+    this.popStateHandler = null;
     this.subscribers = [];
   }
 }

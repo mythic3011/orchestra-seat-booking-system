@@ -1,8 +1,11 @@
 import env from "./config/env.js";
 import app from "./app.js";
+import logger from "./config/logger.js";
+import { pruneSecurityState } from "./config/securityStore.js";
 import sequelize, { testConnection, syncDatabase } from "./config/database.js";
 import { autoSetupDatabase } from "./db/autoSetup.js";
 import EnvironmentValidator from "./config/EnvironmentValidator.js";
+import { initializeDatabase } from "./bootstrap/initializeDatabase.js";
 
 const validator = new EnvironmentValidator();
 const validationResult = validator.validate();
@@ -32,43 +35,17 @@ const NODE_ENV = env.NODE_ENV || "development";
 
 const startServer = async () => {
   try {
-    console.log("Connecting to database...");
-    const connected = await testConnection();
+    await initializeDatabase({ env, testConnection, syncDatabase, autoSetupDatabase });
 
-    if (!connected) {
-      console.error("Failed to connect to database");
-      process.exit(1);
+    if (NODE_ENV === "production") {
+      await sequelize.query(`
+        SELECT 1 FROM app_sessions, app_rate_limits, admin_mfa, security_audit_events LIMIT 0
+      `);
     }
 
-    const FORCE_SYNC = env.DB_SYNC_FORCE === "true";
-    if (FORCE_SYNC) {
-      console.log("Force synchronizing database...");
-      await syncDatabase(true);
-    } else {
-      console.log("Skipping sync (using migrations)...");
-
-      if (NODE_ENV === "development") {
-        console.log("Running migrations...");
-        const { execSync } = await import("child_process");
-        try {
-          execSync("npm run db:migrate", {
-            cwd: process.cwd(),
-            stdio: "inherit"
-          });
-          console.log("Migrations completed");
-        } catch (error) {
-          console.error("Migration failed:", error.message);
-        }
-      }
-    }
-
-    const ENABLE_AUTOSETUP =
-      (env.DB_AUTOSETUP || "true") === "true" &&
-      NODE_ENV === "development";
-    if (ENABLE_AUTOSETUP) {
-      console.log("Checking database setup...");
-      await autoSetupDatabase();
-    }
+    const securityCleanup = NODE_ENV === "production" ? setInterval(() => {
+      pruneSecurityState().catch(() => logger.error("Could not prune expired security state"));
+    }, 60_000).unref() : null;
 
     const server = app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
@@ -81,6 +58,7 @@ const startServer = async () => {
     const gracefulShutdown = async (signal) => {
       console.log(`${signal} received. Closing server gracefully...`);
 
+      clearInterval(securityCleanup);
       server.close(async () => {
         console.log("HTTP server closed");
 

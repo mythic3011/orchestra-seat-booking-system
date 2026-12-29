@@ -4,6 +4,10 @@
  */
 
 import { CALENDAR_CONFIG } from "@config/config.js";
+import { fileHandler } from "@utils/core/fileHandler.js";
+import { getBookingTicketRows } from "@utils/booking/ticketSummary.js";
+
+const CALENDAR_MIME_TYPE = "text/calendar;charset=utf-8";
 
 /**
  * Escape special characters for iCalendar format
@@ -11,13 +15,11 @@ import { CALENDAR_CONFIG } from "@config/config.js";
  * @returns {string} Escaped text
  */
 function escapeICalText(text) {
-    if (!text) {return "";}
-    return text
+    return String(text ?? "")
         .replace(/\\/g, "\\\\")
         .replace(/;/g, "\\;")
         .replace(/,/g, "\\,")
-        .replace(/\n/g, "\\n")
-        .replace(/\r/g, "");
+        .replace(/\r\n|\r|\n/g, "\\n");
 }
 
 /**
@@ -25,19 +27,37 @@ function escapeICalText(text) {
  * @param {string} line - Line to fold
  * @returns {string} Folded line
  */
+const ICAL_LINE_OCTETS = 75;
+
 function foldLine(line) {
-    if (line.length <= 75) {return line;}
-
     const result = [];
-    let currentLine = line;
-
-    while (currentLine.length > 75) {
-        result.push(currentLine.substring(0, 75));
-        currentLine = " " + currentLine.substring(75);
+    let currentLine = "";
+    let currentOctets = 0;
+    for (const character of line) {
+        const point = character.codePointAt(0);
+        const octets = point <= 0x7f ? 1 : point <= 0x7ff ? 2 : point <= 0xffff ? 3 : 4;
+        if (currentOctets + octets > ICAL_LINE_OCTETS) {
+            result.push(currentLine);
+            currentLine = " ";
+            currentOctets = 1;
+        }
+        currentLine += character;
+        currentOctets += octets;
     }
     result.push(currentLine);
-
     return result.join("\r\n");
+}
+
+function quoteICalParameter(value) {
+    return `"${String(value).replace(/\^/g, "^^").replace(/\r\n|\r|\n/g, "^n").replace(/"/g, "^'")}"`;
+}
+
+function calendarDate(value, field) {
+    const date = new Date(value);
+    if (value === null || value === undefined || value === "" || !Number.isFinite(date.getTime())) {
+        throw new TypeError(`Calendar ${field} must be a valid date`);
+    }
+    return date;
 }
 
 /**
@@ -59,6 +79,11 @@ export function generateICalendar(event) {
         categories = CALENDAR_CONFIG.categories
     } = event;
 
+    // eslint-disable-next-line no-control-regex -- Reject raw URI delimiters and forbidden control bytes.
+    if (/[\u0000-\u0020\u007f]/u.test(url)) {
+        throw new TypeError("Calendar URL must not contain whitespace or control characters");
+    }
+
     // Format dates to iCalendar format (YYYYMMDDTHHMMSSZ)
     const formatDate = (date) => {
         const d = new Date(date);
@@ -66,10 +91,13 @@ export function generateICalendar(event) {
     };
 
     // Calculate end date using config default duration if not provided
-    const start = new Date(startDate);
-    const end = endDate
-        ? new Date(endDate)
+    const start = calendarDate(startDate, "startDate");
+    const end = endDate !== undefined && endDate !== null
+        ? calendarDate(endDate, "endDate")
         : new Date(start.getTime() + CALENDAR_CONFIG.defaultDuration * 60 * 60 * 1000);
+    if (!Number.isFinite(end.getTime()) || end <= start) {
+        throw new TypeError("Calendar endDate must be later than startDate");
+    }
 
     // Build event lines
     const lines = [
@@ -85,17 +113,17 @@ export function generateICalendar(event) {
         `DTSTAMP:${formatDate(new Date())}`,
         `DTSTART:${formatDate(start)}`,
         `DTEND:${formatDate(end)}`,
-        foldLine(`SUMMARY:${escapeICalText(title)}`),
+        `SUMMARY:${escapeICalText(title)}`,
     ];
 
     // Add description with proper formatting
     if (description) {
-        lines.push(foldLine(`DESCRIPTION:${escapeICalText(description)}`));
+        lines.push(`DESCRIPTION:${escapeICalText(description)}`);
     }
 
     // Add location
     if (location) {
-        lines.push(foldLine(`LOCATION:${escapeICalText(location)}`));
+        lines.push(`LOCATION:${escapeICalText(location)}`);
     }
 
     // Add URL
@@ -105,7 +133,7 @@ export function generateICalendar(event) {
 
     // Add organizer
     if (organizer) {
-        lines.push(`ORGANIZER;CN=${escapeICalText(organizer)}:${CALENDAR_CONFIG.getOrganizerMailto()}`);
+        lines.push(`ORGANIZER;CN=${quoteICalParameter(organizer)}:${CALENDAR_CONFIG.getOrganizerMailto()}`);
     }
 
     // Add categories
@@ -125,16 +153,16 @@ export function generateICalendar(event) {
     if (alarm) {
         lines.push(
             "BEGIN:VALARM",
-            `TRIGGER:${CALENDAR_CONFIG.getAlarmTrigger()}`,
+            `TRIGGER:${CALENDAR_CONFIG.getAlarmTrigger(alarmMinutes)}`,
             `ACTION:${CALENDAR_CONFIG.alarm.action}`,
-            foldLine(`DESCRIPTION:Reminder: ${escapeICalText(title)}`),
+            `DESCRIPTION:Reminder: ${escapeICalText(title)}`,
             "END:VALARM"
         );
     }
 
     lines.push("END:VEVENT", "END:VCALENDAR");
 
-    return lines.join("\r\n");
+    return lines.map(foldLine).join("\r\n") + "\r\n";
 }
 
 /**
@@ -143,15 +171,7 @@ export function generateICalendar(event) {
  * @param {string} filename - Optional filename
  */
 export function downloadICalendar(event, filename = "event.ics") {
-    const icsContent = generateICalendar(event);
-    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
+    fileHandler.downloadText(generateICalendar(event), filename, CALENDAR_MIME_TYPE);
 }
 
 /**
@@ -160,7 +180,7 @@ export function downloadICalendar(event, filename = "event.ics") {
  * @returns {string} iCalendar content
  */
 export function generateBookingCalendar(booking) {
-    const { seatLabels } = extractSeatLabels(booking);
+    const seatLabels = getBookingTicketRows(booking).map(ticket => ticket.label);
 
     // Build detailed description
     const descriptionParts = [
@@ -205,7 +225,7 @@ export function generateBookingCalendar(booking) {
  */
 export function downloadBookingCalendar(booking) {
     // Create a clean filename
-    const date = new Date(booking.performanceDate);
+    const date = calendarDate(booking.performanceDate, "performanceDate");
     const dateStr = date.toISOString().split("T")[0];
     const titleSlug = (booking.performanceTitle || "event")
         .toLowerCase()
@@ -215,37 +235,5 @@ export function downloadBookingCalendar(booking) {
 
     const filename = `wom-${titleSlug}-${dateStr}.ics`;
 
-    const icsContent = generateBookingCalendar(booking);
-    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
-}
-
-/**
- * Extract seat labels from booking (supports both old and new format)
- */
-function extractSeatLabels(booking) {
-    // New format with seatTickets
-    if (booking.seatTickets && Array.isArray(booking.seatTickets) && booking.seatTickets.length > 0) {
-        return {
-            seatLabels: booking.seatTickets.map(st => st.seatLabel || st.seatId),
-            isNewFormat: true
-        };
-    }
-
-    // Old format with seats
-    if (booking.seats) {
-        const seatArray = Array.isArray(booking.seats) ? booking.seats : [booking.seats];
-        return {
-            seatLabels: seatArray.map(s => typeof s === "string" ? s : s.fullId || s.seatId || s),
-            isNewFormat: false
-        };
-    }
-
-    return { seatLabels: [], isNewFormat: false };
+    fileHandler.downloadText(generateBookingCalendar(booking), filename, CALENDAR_MIME_TYPE);
 }

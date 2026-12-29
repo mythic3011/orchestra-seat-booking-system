@@ -1,10 +1,12 @@
-import { formatBookingTooltip } from "@utils/seatStatusCalculator.js";
+import { formatBookingTooltip, getSeatStatus } from "@utils/seatStatusCalculator.js";
+import { escapeHtml } from "@utils/utils.js";
 
 export class SeatMapTooltip {
   constructor(tooltipId = "seat-tooltip") {
     this.tooltipId = tooltipId;
     this.tooltip = null;
     this.hoverDebounceTimer = null;
+    this.listenerController = null;
     this.hoverDebounceDelay = 150;
     this.init();
   }
@@ -31,36 +33,47 @@ export class SeatMapTooltip {
   }
 
   attach(container, seatStatusMap, seatDetails) {
-    if (!container) {return;}
+    this.listenerController?.abort();
+    this.listenerController = null;
+    this.handleMouseLeave();
+    if (!container || !this.tooltip) {return;}
+
+    const Controller = container.ownerDocument.defaultView.AbortController;
+    this.listenerController = new Controller();
+    const options = { signal: this.listenerController.signal };
 
     const seatElements = container.querySelectorAll("[data-seat-id], [data-full-id]");
 
     seatElements.forEach((seatElement) => {
       seatElement.addEventListener("mouseenter", (e) => {
         this.handleMouseEnter(e, seatElement, seatStatusMap, seatDetails);
-      });
+      }, options);
 
       seatElement.addEventListener("mousemove", (e) => {
         if (this.tooltip.style.display === "block") {
           this.position(e);
         }
-      });
+      }, options);
 
       seatElement.addEventListener("mouseleave", () => {
         this.handleMouseLeave();
-      });
+      }, options);
     });
   }
 
   handleMouseEnter(event, seatElement, seatStatusMap, seatDetails) {
+    if (!this.tooltip) {return;}
+    if (this.hoverDebounceTimer !== null) {clearTimeout(this.hoverDebounceTimer);}
     const fullId = seatElement.getAttribute("data-full-id");
     const seatId = seatElement.getAttribute("data-seat-id");
     const zone = seatElement.getAttribute("data-zone");
 
     this.hoverDebounceTimer = setTimeout(() => {
+      this.hoverDebounceTimer = null;
+      if (!this.tooltip) {return;}
       let tooltipContent = "";
 
-      const seatStatus = seatStatusMap?.get(fullId || seatId);
+      const seatStatus = getSeatStatus(seatStatusMap, fullId || seatId);
       const actualStatus = seatStatus?.status || seatElement.getAttribute("data-status") || "available";
 
       if (actualStatus === "booked") {
@@ -102,12 +115,12 @@ export class SeatMapTooltip {
   }
 
   handleMouseLeave() {
-    if (this.hoverDebounceTimer) {
+    if (this.hoverDebounceTimer !== null) {
       clearTimeout(this.hoverDebounceTimer);
       this.hoverDebounceTimer = null;
     }
 
-    this.tooltip.style.display = "none";
+    if (this.tooltip) {this.tooltip.style.display = "none";}
   }
 
   formatAvailableTooltip(seatId, zone, price, tier) {
@@ -127,16 +140,16 @@ export class SeatMapTooltip {
         <div class="text-xs space-y-1">
           <div class="flex justify-between gap-3">
             <span class="text-gray-500">Seat ID:</span>
-            <span class="font-medium">${seatLabel}</span>
+            <span class="font-medium">${escapeHtml(seatLabel)}</span>
           </div>
           <div class="flex justify-between gap-3">
             <span class="text-gray-500">Section:</span>
-            <span class="font-medium">${zoneName}</span>
+            <span class="font-medium">${escapeHtml(zoneName)}</span>
           </div>
           ${tier ? `
           <div class="flex justify-between gap-3">
             <span class="text-gray-500">Tier:</span>
-            <span class="font-medium">${tier}</span>
+            <span class="font-medium">${escapeHtml(tier)}</span>
           </div>
           ` : ""}
           <div class="flex justify-between gap-3">
@@ -150,9 +163,9 @@ export class SeatMapTooltip {
 
   formatUnavailableTooltip(seatId, status, metadata = {}) {
     const seatLabel = seatId ? seatId.toUpperCase() : "Unknown";
-    
+
     let statusText, statusColor, statusIcon;
-    
+
     switch (status) {
       case "blocked":
         statusText = "Blocked by Admin";
@@ -207,7 +220,7 @@ export class SeatMapTooltip {
         <div class="text-xs space-y-1">
           <div class="flex justify-between gap-3">
             <span class="text-gray-500">Seat ID:</span>
-            <span class="font-medium">${seatLabel}</span>
+            <span class="font-medium">${escapeHtml(seatLabel)}</span>
           </div>
           ${timestampHtml}
         </div>
@@ -238,14 +251,13 @@ export class SeatMapTooltip {
   }
 
   destroy() {
-    if (this.hoverDebounceTimer) {
-      clearTimeout(this.hoverDebounceTimer);
-      this.hoverDebounceTimer = null;
-    }
+    this.listenerController?.abort();
+    this.listenerController = null;
+    this.handleMouseLeave();
 
     if (this.tooltip && this.tooltip.parentNode) {
       this.tooltip.parentNode.removeChild(this.tooltip);
-      this.tooltip = null;
     }
+    this.tooltip = null;
   }
 }

@@ -96,11 +96,12 @@ export function buildSeatMapFromVenueLayout(layout = {}) {
   const cacheKey = JSON.stringify(layout);
   const cached = seatMapCache.get(cacheKey);
   if (cached) {
-    return cached;
+    return globalThis.structuredClone(cached);
   }
 
   const sys = new SeatNumberingSystem(layout);
   const indexMap = {};
+  const brokenSeats = new Set((layout.conditions?.brokenSeats || []).map((id) => String(id).trim().toLowerCase()));
 
   const mapped = sections.map((section, sectionIndex) => {
     const sectionSlug = slugify(section.name);
@@ -125,6 +126,7 @@ export function buildSeatMapFromVenueLayout(layout = {}) {
 
           const seat = {
             fullId,
+            ...(brokenSeats.has(fullId.toLowerCase()) && { unavailable: true, unavailableReason: "broken" }),
             displayLabel,
             sectionName: section.name,
             rowLabel,
@@ -159,9 +161,9 @@ export function buildSeatMapFromVenueLayout(layout = {}) {
     const firstKey = seatMapCache.keys().next().value;
     seatMapCache.delete(firstKey);
   }
-  seatMapCache.set(cacheKey, result);
+  seatMapCache.set(cacheKey, globalThis.structuredClone(result));
 
-  return result;
+  return globalThis.structuredClone(result);
 }
 
 /**

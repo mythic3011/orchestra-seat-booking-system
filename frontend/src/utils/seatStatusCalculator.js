@@ -1,3 +1,8 @@
+import { normalizeSeatId, normalizeOccupiedSeatIds } from "../models/seatInventory.js";
+// Preserve existing imports while consumers migrate to the inventory model.
+export { normalizeOccupiedSeatIds, collectBlockedSeatIds, unavailableSeatDetails } from "../models/seatInventory.js";
+import { escapeHtml } from "@utils/utils.js";
+
 /**
  * Seat Status Calculator Utility
  *
@@ -6,6 +11,8 @@
  */
 
 import { getSeatStatusColor } from "./colors.js";
+import { bookingMatchesShowtime } from "./bookingInventory.js";
+import { getPricingSectionName } from "./booking/pricing.js";
 
 /**
  * Build seat status map from bookings and blocked seats
@@ -19,95 +26,77 @@ import { getSeatStatusColor } from "./colors.js";
 export function buildSeatStatusMap(bookings, seatMap, showtimeId = null) {
   const statusMap = new Map();
 
-  // Return empty map if no valid inputs
-  if (!bookings || !Array.isArray(bookings)) {
-    return statusMap;
-  }
-
-  // Pre-allocate map size hint for better performance with large datasets
-  // Estimate: average 2-4 seats per booking
-  const estimatedSize = bookings.length * 3;
-
-  // Filter out cancelled bookings upfront to avoid processing them
-  const activeBookings = bookings.filter(booking => booking.status !== "cancelled");
-
-  // Process each booking
-  for (let i = 0; i < activeBookings.length; i++) {
-    const booking = activeBookings[i];
-    const seatTickets = booking.seatTickets;
-
-    // Skip if no seat tickets
-    if (!seatTickets || !Array.isArray(seatTickets) || seatTickets.length === 0) {
-      continue;
-    }
-
-    // Determine status once per booking (not per seat)
-    let status = "booked";
-    if (booking.status === "pending") {
-      status = "reserved";
-    } else if (booking.status === "confirmed" || booking.status === "completed") {
-      status = "booked";
-    }
-
-    // Pre-create booking info object once per booking (not per seat)
+  for (const booking of Array.isArray(bookings) ? bookings : []) {
+    if (!booking || !["pending", "confirmed"].includes(booking.status) ||
+        !bookingMatchesShowtime(booking, showtimeId)) {continue;}
+    const status = booking.status === "pending" ? "reserved" : "booked";
     const bookingInfo = {
+      id: booking.id,
       bookingReference: booking.bookingReference,
       userName: booking.userName,
       userEmail: booking.userEmail,
       status: booking.status,
       bookingDate: booking.bookingDate || booking.createdAt,
     };
-
-    // Process seat tickets with optimized loop
-    for (let j = 0; j < seatTickets.length; j++) {
-      const seatTicket = seatTickets[j];
-      const seatId = seatTicket.seatId;
-
-      // Skip invalid seat IDs
-      if (!seatId) {
-        continue;
-      }
-
-      // Store seat status with booking and ticket information
-      // Use object literal for better V8 optimization
+    // New ticket data replaces the legacy representation of the same seat.
+    const entries = [
+      ...(Array.isArray(booking.seats) ? booking.seats : []),
+      ...(Array.isArray(booking.seatTickets) ? booking.seatTickets : []),
+    ];
+    for (const entry of entries) {
+      const seatId = normalizeSeatId(typeof entry === "string" ? entry : entry?.fullId || entry?.seatId || entry?.id);
+      if (!seatId) {continue;}
       statusMap.set(seatId, {
         status,
         booking: bookingInfo,
-        seatTicket: {
-          seatId: seatTicket.seatId,
-          seatLabel: seatTicket.seatLabel,
-          ticketTypeId: seatTicket.ticketTypeId,
-          ticketTypeName: seatTicket.ticketTypeName,
-          price: seatTicket.price,
-          basePrice: seatTicket.basePrice,
-          section: seatTicket.section,
-          row: seatTicket.row,
-        },
+        seatTicket: typeof entry === "object" ? { ...entry, seatId } : { seatId },
       });
     }
   }
 
-  // Add blocked seats from seatMap
-  if (seatMap && seatMap.blockedSeats && showtimeId) {
-    const blockedSeatsForShowtime = seatMap.blockedSeats[showtimeId];
-
-    if (blockedSeatsForShowtime && Array.isArray(blockedSeatsForShowtime)) {
-      for (let i = 0; i < blockedSeatsForShowtime.length; i++) {
-        const seatId = blockedSeatsForShowtime[i];
-
-        // Only mark as blocked if not already booked/reserved
-        if (!statusMap.has(seatId)) {
-          statusMap.set(seatId, {
-            status: "blocked",
-            booking: null,
-            seatTicket: null,
-          });
-        }
-      }
+  const markBlocked = (id) => {
+    const seatId = normalizeSeatId(id);
+    if (seatId && !statusMap.has(seatId)) {
+      statusMap.set(seatId, { status: "blocked", booking: null, seatTicket: null });
     }
+  };
+  for (const [id, seat] of Object.entries(seatMap?.indexMap || {})) {
+    if (seat.unavailable) {markBlocked(id);}
   }
-
+  const blocked = seatMap?.blockedSeats || {};
+  const groups = showtimeId === null || showtimeId === undefined
+    ? Object.values(blocked)
+    : [blocked[""], blocked[String(showtimeId)]];
+  for (const seats of groups) {
+    for (const id of Array.isArray(seats) ? seats : []) {markBlocked(id);}
+  }
   return statusMap;
+}
+
+export function showtimeClaimMap(bookings, seatMap, showtimeId, occupiedByShowtime) {
+  const map = buildSeatStatusMap(bookings, seatMap, showtimeId);
+  if (!(occupiedByShowtime instanceof Map)) {return map;}
+  const ids = occupiedByShowtime.get(String(showtimeId));
+  if (!Array.isArray(ids)) {return null;}
+  return claimUnlistedOccupiedSeats(map, ids);
+}
+
+/**
+ * Mark occupancy-table claims that have no booking row.
+ * Existing booking statuses, including reserved, stay in place.
+ * The returned map is the same map that was passed in.
+ *
+ * @param {Map} statusMap - Seat status map from bookings and blocks
+ * @param {Array} occupiedSeatIds - Occupied seat ids for this showtime
+ * @returns {Map} The same status map, with unlisted claims marked booked
+ */
+export function claimUnlistedOccupiedSeats(statusMap, occupiedSeatIds) {
+  const map = statusMap instanceof Map ? statusMap : new Map();
+  for (const seatId of normalizeOccupiedSeatIds(occupiedSeatIds)) {
+    if (map.has(seatId)) {continue;}
+    map.set(seatId, { status: "booked", booking: null, seatTicket: null });
+  }
+  return map;
 }
 
 /**
@@ -189,24 +178,24 @@ export function formatBookingTooltip(booking, seatTicket, displayStatus) {
     <div class="booking-tooltip text-left text-sm">
       <div class="flex items-center gap-2 mb-2">
         <div class="w-3 h-3 rounded-full bg-${statusColor}-500"></div>
-        <div class="font-semibold text-${statusColor}-700 capitalize">${displayStatus || bookingStatus}</div>
+        <div class="font-semibold text-${statusColor}-700 capitalize">${escapeHtml(displayStatus || bookingStatus)}</div>
       </div>
       <div class="text-xs space-y-1">
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Seat:</span>
-          <span class="font-medium">${seatLabel}</span>
+          <span class="font-medium">${escapeHtml(seatLabel)}</span>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Booking ID:</span>
-          <span class="font-mono text-xs font-medium">${bookingRef}</span>
+          <span class="font-mono text-xs font-medium">${escapeHtml(bookingRef)}</span>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Customer:</span>
-          <span class="font-medium">${customerName}</span>
+          <span class="font-medium">${escapeHtml(customerName)}</span>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Ticket Type:</span>
-          <span class="font-medium">${ticketType}</span>
+          <span class="font-medium">${escapeHtml(ticketType)}</span>
         </div>
         <div class="flex justify-between gap-3">
           <span class="text-gray-500">Price:</span>
@@ -232,7 +221,7 @@ export function getSeatStatus(statusMap, seatId) {
     return null;
   }
 
-  return statusMap.get(seatId) || null;
+  return statusMap.get(String(seatId).trim().toLowerCase()) || null;
 }
 
 /**
@@ -324,20 +313,34 @@ export function buildSeatDetails(seatMap, statusMap, pricingSections) {
   }
 
   const pricingArray = Array.isArray(pricingSections) ? pricingSections : [];
+  const pricingByName = new Map();
+  const pricingByTier = new Map();
+  pricingArray.forEach((pricing, index) => {
+    const sectionName = getPricingSectionName(pricing);
+    const tier = pricing?.tier;
+    const entry = { pricing, index };
+    if (sectionName) {
+      const name = sectionName.toLowerCase();
+      if (!pricingByName.has(name)) {pricingByName.set(name, entry);}
+    }
+    if (typeof tier === "string" && tier) {
+      const key = tier.toLowerCase();
+      if (!pricingByTier.has(key)) {pricingByTier.set(key, entry);}
+    }
+  });
 
   Object.entries(seatMap.indexMap).forEach(([fullId, seatData]) => {
-    const seatStatus = statusMap?.get(fullId);
+    const seatStatus = getSeatStatus(statusMap, fullId);
     const sectionName = seatData.sectionName || seatData.section;
     const tier = seatData.tier;
 
     let price = 0;
-    const pricing = pricingArray.find(ps => {
-      const byName = ps.sectionName && sectionName &&
-        ps.sectionName.toLowerCase() === sectionName.toLowerCase();
-      const byTier = ps.tier && tier &&
-        ps.tier.toLowerCase() === tier.toLowerCase();
-      return byName || byTier;
-    });
+    const byName = sectionName ? pricingByName.get(sectionName.toLowerCase()) : undefined;
+    const byTier = tier ? pricingByTier.get(tier.toLowerCase()) : undefined;
+    // Array.find previously chose the first matching name OR tier, not name first.
+    let match = byName;
+    if (!match || (byTier && byTier.index < match.index)) {match = byTier;}
+    const pricing = match?.pricing;
 
     if (pricing) {
       price = parseFloat(pricing.basePrice) || 0;

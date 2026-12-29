@@ -8,8 +8,9 @@ import { ticketTypeAPI, handleApiError } from "@services/apiClient.js";
 import { ResponseExtractor } from "@services/responseExtractor.js";
 import { SwalColors } from "@utils/colors.js";
 
-// System default ticket type IDs (from seeder)
-const SYSTEM_TICKET_TYPE_IDS = ["adult", "child", "senior", "student", "vip"];
+import { constants, SYSTEM_TICKET_TYPE_IDS } from "@/store/constants.js";
+
+let settingsEventSequence = 0;
 
 export default {
   title: "Settings | Admin",
@@ -124,7 +125,7 @@ export default {
       ? "<span class=\"bg-green-100 text-green-800 text-[10px] font-semibold px-2 py-0.5 rounded-full\">Default</span>"
       : "<span class=\"bg-yellow-100 text-yellow-800 text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1\"><i class=\"fas fa-star text-[8px]\"></i>Custom</span>";
 
-    const discount = parseFloat(type.discount || 1.0);
+    const discount = parseFloat(type.discount ?? 1.0);
     let pricingInfo = "";
 
     if (discount === 1.0) {
@@ -187,23 +188,26 @@ export default {
           <div class="flex gap-2 opacity-100 group-hover:opacity-100 transition-opacity">
             ${FormComponents.actionButton({
         icon: "fa-copy",
+        className: "duplicate-ticket-type-btn",
         tooltip: "Duplicate",
         color: "green",
         dataAttributes: { id: type.id },
-      }).replace("<button", "<button class=\"duplicate-ticket-type-btn\"")}
+      })}
             ${FormComponents.actionButton({
         icon: "fa-edit",
+        className: "edit-ticket-type-btn",
         tooltip: "Edit",
         color: "blue",
         dataAttributes: { id: type.id },
-      }).replace("<button", "<button class=\"edit-ticket-type-btn\"")}
+      })}
             ${FormComponents.actionButton({
         icon: "fa-trash",
+        className: "delete-ticket-type-btn",
         tooltip: isDefault ? "Cannot delete default types" : "Delete",
         color: isDefault ? "gray" : "red",
         disabled: isDefault,
         dataAttributes: { id: type.id },
-      }).replace("<button", "<button class=\"delete-ticket-type-btn\"")}
+      })}
           </div>
         </div>
       </div>
@@ -465,9 +469,34 @@ export default {
   },
 
   async afterRender() {
-    await this.loadTicketTypes();
+    this.cleanup();
+    const list = document.getElementById("ticketTypesList");
+    const root = list?.closest("main");
+    if (!root) {return;}
+    const state = { list, root };
+    this._viewState = state;
+    await this.loadTicketTypes(state);
+    if (!this.isCurrentView(state)) {return;}
     this.loadNotificationSettings();
     this.attachEventListeners();
+  },
+
+  isCurrentView(state) {
+    return Boolean(state && this._viewState === state && state.root.isConnected &&
+      document.getElementById("ticketTypesList") === state.list);
+  },
+
+  detachEventListeners() {
+    if (this._events) {
+      this._events.root.off(this._events.namespace);
+      this._events = null;
+    }
+  },
+
+  cleanup() {
+    this._viewState = null;
+    this._ticketLoad = null;
+    this.detachEventListeners();
   },
 
   loadNotificationSettings() {
@@ -520,24 +549,37 @@ export default {
   },
 
   attachEventListeners() {
-    $(".settings-tab").on("click", (e) => {
+    this.detachEventListeners();
+    const state = this._viewState;
+    if (!this.isCurrentView(state)) {return;}
+    const root = $(state.root);
+    const namespace = `.adminSettings${++settingsEventSequence}`;
+    this._events = { root, namespace };
+    const on = (event, selector, handler) => {
+      root.on(`${event}${namespace}`, selector, (e) => {
+        if (this.isCurrentView(state)) {
+          handler(e);
+        }
+      });
+    };
+    on("click", ".settings-tab", (e) => {
       const tab = $(e.currentTarget).data("tab");
       this.switchTab(tab);
     });
 
-    $("#addTicketTypeBtn").on("click", () => this.showTicketTypeModal());
-    $("#resetTicketTypesBtn").on("click", () => this.resetTicketTypes());
-    $("#exportTicketTypesBtn").on("click", () => this.exportTicketTypes());
-    $("#importTicketTypesBtn").on("click", () => this.importTicketTypes());
+    on("click", "#addTicketTypeBtn", () => this.showTicketTypeModal());
+    on("click", "#resetTicketTypesBtn", () => this.resetTicketTypes());
+    on("click", "#exportTicketTypesBtn", () => this.exportTicketTypes());
+    on("click", "#importTicketTypesBtn", () => this.importTicketTypes());
 
-    $("#saveNotificationSettings").on("click", () =>
+    on("click", "#saveNotificationSettings", () =>
       this.saveNotificationSettings()
     );
-    $("#resetNotificationSettings").on("click", () =>
+    on("click", "#resetNotificationSettings", () =>
       this.resetNotificationDefaults()
     );
 
-    $(document).on("change", ".notification-toggle", (e) => {
+    on("change", ".notification-toggle", (e) => {
       const $toggle = $(e.currentTarget);
       const category = $toggle.data("category");
       const key = $toggle.data("key");
@@ -545,12 +587,12 @@ export default {
       this.notificationSettings[category][key] = isChecked;
     });
 
-    $(document).on("click", ".edit-ticket-type-btn", (e) => {
+    on("click", ".edit-ticket-type-btn", (e) => {
       const typeId = $(e.currentTarget).attr("data-id");
       this.editTicketType(typeId);
     });
 
-    $(document).on("click", ".delete-ticket-type-btn", (e) => {
+    on("click", ".delete-ticket-type-btn", (e) => {
       const $btn = $(e.currentTarget);
       if ($btn.prop("disabled") || $btn.hasClass("cursor-not-allowed")) {
         e.preventDefault();
@@ -560,41 +602,54 @@ export default {
       this.deleteTicketType(typeId);
     });
 
-    $(document).on("click", ".duplicate-ticket-type-btn", (e) => {
+    on("click", ".duplicate-ticket-type-btn", (e) => {
       const typeId = $(e.currentTarget).attr("data-id");
       this.duplicateTicketType(typeId);
     });
   },
 
   switchTab(tab) {
-    $(".settings-tab")
+    const state = this._viewState;
+    if (!this.isCurrentView(state)) {return;}
+    const root = $(state.root);
+    root.find(".settings-tab")
       .removeClass("bg-indigo-600 text-white shadow-sm")
-      .addClass("text-gray-700 hover:bg-gray-50");
-    $(`.settings-tab[data-tab="${tab}"]`)
+      .addClass("text-gray-700 hover:bg-gray-50")
+      .filter((_, element) => element.dataset.tab === tab)
       .addClass("bg-indigo-600 text-white shadow-sm")
       .removeClass("text-gray-700 hover:bg-gray-50");
-
-    $(".settings-panel").addClass("hidden");
-    $(`#${tab}-content`).removeClass("hidden");
+    root.find(".settings-panel").addClass("hidden")
+      .filter((_, element) => element.id === `${tab}-content`).removeClass("hidden");
   },
 
-  async loadTicketTypes() {
+  async loadTicketTypes(state = this._viewState) {
+    if (!this.isCurrentView(state)) {return;}
+    const request = {};
+    this._ticketLoad = request;
+    const isCurrent = () => this.isCurrentView(state) && this._ticketLoad === request;
     try {
+      await constants.initialize();
+      if (!isCurrent()) {return;}
       const response = await ticketTypeAPI.getAll();
+      if (!isCurrent()) {return;}
       this.ticketTypes = ResponseExtractor.extract(response, "ticketTypes");
       this.renderTicketTypes();
-      $("#ticket-count-badge").text(this.ticketTypes.length);
+      $(state.root).find("#ticket-count-badge").text(this.ticketTypes.length);
     } catch (error) {
+      if (!isCurrent()) {return;}
       console.error("Failed to load ticket types:", error);
       handleApiError(error, "Failed to load ticket types");
       this.ticketTypes = [];
       this.renderTicketTypes();
+      $(state.root).find("#ticket-count-badge").text(0);
     }
   },
 
   renderTicketTypes() {
+    const state = this._viewState;
+    if (!this.isCurrentView(state)) {return;}
     if (this.ticketTypes.length === 0) {
-      $("#ticketTypesList").html(
+      $(state.list).html(
         createEmptyState({
           icon: "fa-ticket-alt",
           title: "No Ticket Types Yet",
@@ -617,10 +672,11 @@ export default {
       })
       .join("");
 
-    $("#ticketTypesList").html(html);
+    $(state.list).html(html);
   },
 
   async showTicketTypeModal(typeId = null) {
+    const viewState = this._viewState;
     try {
       const response = typeId ? await ticketTypeAPI.getById(typeId) : null;
       const type = response
@@ -688,7 +744,7 @@ export default {
                 </label>
                 <input type="number" id="typeDiscount" class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none transition-all text-lg font-semibold" 
                   placeholder="1.0" step="0.01" min="0" max="2" 
-                  value="${type?.discount || "1.0"}" style="margin: 0; box-shadow: none;">
+                  value="${type?.discount ?? "1.0"}" style="margin: 0; box-shadow: none;">
                 <p class="text-xs text-gray-500 mt-2" id="discountHelp">
                   1.0 = full price, 0.5 = 50% off, 1.5 = 150% of base
                 </p>
@@ -756,8 +812,17 @@ export default {
           const discountLabel = document.getElementById("discountLabel");
           const discountHelp = document.getElementById("discountHelp");
 
+          let previousPricingType = "multiplier";
           const updateDiscountUI = () => {
-            const isPercentage = pricingTypeSelect.value === "percentage";
+            const nextPricingType = pricingTypeSelect.value;
+            const isPercentage = nextPricingType === "percentage";
+            if (nextPricingType !== previousPricingType && discountInput.value !== "") {
+              const amount = Number(discountInput.value);
+              if (Number.isFinite(amount)) {
+                discountInput.value = String(isPercentage ? amount * 100 : amount / 100);
+              }
+            }
+            previousPricingType = nextPricingType;
             if (isPercentage) {
               discountLabel.textContent = "Percentage of Base Price";
               discountHelp.textContent =
@@ -765,11 +830,6 @@ export default {
               discountInput.setAttribute("max", "200");
               discountInput.setAttribute("step", "1");
               discountInput.setAttribute("placeholder", "100");
-              if (!type || type.discount <= 1.0) {
-                discountInput.value = (
-                  parseFloat(type?.discount || 1.0) * 100
-                ).toFixed(0);
-              }
             } else {
               discountLabel.textContent = "Discount Multiplier";
               discountHelp.textContent =
@@ -777,11 +837,6 @@ export default {
               discountInput.setAttribute("max", "2");
               discountInput.setAttribute("step", "0.01");
               discountInput.setAttribute("placeholder", "1.0");
-              if (type && type.discount > 1.0) {
-                discountInput.value = (parseFloat(type.discount) / 100).toFixed(
-                  2
-                );
-              }
             }
           };
 
@@ -857,7 +912,7 @@ export default {
             await ticketTypeAPI.create(result.value);
             Toast.success(`"${result.value.name}" has been added`, "Ticket Type Created");
           }
-          await this.loadTicketTypes();
+          await this.loadTicketTypes(viewState);
         } catch (error) {
           console.error("Error saving ticket type:", error);
           handleApiError(error, "Failed to save ticket type");
@@ -874,6 +929,7 @@ export default {
   },
 
   async deleteTicketType(typeId) {
+    const viewState = this._viewState;
     if (SYSTEM_TICKET_TYPE_IDS.includes(typeId)) {
       await Swal.fire({
         title: "Cannot Delete Default Type",
@@ -926,7 +982,7 @@ export default {
       if (result.isConfirmed) {
         await ticketTypeAPI.delete(typeId);
         Toast.success(`"${type.name}" has been removed from the system`, "Ticket Type Deleted");
-        await this.loadTicketTypes();
+        await this.loadTicketTypes(viewState);
       }
     } catch (error) {
       console.error("Error deleting ticket type:", error);
@@ -962,6 +1018,7 @@ export default {
   },
 
   async duplicateTicketType(typeId) {
+    const viewState = this._viewState;
     try {
       const response = await ticketTypeAPI.getById(typeId);
       const type = ResponseExtractor.extractSingle(response, "ticketType");
@@ -974,7 +1031,7 @@ export default {
       };
       await ticketTypeAPI.create(newType);
       Toast.success(`A copy of "${type.name}" has been created`, "Ticket Type Duplicated");
-      await this.loadTicketTypes();
+      await this.loadTicketTypes(viewState);
     } catch (error) {
       console.error("Error duplicating ticket type:", error);
       handleApiError(error, "Failed to duplicate ticket type");
@@ -995,6 +1052,7 @@ export default {
   },
 
   async importTicketTypes() {
+    const viewState = this._viewState;
     const result = await Swal.fire({
       title: "Import Ticket Types",
       html: `
@@ -1034,7 +1092,7 @@ export default {
           }
           localStorage.setItem("ticketTypes", JSON.stringify(imported));
           Toast.success(`${imported.length} ticket types imported successfully`, "Import Complete");
-          await this.loadTicketTypes();
+          await this.loadTicketTypes(viewState);
         } catch (error) {
           Toast.error("The file format is invalid. Please upload a valid JSON file", "Import Failed");
         }

@@ -11,6 +11,7 @@ import {
   selfDeleteValidator,
 } from "#middleware/validators/userValidators.js";
 import { uploadSingle } from "#config/multer.js";
+import { uploadLimiter } from "#middleware/rateLimiter.js";
 
 const router = express.Router();
 
@@ -225,6 +226,7 @@ const router = express.Router();
 router.post(
   "/upload-profile-image",
   isAuthenticated,
+  uploadLimiter,
   uploadSingle,
   userController.uploadProfileImage
 );
@@ -393,6 +395,7 @@ router.get(
 router.get(
   "/:id",
   isAuthenticated,
+  isOwnerOrAdminByParam,
   getUserValidator,
   validate,
   userController.getUserById
@@ -847,6 +850,7 @@ router.post(
 router.get(
   "/:id/bookings",
   isAuthenticated,
+  isOwnerOrAdminByParam,
   getUserValidator,
   validate,
   userController.getUserBookings

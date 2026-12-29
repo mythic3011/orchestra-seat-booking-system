@@ -176,22 +176,14 @@ export const userService = {
 
   async updateUserProfile(userId, updates) {
     try {
-      if (updates.email) {
-        updates.email = updates.email.toLowerCase();
+      const updatedData = { ...updates };
+      if (updatedData.email) {
+        updatedData.email = updatedData.email.toLowerCase();
       }
 
-      if (updates.phone && !this.validatePhone(updates.phone)) {
+      if (updatedData.phone && !this.validatePhone(updatedData.phone)) {
         return { success: false, error: "Invalid phone number format" };
       }
-
-      if (updates.password) {
-        updates.password = await hashPassword(updates.password);
-      }
-
-      const updatedData = {
-        ...updates,
-        updatedAt: new Date().toISOString(),
-      };
 
       await userAPI.update(userId, updatedData);
 

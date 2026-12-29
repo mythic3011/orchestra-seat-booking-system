@@ -107,28 +107,21 @@ export class SeatSelectionStrategy {
                 // Sort seats by seat number to ensure they're in order
                 const sortedSeats = [...row.seats].sort((a, b) => a.seatNumber - b.seatNumber);
 
-                // Look for consecutive available seats
                 let consecutiveSeats = [];
-
+                let previousNumber = null;
                 for (const seat of sortedSeats) {
-                    if (this.isSeatAvailable(seat.fullId)) {
-                        consecutiveSeats.push(seat);
-
-                        // Check if we have enough consecutive seats
-                        if (consecutiveSeats.length === count) {
-                            // Verify they are truly consecutive by checking seat numbers
-                            const isConsecutive = consecutiveSeats.every((s, idx) => {
-                                if (idx === 0) return true;
-                                return s.seatNumber === consecutiveSeats[idx - 1].seatNumber + 1;
-                            });
-
-                            if (isConsecutive) {
-                                return consecutiveSeats;
-                            }
-                        }
-                    } else {
-                        // Reset if we hit an unavailable seat
+                    if (!this.isSeatAvailable(seat.fullId)) {
                         consecutiveSeats = [];
+                        previousNumber = null;
+                        continue;
+                    }
+                    if (previousNumber !== null && seat.seatNumber !== previousNumber + 1) {
+                        consecutiveSeats = [];
+                    }
+                    consecutiveSeats.push(seat);
+                    previousNumber = seat.seatNumber;
+                    if (consecutiveSeats.length === count) {
+                        return consecutiveSeats;
                     }
                 }
             }

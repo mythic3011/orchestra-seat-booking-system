@@ -2,21 +2,22 @@
 import dayjs from "dayjs";
 import Swal from "sweetalert2";
 
-import { BookingCard } from "@components/BookingCard.js";
+import { BookingCard } from "@components/booking/BookingCard.js";
 import { createEmptyState } from "@components/EmptyState.js";
 import { FormComponents } from "@components/FormComponents.js";
 import { bookingAPI, handleApiError } from "@services/apiClient.js";
 import { bookingService } from "@services/bookingService.js";
 import { performanceService } from "@services/performanceService.js";
 import { downloadBookingCalendar } from "@utils/calendar.js";
+import { findBookingShowtime } from "@utils/bookingInventory.js";
 import { SwalColors } from "@utils/colors.js";
 import { getCurrentUser } from "@utils/core/auth.js";
 import { InvoiceGenerator } from "@utils/reports/invoiceGenerator.js";
 import { TicketGenerator } from "@utils/reports/ticketGenerator.js";
-import { getDisplayLabel } from "@utils/seatIdHelper.js";
+import { getBookingTicketRows } from "@utils/booking/ticketSummary.js";
 import { getStatusConfig } from "@utils/status.js";
 import { notify } from "@utils/ui/notification.js";
-import { formatCurrency } from "@utils/utils.js";
+import { escapeHtml, formatCurrency } from "@utils/utils.js";
 
 export default {
   title: "My Bookings | User",
@@ -25,31 +26,31 @@ export default {
   filteredBookings: [],
   currentFilter: "all",
 
-  async render() {
+  async loadBookings() {
     const currentUser = getCurrentUser();
+    let bookings = [];
+    let performances = [];
 
-    if (!currentUser) {
-      this.bookings = [];
-      this.performances = [];
-      this.filteredBookings = [];
-    } else {
+    if (currentUser) {
       try {
-        const [userBookings, allPerformances] = await Promise.all([
+        [bookings, performances] = await Promise.all([
           bookingService.getUserBookings(currentUser.id),
           performanceService.getAll(),
         ]);
-
-        this.bookings = userBookings;
-        this.performances = allPerformances;
-        this.filteredBookings = [...this.bookings];
       } catch (error) {
         console.error("Error loading bookings:", error);
         handleApiError(error);
-        this.bookings = [];
-        this.performances = [];
-        this.filteredBookings = [];
       }
     }
+
+    this.bookings = bookings;
+    this.performances = performances;
+    this.performanceById = new Map(performances.map((performance) => [String(performance.id), performance]));
+    this.filteredBookings = [...bookings];
+  },
+
+  async render() {
+    await this.loadBookings();
 
     return `
       <main class="container mx-auto px-4 py-8 max-w-7xl">
@@ -93,10 +94,13 @@ export default {
 
   renderStats() {
     const total = this.bookings.length;
+    const now = new Date();
     const upcoming = this.bookings.filter((b) => {
-      const perf = this.performances.find((p) => p.id === b.performanceId);
+      const perf = this.performanceById?.get(String(b.performanceId));
+      const showtime = findBookingShowtime(b, perf);
+      const date = showtime?.dateTime || showtime?.datetime || showtime?.date || perf?.date;
       return (
-        perf && new Date(perf.date) > new Date() && b.status !== "cancelled"
+        perf && new Date(date) > now && b.status !== "cancelled"
       );
     }).length;
     const confirmed = this.bookings.filter(
@@ -137,55 +141,38 @@ export default {
     ];
 
     return `
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div id="bookingStats" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         ${stats.map((stat) => FormComponents.statCard(stat)).join("")}
       </div>
     `;
   },
 
   async afterRender() {
-    this.refreshBookings();
+    this.renderBookingsList();
     this.attachEventListeners();
   },
 
   async refreshBookings() {
-    const currentUser = getCurrentUser();
+    await this.loadBookings();
+    this.updateStats();
+    this.renderBookingsList();
+  },
 
-    if (!currentUser) {
-      this.bookings = [];
-      this.filteredBookings = [];
-      this.renderBookingsList();
-      return;
-    }
-
-    try {
-      this.bookings = await bookingService.getUserBookings(currentUser.id);
-
-      this.filteredBookings = [...this.bookings];
-
-      $("#bookingsList")
-        .closest("main")
-        .find(".grid.grid-cols-1.md\\:grid-cols-4")
-        .first()
-        .replaceWith(this.renderStats());
-      this.renderBookingsList();
-    } catch (error) {
-      console.error("Error refreshing bookings:", error);
-      handleApiError(error);
-    }
+  updateStats() {
+    $("#bookingStats").replaceWith(this.renderStats());
   },
 
   attachEventListeners() {
-    $("#searchBookings").on("input", () => {
+    $("#searchBookings").off("input.userBookings").on("input.userBookings", () => {
       this.filterBookings();
     });
 
-    $("#statusFilter").on("change", (e) => {
+    $("#statusFilter").off("change.userBookings").on("change.userBookings", (e) => {
       this.currentFilter = e.target.value;
       this.filterBookings();
     });
 
-    $("#clearFilters").on("click", () => {
+    $("#clearFilters").off("click.userBookings").on("click.userBookings", () => {
       $("#searchBookings").val("");
       $("#statusFilter").val("all");
       this.currentFilter = "all";
@@ -193,17 +180,18 @@ export default {
       this.renderBookingsList();
     });
 
-    $("#browsePerformances").on("click", () => {
+    $("#browsePerformances").off("click.userBookings").on("click.userBookings", () => {
       window.location.href = "/performances";
     });
 
-    $(document).on("click", ".view-booking-btn", (e) => {
+    $(document).off("click.userBookings");
+    $(document).on("click.userBookings", ".view-booking-btn", (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       this.viewBooking(bookingId);
     });
 
     $(document).on(
-      "click",
+      "click.userBookings",
       ".download-ticket-btn, .download-ticket-btn-modal",
       async (e) => {
         const bookingId = $(e.currentTarget).attr("data-id");
@@ -211,17 +199,17 @@ export default {
       }
     );
 
-    $(document).on("click", ".print-ticket-btn", async (e) => {
+    $(document).on("click.userBookings", ".print-ticket-btn", async (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       await this.printTicket(bookingId);
     });
 
-    $(document).on("click", ".download-invoice-btn", async (e) => {
+    $(document).on("click.userBookings", ".download-invoice-btn", async (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       await this.downloadInvoice(bookingId);
     });
 
-    $(document).on("click", ".print-invoice-btn", async (e) => {
+    $(document).on("click.userBookings", ".print-invoice-btn", async (e) => {
       const bookingId = $(e.currentTarget).attr("data-id");
       await this.printInvoice(bookingId);
     });
@@ -233,7 +221,7 @@ export default {
     });
 
     // Calendar download buttons
-    $(document).on("click", ".add-to-calendar-btn", (e) => {
+    $(document).on("click.userBookings", ".add-to-calendar-btn", (e) => {
       e.preventDefault();
       const btn = $(e.currentTarget);
       const bookingData = {
@@ -251,6 +239,11 @@ export default {
         notify.error("Failed to download calendar event");
       }
     });
+  },
+
+  cleanup() {
+    $(document).off(".userBookings").off(".bookingCancellation");
+    $("#searchBookings, #statusFilter, #clearFilters, #browsePerformances").off(".userBookings");
   },
 
   filterBookings() {
@@ -289,15 +282,8 @@ export default {
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         ${this.filteredBookings
         .map((booking) => {
-          const performance = this.performances.find(
-            (p) => String(p.id) === String(booking.performanceId)
-          );
-          let showtime = null;
-          if (booking.showtimeId && performance?.showtimes) {
-            showtime = performance.showtimes.find(
-              (s) => String(s.id) === String(booking.showtimeId)
-            );
-          }
+          const performance = this.performanceById?.get(String(booking.performanceId));
+          const showtime = findBookingShowtime(booking, performance);
           return BookingCard.renderGrid(booking, performance, showtime);
         })
         .join("")}
@@ -312,28 +298,25 @@ export default {
     $("#bookingsList").html(bookingsHTML);
   },
 
+  getBookingContext(bookingId) {
+    const booking = this.bookings.find((record) => String(record.id) === String(bookingId));
+    if (!booking) { return null; }
+    const performance = this.performances.find((record) => String(record.id) === String(booking.performanceId));
+    return { booking, performance, showtime: findBookingShowtime(booking, performance) };
+  },
+
   viewBooking(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const performanceDate = showtime
       ? new Date(showtime.dateTime || showtime.datetime)
       : performance
         ? new Date(performance.date)
         : null;
+
+    const ticketRows = getBookingTicketRows(booking);
 
     const statusConfig = getStatusConfig(
       booking.status || "pending",
@@ -356,7 +339,7 @@ export default {
             <div class="flex justify-between items-start mb-2">
               <div>
                 <p class="text-xs font-semibold uppercase tracking-wider opacity-90 mb-1">Booking Reference</p>
-                <p class="text-lg font-mono font-bold">${booking.bookingReference || booking.id}</p>
+                <p class="text-lg font-mono font-bold">${escapeHtml(booking.bookingReference || booking.id)}</p>
               </div>
               <span class="px-3 py-1.5 rounded-lg text-xs font-bold ${statusStyle.bg
         } ${statusStyle.text} shadow-md">
@@ -365,7 +348,7 @@ export default {
             </div>
             <div class="flex items-center gap-2 text-xs opacity-90">
               <i class="fas fa-calendar-check"></i>
-              <span>Booked: ${dayjs(booking.date).format(
+              <span>Booked: ${dayjs(booking.bookingDate || booking.date).format(
           "MMM D, YYYY h:mm A"
         )}</span>
             </div>
@@ -377,8 +360,7 @@ export default {
                 <i class="fas fa-music text-indigo-600"></i>
               </div>
               <div class="flex-1 min-w-0">
-                <h3 class="font-bold text-gray-900 text-base leading-tight mb-2">${performance?.title || "Unknown"
-        }</h3>
+                <h3 class="font-bold text-gray-900 text-base leading-tight mb-2">${escapeHtml(performance?.title || "Unknown")}</h3>
                 <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                   <div class="flex items-center gap-1.5 text-gray-600">
                     <i class="fas fa-calendar w-3"></i>
@@ -396,17 +378,14 @@ export default {
                   </div>
                   <div class="flex items-center gap-1.5 text-gray-600 col-span-2">
                     <i class="fas fa-map-marker-alt w-3"></i>
-                    <span class="truncate">${performance?.venueName ||
-        performance?.location ||
-        performance?.venue ||
-        "N/A"
-        }</span>
+                    <span class="truncate">${escapeHtml(performance?.venueName || performance?.location ||
+        (typeof performance?.venue === "string" ? performance.venue : performance?.venue?.name) || "N/A")}</span>
                   </div>
                   ${performance?.conductor
           ? `
                   <div class="flex items-center gap-1.5 text-gray-600 col-span-2">
                     <i class="fas fa-user-tie w-3"></i>
-                    <span class="truncate">${performance.conductor}</span>
+                    <span class="truncate">${escapeHtml(performance.conductor)}</span>
                   </div>
                   `
           : ""
@@ -421,93 +400,27 @@ export default {
               <i class="fas fa-couch text-purple-600"></i>
               <h3 class="font-semibold text-gray-900 text-sm">Seats & Tickets</h3>
               <span class="ml-auto text-xs font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">
-                ${booking.seats.length} seat${booking.seats.length > 1 ? "s" : ""
-        }
+                ${ticketRows.length} seat${ticketRows.length === 1 ? "" : "s"}
               </span>
             </div>
             <div class="space-y-1.5 max-h-44 overflow-y-auto">
-              ${booking.seatTicketTypes
-          ? Object.entries(booking.seatTicketTypes)
-            .map(([seatId, ticket]) => {
-              const seatParts = seatId.split("-");
-              const seatNumber =
-                seatParts[seatParts.length - 1] || seatId;
-              const section =
-                seatParts.length >= 3 ? seatParts[2] : "";
-              const tier = ticket.tier || ticket.category || "";
-              return `
+              ${ticketRows.map((ticket) => `
                 <div class="bg-white rounded-lg border border-purple-200 p-2 hover:border-purple-300 transition-colors">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg font-bold text-xs min-w-[3rem] text-center">${seatNumber}</span>
+                      <span class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg font-bold text-xs min-w-[3rem] text-center">${escapeHtml(ticket.label)}</span>
                       <div class="flex flex-col gap-0.5">
-                        ${section
-                  ? `<span class="text-gray-700 font-medium text-xs">${section}</span>`
-                  : ""
-                }
+                        ${ticket.section ? `<span class="text-gray-700 font-medium text-xs">${escapeHtml(ticket.section)}</span>` : ""}
                         <div class="flex items-center gap-1.5">
-                          ${tier
-                  ? `<span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-semibold">${tier}</span>`
-                  : ""
-                }
-                          <span class="text-gray-600 text-[10px]">${ticket.name
-                }</span>
+                          ${ticket.tier ? `<span class="px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-[10px] font-semibold">${escapeHtml(ticket.tier)}</span>` : ""}
+                          <span class="text-gray-600 text-[10px]">${escapeHtml(ticket.ticketName)}</span>
                         </div>
                       </div>
                     </div>
-                    <span class="font-bold text-gray-900 text-xs whitespace-nowrap">${formatCurrency(
-                  ticket.price
-                )}</span>
+                    <span class="font-bold text-gray-900 text-xs whitespace-nowrap">${formatCurrency(ticket.price)}</span>
                   </div>
                 </div>
-              `;
-            })
-            .join("")
-          : booking.seats
-            .map((seat) => {
-              const seatId =
-                typeof seat === "string"
-                  ? seat
-                  : seat.fullId || seat.seatId || seat;
-              const seatParts =
-                typeof seatId === "string" ? seatId.split("-") : [];
-              const seatNumber =
-                typeof seat === "string"
-                  ? seatParts[seatParts.length - 1] || seatId
-                  : seat.displayLabel ||
-                  seat.seatNumber ||
-                  seatParts[seatParts.length - 1] ||
-                  seatId;
-              const section =
-                typeof seat === "string"
-                  ? seatParts.length >= 3
-                    ? seatParts[2]
-                    : ""
-                  : seat.sectionName ||
-                  (seatParts.length >= 3 ? seatParts[2] : "");
-              return `
-                <div class="bg-white rounded-lg border border-purple-200 p-2 hover:border-purple-300 transition-colors">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-1 bg-indigo-600 text-white rounded-lg font-bold text-xs min-w-[3rem] text-center">${seatNumber}</span>
-                      <div class="flex flex-col gap-0.5">
-                        ${section
-                  ? `<span class="text-gray-700 font-medium text-xs">${section}</span>`
-                  : ""
-                }
-                        <span class="text-gray-600 text-[10px]">${booking.ticketType || "Standard"
-                }</span>
-                      </div>
-                    </div>
-                    <span class="font-bold text-gray-900 text-xs whitespace-nowrap">${formatCurrency(
-                  booking.amount / booking.seats.length
-                )}</span>
-                  </div>
-                </div>
-              `;
-            })
-            .join("")
-        }
+              `).join("")}
             </div>
           </div>
 
@@ -544,10 +457,10 @@ export default {
               <i class="fas fa-file-download mr-1"></i>Download Documents
             </p>
             <div class="grid grid-cols-2 gap-2">
-              <button class="download-ticket-btn-modal px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium text-xs shadow-sm hover:shadow-md" data-id="${booking.id}">
+              <button class="download-ticket-btn-modal px-3 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium text-xs shadow-sm hover:shadow-md" data-id="${escapeHtml(booking.id)}">
                 <i class="fas fa-ticket-alt mr-1.5"></i>E-Ticket
               </button>
-              <button class="download-invoice-btn px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium text-xs shadow-sm hover:shadow-md" data-id="${booking.id}">
+              <button class="download-invoice-btn px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium text-xs shadow-sm hover:shadow-md" data-id="${escapeHtml(booking.id)}">
                 <i class="fas fa-file-invoice-dollar mr-1.5"></i>Invoice
               </button>
             </div>
@@ -570,21 +483,9 @@ export default {
   },
 
   async downloadTicket(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const currentUser = getCurrentUser();
 
@@ -604,21 +505,9 @@ export default {
   },
 
   async printTicket(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const currentUser = getCurrentUser();
 
@@ -638,21 +527,9 @@ export default {
   },
 
   async downloadInvoice(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const currentUser = getCurrentUser();
 
@@ -672,21 +549,9 @@ export default {
   },
 
   async printInvoice(bookingId) {
-    const booking = this.bookings.find(
-      (b) => String(b.id) === String(bookingId)
-    );
-    if (!booking) {return;}
-
-    const performance = this.performances.find(
-      (p) => String(p.id) === String(booking.performanceId)
-    );
-
-    let showtime = null;
-    if (booking.showtimeId && performance?.showtimes) {
-      showtime = performance.showtimes.find(
-        (s) => String(s.id) === String(booking.showtimeId)
-      );
-    }
+    const context = this.getBookingContext(bookingId);
+    if (!context) { return; }
+    const { booking, performance, showtime } = context;
 
     const currentUser = getCurrentUser();
 
@@ -714,7 +579,7 @@ export default {
     const result = await Swal.fire({
       title: "Cancel Booking?",
       html: `
-        <p>Are you sure you want to cancel booking <strong>${bookingId}</strong>?</p>
+        <p>Are you sure you want to cancel booking <strong>${escapeHtml(bookingId)}</strong>?</p>
         <div class="mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
           <p class="text-sm text-yellow-800">
             <i class="fas fa-exclamation-triangle mr-1"></i>
@@ -737,6 +602,7 @@ export default {
       await bookingAPI.cancel(booking.id);
       booking.status = "cancelled";
       this.filterBookings();
+      this.updateStats();
 
       notify.success("Booking cancelled successfully");
     } catch (error) {

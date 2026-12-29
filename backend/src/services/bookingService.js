@@ -22,6 +22,7 @@ import {
   updatePerformanceStatusByAvailability,
 } from "./performanceService.js";
 import { buildWhereClause, applyDateRangeFilter } from "./helpers/filters.js";
+import { pageWindow } from "#utils/pagination.js";
 import { calculateTotalRevenue, groupByField } from "./helpers/statsHelpers.js";
 import {
   applyServerAuthoritativePricing,
@@ -42,6 +43,7 @@ import {
   transformToSeatTickets
 } from "#utils/seatIdHelper.js";
 import logger from "#config/logger.js";
+import { blockedSeatIds } from "./helpers/performanceInventory.js";
 
 /**
  * @returns {string}
@@ -62,9 +64,7 @@ const assertSeatsAvailable = (seatIds, occupiedSeatIds) => {
 };
 
 const verifyUnblockedSeats = (seatIds, performance, showtimeId) => {
-  const blocked = new Set(
-    (performance.seatMap?.blockedSeats?.[showtimeId] || []).map((id) => id.toLowerCase())
-  );
+  const blocked = new Set(blockedSeatIds(performance, showtimeId));
   if (seatIds.some((id) => blocked.has(id))) {
     throw new BadRequestError("One or more selected seats are unavailable");
   }
@@ -349,7 +349,7 @@ export const createBooking = async (bookingData, userId) => {
  * @param {string} [filters.performanceId]
  * @param {string|null} [userId=null]
  * @param {boolean} [isAdmin=false]
- * @returns {Promise<Array>}
+ * @returns {Promise<{bookings: Array, total: number, page: number, limit: number}>}
  */
 export const getAllBookings = async (filters = {}, userId = null, isAdmin = false) => {
   const where = buildWhereClause(filters, {
@@ -367,7 +367,8 @@ export const getAllBookings = async (filters = {}, userId = null, isAdmin = fals
     },
   });
 
-  const bookings = await Booking.findAll({
+  const page = pageWindow(filters);
+  const bookingQuery = {
     where,
     ...(isAdmin && {
       attributes: {
@@ -389,8 +390,11 @@ export const getAllBookings = async (filters = {}, userId = null, isAdmin = fals
         attributes: ["id", "name", "email"],
       },
     ],
-    order: [["bookingDate", "DESC"]],
-  });
+    order: [["bookingDate", "DESC"], ["id", "DESC"]],
+    ...(page && { limit: page.limit, offset: page.offset, distinct: true }),
+  };
+  const found = page ? await Booking.findAndCountAll(bookingQuery) : null;
+  const bookings = found ? found.rows : await Booking.findAll(bookingQuery);
 
   const processedBookings = bookings.map(booking => {
     const bookingData = booking.toJSON();
@@ -407,7 +411,12 @@ export const getAllBookings = async (filters = {}, userId = null, isAdmin = fals
     return bookingData;
   });
 
-  return processedBookings;
+  return {
+    bookings: processedBookings,
+    total: found ? found.count : processedBookings.length,
+    page: page?.page ?? 1,
+    limit: page?.limit ?? processedBookings.length,
+  };
 };
 
 /**
@@ -543,8 +552,9 @@ export const updateBooking = async (id, updates, userId = null, isAdmin = false)
         }
       }
       const movable = [...bySeat].filter(([id]) => !assignedIds.has(id)).map(([, ticket]) => ticket);
+      let movableIndex = 0;
       const tickets = seats.map((seat) =>
-        getTicketAssignment(seat, bySeat.get(seat.fullId) || movable.shift() || DEFAULT_TICKET_TYPE)
+        getTicketAssignment(seat, bySeat.get(seat.fullId) || movable[movableIndex++] || DEFAULT_TICKET_TYPE)
       );
       const showtime = performance.showtimes?.find((entry) => entry.id === current.showtimeId);
       const priced = await priceTickets(tickets, performance, showtime, undefined, transaction);
@@ -710,12 +720,7 @@ export const getBookingsByTicketType = async (ticketTypeId, filters = {}) => {
     },
   });
 
-  where[Op.and] = [
-    ...(where[Op.and] || []),
-    sequelize.literal(
-      `"seatTickets" @> '[{"ticketTypeId": "${ticketTypeId}"}]'::jsonb`
-    )
-  ];
+  where.seatTickets = { [Op.contains]: [{ ticketTypeId }] };
 
   const bookings = await Booking.findAll({
     where,

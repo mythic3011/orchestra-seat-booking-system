@@ -14,6 +14,10 @@ await jest.unstable_mockModule("#models/index.js", () => ({
     findOne: mockFindOne,
     count: mockCount,
     create: mockCreate,
+    sequelize: {
+      transaction: async (fn) => fn({}),
+      query: jest.fn(async () => ({ next_id: 1 })),
+    },
   },
 }));
 

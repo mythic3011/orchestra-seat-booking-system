@@ -9,6 +9,7 @@ export async function openQuickEdit(performance, venues, onSave) {
       const venueCapacity = selectedVenue?.capacity || 0;
 
       updatedData.showtimes = formData.showtimes.map((st) => ({
+        id: st.id,
         dateTime: `${st.date}T${st.time}:00`,
         totalSeats: venueCapacity,
         availableSeats: venueCapacity,

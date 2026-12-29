@@ -12,6 +12,42 @@ import { extractAislePattern as extractAislePatternFromLayout, calculateSeatPosi
 
 import { initializeSeatDetails } from "./seatUtils.js";
 
+import { readPositivePrice } from "@utils/catalogPrice.js";
+
+const occupiedStatus = (seatDetail) => {
+  const status = String(seatDetail?.status || "").toLowerCase();
+  return status === "reserved" || status === "booked" || status === "blocked" ? status : "";
+};
+
+const layoutSeatMarkup = (generator, {
+  section, sectionIndex, rowIndex, rowLabel, rowY, rowCenterY, seatIndex,
+  seatSize, seatDetails, selectedIds, interactive, seatPosition, virtualized,
+}) => {
+  const numbering = section.seatNumbering || { globalDirection: "L_TO_R", startNumber: 1 };
+  if (shouldOmitSeatIndex(numbering, seatIndex)) {return "";}
+  const seatNumber = displayedSeatNumber(numbering, seatIndex);
+  const seatLabel = generator.computeSeatLabel(section, rowIndex, seatIndex);
+  if (!seatLabel) {return "";}
+  const seatId = `${rowLabel}${seatLabel}`;
+  const fullId = generateFullId(section.name || `section-${sectionIndex}`, rowLabel, seatNumber);
+  const seatDetail = seatDetails[fullId] || seatDetails[seatId] || { status: "available" };
+  const status = occupiedStatus(seatDetail);
+  const isSelected = selectedIds.has(fullId) || selectedIds.has(seatId);
+  const seatX = seatPosition(seatIndex + 1);
+  const seatColor = isSelected
+    ? SeatStatusColors.selected.rgb
+    : status ? getSeatStatusColor(status) : getSectionColor(sectionIndex);
+  const className = interactive ? `seat interactive-seat ${status ? "occupied" : "available"}` : "seat";
+  const booking = status && seatDetail.booking ? seatDetail.booking : null;
+  const bookingAttrs = booking
+    ? `data-customer-name="${generator.escapeAttr(booking.customerName || "")}" data-order-id="${generator.escapeAttr(booking.orderId || booking.id || "")}" data-phone="${generator.escapeAttr(booking.phone || "")}" data-booked-at="${generator.escapeAttr(booking.bookedAt || "")}"`
+    : "";
+  const price = readPositivePrice(seatDetail.price);
+  const virtualizedAttr = virtualized ? " data-virtualized=\"false\"" : "";
+  return `<g class="${className}" data-seat-id="${seatId}" data-full-id="${generator.escapeAttr(fullId)}" data-section="${sectionIndex}" data-zone="${generator.escapeAttr(section.name)}" data-price="${price === null ? "" : price}" data-status="${status ? "occupied" : isSelected ? "selected" : "available"}" ${bookingAttrs}${virtualizedAttr} style="${status ? "pointer-events: none; cursor: not-allowed;" : "pointer-events: all; cursor: pointer;"}"><rect x="${seatX}" y="${rowY}" width="${seatSize}" height="${seatSize}" fill="${seatColor}" data-original-color="${getSectionColor(sectionIndex)}" rx="3" stroke="${isSelected ? "rgb(202, 138, 4)" : seatColor}" stroke-width="${isSelected ? "2" : "1"}" /><text class="seat-number" x="${seatX + seatSize / 2}" y="${rowCenterY}" fill="white" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="bold">${seatNumber}</text></g>`;
+};
+
+
 export const seatMapGenerator = {
   generateFromLayout(
     layoutConfig,
@@ -192,6 +228,43 @@ export const seatMapGenerator = {
     );
   },
 
+  createSeatPositionResolver(layout) {
+    const positions = new Map();
+    return (columnNumber) => {
+      if (!positions.has(columnNumber)) {
+        positions.set(columnNumber, this.calculateSeatPosition(
+          columnNumber,
+          layout.aislePattern,
+          layout.spacingX,
+          layout.verticalAisleWidths,
+          layout.x
+        ));
+      }
+      return positions.get(columnNumber);
+    };
+  },
+
+  generateVerticalAislesHTML(layout, sectionIndex) {
+    const { aislePattern, verticalAisleWidths, spacingX } = layout;
+    let verticalAislesHTML = "";
+    let seatsBefore = 0;
+    let priorAisleWidth = 0;
+    for (let i = 0; i < aislePattern.length - 1; i++) {
+      seatsBefore += aislePattern[i];
+      const currentWidth = verticalAisleWidths[i];
+      const aisleX =
+        layout.x +
+        seatsBefore * spacingX +
+        priorAisleWidth +
+        (spacingX - currentWidth) / 2;
+      verticalAislesHTML += `<rect data-aisle-type="vertical" data-section-index="${sectionIndex}" data-aisle-index="${i}" data-width="${currentWidth}" x="${aisleX}" y="${layout.y - 5
+        }" width="${currentWidth}" height="${layout.height + 5
+        }" fill="rgba(200,200,200,0.3)" stroke="rgba(180,180,180,0.5)" stroke-dasharray="4,4" />`;
+      priorAisleWidth += currentWidth;
+    }
+    return verticalAislesHTML;
+  },
+
   generateLayoutSeatsHTML(
     layoutConfig,
     sectionLayouts,
@@ -200,10 +273,12 @@ export const seatMapGenerator = {
     interactive
   ) {
     let html = "";
+    const selectedIds = new Set(selectedSeats);
 
     layoutConfig.sections.forEach((section, sectionIndex) => {
       const layout = sectionLayouts[sectionIndex];
-      const { seatSize, spacingX, rowSpacing, verticalAisleWidths } = layout;
+      const { seatSize, rowSpacing } = layout;
+      const seatPosition = this.createSeatPositionResolver(layout);
 
       const zoneX = layout.x - 20;
       const zoneY = layout.y - 30;
@@ -219,24 +294,7 @@ export const seatMapGenerator = {
         }</text>
       `;
 
-      const aislePattern = layout.aislePattern;
-      let verticalAislesHTML = "";
-      for (let i = 0; i < aislePattern.length - 1; i++) {
-        let seatsBefore = 0;
-        for (let j = 0; j <= i; j++) {seatsBefore += aislePattern[j];}
-        const priorAisleWidth = verticalAisleWidths
-          .slice(0, i)
-          .reduce((s, w) => s + w, 0);
-        const currentWidth = verticalAisleWidths[i];
-        const aisleX =
-          layout.x +
-          seatsBefore * spacingX +
-          priorAisleWidth +
-          (spacingX - currentWidth) / 2;
-        verticalAislesHTML += `<rect data-aisle-type="vertical" data-section-index="${sectionIndex}" data-aisle-index="${i}" data-width="${currentWidth}" x="${aisleX}" y="${layout.y - 5
-          }" width="${currentWidth}" height="${layout.height + 5
-          }" fill="rgba(200,200,200,0.3)" stroke="rgba(180,180,180,0.5)" stroke-dasharray="4,4" />`;
-      }
+      const verticalAislesHTML = this.generateVerticalAislesHTML(layout, sectionIndex);
       let horizontalAislesHTML = "";
       layout.horizontalAisles.forEach((aisle, hIndex) => {
         const aisleY = layout.y + aisle.position * rowSpacing + rowSpacing;
@@ -263,61 +321,10 @@ export const seatMapGenerator = {
           }" y="${rowCenterY}" fill="#626c71" text-anchor="middle" font-size="14" font-weight="500">${rowLabel}</text>`;
 
         for (let seatIndex = 0; seatIndex < section.seatsPerRow; seatIndex++) {
-          const numbering = section.seatNumbering || {
-            globalDirection: "L_TO_R",
-            startNumber: 1,
-          };
-          if (shouldOmitSeatIndex(numbering, seatIndex)) {continue;}
-          const seatNumber = displayedSeatNumber(numbering, seatIndex);
-          const columnNumber = seatIndex + 1;
-          const seatLabel = this.computeSeatLabel(section, rowIndex, seatIndex);
-          if (!seatLabel) {continue;}
-          const seatId = `${rowLabel}${seatLabel}`;
-          const fullId = generateFullId(
-            section.name || `section-${sectionIndex}`,
-            rowLabel,
-            seatNumber
-          );
-          const seatDetail = seatDetails[fullId] ||
-            seatDetails[seatId] || { status: "available" };
-          const isBooked = ["reserved", "booked", "blocked"].includes(
-            String(seatDetail.status || "").toLowerCase()
-          );
-          const isSelected =
-            selectedSeats.includes(fullId) || selectedSeats.includes(seatId);
-          const seatX = this.calculateSeatPosition(
-            columnNumber,
-            aislePattern,
-            spacingX,
-            verticalAisleWidths,
-            layout.x
-          );
-          const seatColor = isSelected
-            ? SeatStatusColors.selected.rgb
-            : isBooked
-              ? getSeatStatusColor("reserved")
-              : getSectionColor(sectionIndex);
-          const className = interactive
-            ? `seat interactive-seat ${isBooked ? "occupied" : "available"}`
-            : "seat";
-
-          const bookingAttrs = isBooked && seatDetail.booking
-            ? `data-customer-name="${this.escapeAttr(seatDetail.booking.customerName || "")}" data-order-id="${this.escapeAttr(seatDetail.booking.orderId || seatDetail.booking.id || "")}" data-phone="${this.escapeAttr(seatDetail.booking.phone || "")}" data-booked-at="${this.escapeAttr(seatDetail.booking.bookedAt || "")}"`
-            : "";
-
-          html += `<g class="${className}" data-seat-id="${seatId}" data-full-id="${this.escapeAttr(fullId)}" data-section="${sectionIndex}" data-zone="${this.escapeAttr(section.name)
-            }" data-price="${this.escapeAttr(seatDetail.price || 0)}" data-status="${isBooked ? "occupied" : isSelected ? "selected" : "available"
-            }" ${bookingAttrs} style="${isBooked
-              ? "pointer-events: none; cursor: not-allowed;"
-              : "pointer-events: all; cursor: pointer;"
-            }">`;
-          html += `<rect x="${seatX}" y="${rowY}" width="${seatSize}" height="${seatSize}" fill="${seatColor}" data-original-color="${getSectionColor(
-            sectionIndex
-          )}" rx="3" stroke="${isSelected ? "rgb(202, 138, 4)" : seatColor
-            }" stroke-width="${isSelected ? "2" : "1"}" />`;
-          html += `<text class="seat-number" x="${seatX + seatSize / 2
-            }" y="${rowCenterY}" fill="white" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="bold">${seatNumber}</text>`;
-          html += "</g>";
+          html += layoutSeatMarkup(this, {
+            section, sectionIndex, rowIndex, rowLabel, rowY, rowCenterY, seatIndex,
+            seatSize, seatDetails, selectedIds, interactive, seatPosition, virtualized: false,
+          });
         }
       }
     });
@@ -334,10 +341,12 @@ export const seatMapGenerator = {
     viewport = null
   ) {
     let html = "";
+    const selectedIds = new Set(selectedSeats);
     const bufferRows = 2;
     layoutConfig.sections.forEach((section, sectionIndex) => {
       const layout = sectionLayouts[sectionIndex];
-      const { seatSize, spacingX, rowSpacing, verticalAisleWidths } = layout;
+      const { seatSize, rowSpacing } = layout;
+      const seatPosition = this.createSeatPositionResolver(layout);
 
       const zoneX = layout.x - 20;
       const zoneY = layout.y - 30;
@@ -353,24 +362,7 @@ export const seatMapGenerator = {
         }</text>
       `;
 
-      const aislePattern = layout.aislePattern;
-      let verticalAislesHTML = "";
-      for (let i = 0; i < aislePattern.length - 1; i++) {
-        let seatsBefore = 0;
-        for (let j = 0; j <= i; j++) {seatsBefore += aislePattern[j];}
-        const priorAisleWidth = verticalAisleWidths
-          .slice(0, i)
-          .reduce((s, w) => s + w, 0);
-        const currentWidth = verticalAisleWidths[i];
-        const aisleX =
-          layout.x +
-          seatsBefore * spacingX +
-          priorAisleWidth +
-          (spacingX - currentWidth) / 2;
-        verticalAislesHTML += `<rect data-aisle-type="vertical" data-section-index="${sectionIndex}" data-aisle-index="${i}" data-width="${currentWidth}" x="${aisleX}" y="${layout.y - 5
-          }" width="${currentWidth}" height="${layout.height + 5
-          }" fill="rgba(200,200,200,0.3)" stroke="rgba(180,180,180,0.5)" stroke-dasharray="4,4" />`;
-      }
+      const verticalAislesHTML = this.generateVerticalAislesHTML(layout, sectionIndex);
       let horizontalAislesHTML = "";
       layout.horizontalAisles.forEach((aisle, hIndex) => {
         const aisleY = layout.y + aisle.position * rowSpacing + rowSpacing;
@@ -404,7 +396,8 @@ export const seatMapGenerator = {
             section,
             rowIndex,
             layout,
-            sectionIndex
+            sectionIndex,
+            seatPosition
           );
           continue;
         }
@@ -416,74 +409,10 @@ export const seatMapGenerator = {
           }" y="${rowCenterY}" fill="#626c71" text-anchor="middle" font-size="14" font-weight="500">${rowLabel}</text>`;
 
         for (let seatIndex = 0; seatIndex < section.seatsPerRow; seatIndex++) {
-          const numbering = section.seatNumbering || {
-            globalDirection: "L_TO_R",
-            startNumber: 1,
-          };
-          if (shouldOmitSeatIndex(numbering, seatIndex)) {
-            continue;
-          }
-
-          const seatNumber = displayedSeatNumber(numbering, seatIndex);
-          const columnNumber = seatIndex + 1;
-          const seatLabel = this.computeSeatLabel(section, rowIndex, seatIndex);
-
-          if (seatLabel) {
-            const seatId = `${rowLabel}${seatLabel}`;
-            const fullId = generateFullId(
-              section.name || `section-${sectionIndex}`,
-              rowLabel,
-              seatNumber
-            );
-            const seatDetail = seatDetails[fullId] ||
-              seatDetails[seatId] || { status: "available" };
-            const isBooked = ["reserved", "booked", "blocked"].includes(
-              String(seatDetail.status || "").toLowerCase()
-            );
-            const isSelected =
-              selectedSeats.includes(fullId) || selectedSeats.includes(seatId);
-
-            const seatX = this.calculateSeatPosition(
-              columnNumber,
-              aislePattern,
-              spacingX,
-              verticalAisleWidths,
-              layout.x
-            );
-
-            const seatColor = isSelected
-              ? SeatStatusColors.selected.rgb
-              : isBooked
-                ? getSeatStatusColor("reserved")
-                : getSectionColor(sectionIndex);
-
-            const className = interactive
-              ? `seat interactive-seat ${isBooked ? "occupied" : "available"}`
-              : "seat";
-
-            const bookingAttrs = isBooked && seatDetail.booking
-              ? `data-customer-name="${this.escapeAttr(seatDetail.booking.customerName || "")}" data-order-id="${this.escapeAttr(seatDetail.booking.orderId || seatDetail.booking.id || "")}" data-phone="${this.escapeAttr(seatDetail.booking.phone || "")}" data-booked-at="${this.escapeAttr(seatDetail.booking.bookedAt || "")}"`
-              : "";
-
-            html += `
-              <g class="${className}" data-seat-id="${seatId}" data-full-id="${this.escapeAttr(fullId)}" data-section="${sectionIndex}"
-                data-zone="${this.escapeAttr(section.name)}" data-price="${this.escapeAttr(seatDetail.price || 0)
-              }" data-status="${isBooked ? "occupied" : isSelected ? "selected" : "available"
-              }" ${bookingAttrs} data-virtualized="false" style="${isBooked
-                ? "pointer-events: none; cursor: not-allowed;"
-                : "pointer-events: all; cursor: pointer;"
-              }">
-                <rect x="${seatX}" y="${rowY}" width="${seatSize}" height="${seatSize}"
-                  fill="${seatColor}" data-original-color="${getSectionColor(
-                sectionIndex
-              )}" rx="3" stroke="${isSelected ? "rgb(202, 138, 4)" : seatColor}" 
-                  stroke-width="${isSelected ? "2" : "1"}" />
-                <text class="seat-number" x="${seatX + seatSize / 2
-              }" y="${rowCenterY}" 
-                  fill="white" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="bold">${seatNumber}</text>
-              </g>
-            `;
-          }
+          html += layoutSeatMarkup(this, {
+            section, sectionIndex, rowIndex, rowLabel, rowY, rowCenterY, seatIndex,
+            seatSize, seatDetails, selectedIds, interactive, seatPosition, virtualized: true,
+          });
         }
       }
     });
@@ -499,7 +428,7 @@ export const seatMapGenerator = {
     );
   },
 
-  generatePlaceholderRow(section, rowIndex, layout, sectionIndex) {
+  generatePlaceholderRow(section, rowIndex, layout, sectionIndex, seatPosition = this.createSeatPositionResolver(layout)) {
     const rowLabel = this.computeRowLabel(section, rowIndex);
     const rowY = layout.y + rowIndex * layout.rowSpacing;
     const placeholderColor = SeatStatusColors.placeholder.rgb;
@@ -522,13 +451,7 @@ export const seatMapGenerator = {
       }
 
       const seatNumber = seatIndex + 1;
-      const seatX = this.calculateSeatPosition(
-        seatNumber,
-        layout.aislePattern,
-        layout.spacingX,
-        layout.verticalAisleWidths,
-        layout.x
-      );
+      const seatX = seatPosition(seatNumber);
 
       html += `
         <rect class="seat-placeholder" x="${seatX}" y="${rowY}" 
@@ -766,6 +689,7 @@ export const seatMapGenerator = {
     interactive = true
   ) {
     let html = "";
+    const selectedIds = new Set(selectedSeats);
 
     for (let row = 0; row < rows; row++) {
       const rowY =
@@ -777,7 +701,7 @@ export const seatMapGenerator = {
         const seatNumber = seat + 1;
         const seatId = `${rowLetter}${seatNumber}`;
         const seatDetail = seatDetails[seatId] || { status: "available" };
-        const isSelected = selectedSeats.includes(seatId);
+        const isSelected = selectedIds.has(seatId);
 
         const seatColor = isSelected
           ? SeatStatusColors.selected.rgb

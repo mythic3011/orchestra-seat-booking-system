@@ -1,7 +1,29 @@
 import dayjs from "dayjs";
+import $ from "jquery";
 import { Avatar } from "@components/common/Avatar.js";
 import { phoneUtils } from "@utils/forms/phoneFormat.js";
 import { scrollbarUtils } from "@utils/ui/scrollbar.js";
+
+let modalSequence = 0;
+
+function createCloseHandler($modal, { beforeRemove, onClose }) {
+  const keyEvent = `keydown.userModal${++modalSequence}`;
+  let closing = false;
+  const close = (result = false) => {
+    if (closing) {return;}
+    closing = true;
+    $(document).off(keyEvent);
+    $modal.fadeOut(200, function () {
+      beforeRemove?.();
+      $modal.remove();
+      onClose?.(result);
+    });
+  };
+  $(document).on(keyEvent, (event) => {
+    if (event.key === "Escape") {close(false);}
+  });
+  return close;
+}
 
 export const UserModals = {
   showViewUserModal(user, bookings, totalSpent, onClose) {
@@ -103,17 +125,14 @@ export const UserModals = {
       </div>
     `;
 
-    $("body").append(modalHTML);
+    const $modal = $(modalHTML).appendTo("body");
+    const scrollbar = scrollbarUtils.initModal($modal.find(".overflow-y-auto")[0]);
+    const closeModal = createCloseHandler($modal, {
+      beforeRemove: () => scrollbarUtils.destroy(scrollbar),
+      onClose: () => { if (onClose) {onClose();} },
+    });
 
-    const closeModal = () => {
-      $(document).off("keydown.viewUserModal");
-      $("#viewUserModal").fadeOut(200, function () {
-        $(this).remove();
-        if (onClose) {onClose();}
-      });
-    };
-
-    $("#closeViewUserModal, #closeViewUserBtn, #viewUserModal").on("click", (e) => {
+    $modal.find("#closeViewUserModal, #closeViewUserBtn").add($modal).on("click", (e) => {
       if (
         e.target.id === "closeViewUserModal" ||
         e.target.id === "closeViewUserBtn" ||
@@ -124,17 +143,11 @@ export const UserModals = {
       }
     });
 
-    $(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
+    $modal.find(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
       e.stopPropagation();
     });
 
-    $(document).on("keydown.viewUserModal", (e) => {
-      if (e.key === "Escape") {
-        closeModal();
-      }
-    });
 
-    scrollbarUtils.initModal($("#viewUserModal .overflow-y-auto")[0]);
   },
 
   showConfirmModal({ title, message, confirmText, cancelText, onConfirm, onCancel, type = "warning" }) {
@@ -196,35 +209,28 @@ export const UserModals = {
       </div>
     `;
 
-    $("body").append(modalHTML);
-
-    const closeModal = (confirmed = false) => {
-      $(document).off("keydown.confirmModal");
-      $("#confirmModal").fadeOut(200, function () {
-        $(this).remove();
+    const $modal = $(modalHTML).appendTo("body");
+    const closeModal = createCloseHandler($modal, {
+      onClose: (confirmed) => {
         if (confirmed && onConfirm) {
           onConfirm();
         } else if (!confirmed && onCancel) {
           onCancel();
         }
-      });
-    };
+      },
+    });
 
-    $("#confirmBtn").on("click", () => closeModal(true));
-    $("#cancelConfirmBtn, #confirmModal").on("click", (e) => {
+    $modal.find("#confirmBtn").on("click", () => closeModal(true));
+    $modal.find("#cancelConfirmBtn").add($modal).on("click", (e) => {
       if (e.target.id === "cancelConfirmBtn" || e.target.id === "confirmModal") {
         closeModal(false);
       }
     });
 
-    $(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
+    $modal.find(".bg-white.rounded-lg.shadow-xl").on("click", (e) => {
       e.stopPropagation();
     });
 
-    $(document).on("keydown.confirmModal", (e) => {
-      if (e.key === "Escape") {
-        closeModal(false);
-      }
-    });
+
   },
 };

@@ -12,6 +12,7 @@ import {
   batchUpdateSeatsValidator,
 } from "#middleware/validators/performanceValidators.js";
 import { uploadSingle } from "#config/multer.js";
+import { uploadLimiter } from "#middleware/rateLimiter.js";
 import { validateTimeFields, validateShowtimeFields } from "#middleware/timeValidation.js";
 
 const router = express.Router();
@@ -82,6 +83,7 @@ router.post(
   "/upload-image",
   isAuthenticated,
   isAdmin,
+  uploadLimiter,
   uploadSingle,
   performanceController.uploadPerformanceImage
 );

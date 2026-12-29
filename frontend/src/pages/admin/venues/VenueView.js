@@ -4,7 +4,7 @@ import { createButton } from "@components/common/Button.js";
 import { createEmptyState } from "@components/EmptyState.js";
 import { createImageUpload } from "@components/ImageUpload.js";
 import { SeatLayoutEditor } from "@components/SeatLayoutEditor.js";
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 import { VenueLayoutEditor } from "@components/VenueLayoutEditor.js";
 import { SeatNumberingSystem } from "@utils/SeatNumberingSystem.js";
 import { getVenueImageUrl } from "@utils/imageUtils.js";

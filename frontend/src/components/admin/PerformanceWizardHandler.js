@@ -183,6 +183,7 @@ export class PerformanceWizardHandler {
             if (showtime.dateTime) {
                 const dt = new Date(showtime.dateTime);
                 return {
+                    id: showtime.id,
                     date: dt.toISOString().split("T")[0],
                     time: dt.toTimeString().slice(0, 5)
                 };
@@ -1096,6 +1097,7 @@ export class PerformanceWizardHandler {
                     genre: this.formData.genre,
                     venueId: this.formData.venueId,
                     showtimes: (this.formData.showtimes || []).map(st => ({
+                        id: st.id,
                         date: st.date,
                         time: st.time
                     })),
@@ -1128,6 +1130,7 @@ export class PerformanceWizardHandler {
                     genre: this.formData.genre,
                     venueId: this.formData.venueId,
                     showtimes: (this.formData.showtimes || []).map(st => ({
+                        id: st.id,
                         date: st.date,
                         time: st.time
                     })),

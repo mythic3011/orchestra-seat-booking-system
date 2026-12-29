@@ -1,4 +1,4 @@
-import { SeatMap } from "@components/SeatMap.js";
+import { SeatMap } from "@components/booking/SeatMap.js";
 
 export const SeatLayoutCustomizer = {
   createDialog(currentLayout) {

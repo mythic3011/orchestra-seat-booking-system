@@ -1,5 +1,6 @@
 import express from "express";
 import { uploadSingle } from "#config/multer.js";
+import { uploadLimiter } from "#middleware/rateLimiter.js";
 import { isAdmin, isAuthenticated } from "#middleware/auth.js";
 import { asyncHandler } from "#middleware/asyncHandler.js";
 import {
@@ -64,6 +65,7 @@ router.post(
 
     return config.requiresAdmin ? isAdmin(req, res, next) : next();
   },
+  uploadLimiter,
   uploadSingle,
   asyncHandler(async (req, res) => {
     const { type } = req.params;
@@ -88,7 +90,7 @@ router.post(
     );
 
     try {
-      validateImage(req.file);
+      await validateImage(req.file);
     } catch (error) {
       imageUploadLogger.logValidationError(error, {
         type,
