@@ -41,6 +41,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund --no-package-lock
+      - run: npm install --no-audit --no-fund --no-package-lock --legacy-peer-deps
       - run: npm test -- --maxWorkers=2
       - run: npm run build
